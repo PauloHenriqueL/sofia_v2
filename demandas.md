@@ -20,5 +20,4 @@ Victor.
 
 ## Bloqueado (precisa do Victor)
 
-- Texto da neuro para quem pergunta o valor.
-- Região do serviço e do banco novos; número de WhatsApp de teste.
+- Fato 23 (`regras/nucleo/fatos-da-allos.md`) ainda traz o valor da neuro (decisão 8).

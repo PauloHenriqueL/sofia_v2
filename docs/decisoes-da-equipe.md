@@ -28,8 +28,14 @@ está em `docs/revisao-dos-89-itens.md`.
 7. **Preços no painel, pela regra do Alan:** preços das clínicas e das faixas editáveis, com o
    valor por sessão ao lado; os textos usam os marcadores; o valor que a pessoa viu vale 60
    dias.
-8. **Neuro: a Sofia não fala o valor** (A16). Falta escrever o texto fixo que ela manda quando
-   a pessoa pergunta (o valor quem passa é a coordenação/diretora). Não inventar: perguntar.
+8. **Neuro: a Sofia não fala o valor** (A16). Quando a pessoa pergunta, sai o texto fixo
+   `neuro.valor`, escrito pelo Victor em 16/12: "Você pode verificar diretamente com a
+   coordenadora do núcleo: {{contato_coordenadora_neuro}}". O marcador é o WhatsApp da
+   coordenadora da neuro, editável no painel, sem o nome dela (o nome da coordenadora não chega
+   ao paciente). O marcador `valor_avaliacao_neuro` não existe na Sofia nova.
+   **Pendente:** o Fato 23 (`regras/nucleo/fatos-da-allos.md`) ainda diz "Valor:
+   {{valor_avaliacao_neuro}}."; enquanto estiver lá, o modelo sabe o preço. Mudar o Fato é com
+   o Victor ou o Alan.
 9. **Devolução:** a Sofia chama a coordenadora com o protocolo (estorno no Asaas, assinatura
    cancelada, comprovante); o prazo da ligação depois do estorno pode ficar vazio no painel.
 10. **Sem testes automáticos.** O teste é real: o Alan conversando com a Sofia.
@@ -65,6 +71,16 @@ está em `docs/revisao-dos-89-itens.md`.
     **Versões de um texto** (ex.: "quando a terapia é para outra pessoa, 'sobre você' vira
     'sobre a pessoa'"): cada versão existe escrita, com nome próprio; se não estiver escrita, é
     pergunta ao Victor, e o código não gera a variação.
+13. **Número de WhatsApp: o mesmo da Sofia de hoje** (o `WHATSAPP_PHONE_NUMBER_ID` do `.env` já
+    é ele). Enviar por ele funciona de qualquer sistema; receber, não: a Meta entrega cada
+    mensagem a um endereço só, e até a troca esse endereço é o da Sofia antiga, que atende os
+    pacientes. Por isso, até a troca, a Sofia antiga repassa para a Sofia nova tudo o que chega
+    dos celulares de teste (mensagens e avisos de entrega, com o corpo e a assinatura originais)
+    e não responde a eles. Na troca, o webhook passa para a Sofia nova e o repasse sai. O
+    repasse é a única mudança na Sofia antiga, feita na Fase 0, quando a Sofia nova tiver
+    endereço.
+14. **Região: Frankfurt.** O serviço web e o banco da Sofia nova são criados no Render em
+    Frankfurt (a região não muda depois). A configuração da OpenAI segue como está (A4).
 
 ## Em aberto
 
@@ -73,11 +89,6 @@ está em `docs/revisao-dos-89-itens.md`.
   desligada (só números) até a decisão de LGPD do item 91.
 - **Segundo arquivo com o pagamento em conferência:** recomendado tratar como novo comprovante e
   conferir de novo no Asaas, sem passar a conversa para a coordenação.
-- **Região e OpenAI:** a regra 8 do Alan pede servidor e banco em Frankfurt e OpenAI na Europa;
-  a decisão A4 deixou isso fora do escopo. Como o serviço e o banco são novos, decidir a região
-  ao criá-los (no Render, a região não muda depois).
-- **Número de WhatsApp:** o número só atende um sistema por vez. Até a troca, a Sofia nova usa
-  um número de teste; na troca, o número oficial passa para ela.
 
 ---
 

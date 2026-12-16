@@ -28,9 +28,9 @@ equipe pelo mesmo número. Substitui a Sofia de hoje (`allos/sofia`), que sai na
 
 Segue as fases de `regras/implementacao/guia.md`, adaptadas a um projeto novo:
 
-0. **Base.** Repositório, configuração (`.env`), banco novo e migrações, serviço no Render (ver
-   região em `docs/decisoes-da-equipe.md`, "Em aberto"), webhook do WhatsApp com número de
-   teste, login do painel. Ler `regras/LEIA-ME.md`, `nucleo/especificacao.md`,
+0. **Base.** Repositório, configuração (`.env`), banco novo e migrações, serviço e banco no Render
+   em Frankfurt (decisão 14), webhook do WhatsApp recebendo o repasse dos celulares de teste
+   pela Sofia antiga (decisão 13), login do painel. Ler `regras/LEIA-ME.md`, `nucleo/especificacao.md`,
    `implementacao/conferir.md`.
 1. **Núcleo: dados, montagem e garantias.** Estado da conversa e eventos
    (`implementacao/estado-e-eventos.md`), carregador de textos/prompts/Fatos, montagem da
@@ -53,7 +53,8 @@ Segue as fases de `regras/implementacao/guia.md`, adaptadas a um projeto novo:
    prazos, links, interruptores), prompts.
 8. **Laboratório** (conversas simuladas para a equipe ver o comportamento; não é teste
    automático).
-9. **A troca** (`implementacao/troca.md`): número oficial, modelos da Meta aprovados, Asaas em
+9. **A troca** (`implementacao/troca.md`): o webhook do número passa para a Sofia nova e o
+   repasse sai da Sofia antiga, modelos da Meta aprovados, Asaas em
    produção, pacientes antigos.
 10. **Análise semanal.**
 
