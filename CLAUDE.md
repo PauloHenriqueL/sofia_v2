@@ -21,15 +21,16 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
 1. **Nada da Sofia de hoje é herdado:** nem código, nem telas, nem regras. O repositório
    `allos/sofia` não é fonte de nada. Onde o pacote diz "Fica" (comportamento que continuava
    no código de hoje), aqui ele é construído novo, seguindo o que o pacote descreve.
-2. **Textos e prompts são dados:** o código os carrega de `regras/` e manda exatamente como
-   estão, só trocando os marcadores (`{{nome}}`, valores do painel). Nunca reescreva, encurte
+2. **Textos e prompts são dados:** o código os carrega de `regras/` (e, por cima, do que a
+   equipe salvou no painel, decisão 23) e manda exatamente como estão, só trocando os marcadores (`{{nome}}`, valores do painel). Nunca reescreva, encurte
    ou copie um texto para dentro do código. Um texto fixo sai numa mensagem só; só a fala do
    modelo é dividida em bolhas. O modelo escolhe o texto pelo nome, nunca pelo conteúdo: as
    seis garantias estão em `docs/decisoes-da-equipe.md`, decisão 12. Faltou texto para um
    caso: pergunte, não escreva.
 3. **Quando o pacote não responde, não invente:** pergunte ao Victor (e anote em
    `regras/implementacao/duvidas.md`).
-4. **Hamilton é o único sistema compartilhado.** A Sofia tem banco próprio; paciente,
+4. **Hamilton é o único sistema compartilhado,** o de produção desde a construção (decisão 20);
+   marcação de teste só com a terapeuta de teste. A Sofia tem banco próprio; paciente,
    terapeuta, horário, vínculo, pendência e cobrança vêm do Hamilton pela API.
 5. **O Asaas só pelo Hamilton.** A Sofia nunca chama o Asaas.
 6. **Sem testes automáticos** (pedido do Victor): ninguém escreve teste nem roda suíte de
@@ -69,6 +70,5 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
   (desligadas com `prefers-reduced-motion`) e as cores em variáveis CSS.
 - **Branco e laranja, sem preto:** fundo branco, sem tema escuro; laranja de destaque (o da
   referência, `#ff7a33`); texto em cinza-escuro quente, nunca preto.
-- **Protótipo antes:** as telas principais do painel (lista de conversas, uma conversa com
-  "assumir", configuração) saem primeiro em HTML; o Victor aprova pelos prints, e o protótipo
-  aprovado vira a base.
+- **Sem aprovação de protótipo** (decisão 28): a tela vale quando passa na verificação do
+  revisor no Playwright, em desktop e celular.

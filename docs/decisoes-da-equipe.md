@@ -106,6 +106,45 @@ está em `docs/revisao-dos-89-itens.md`.
     - **Na troca,** os agendadores de fora que chamam `/tasks/*` da Sofia antiga são
       desligados.
 
+19. **Render em Frankfurt aprovado** (serviço web Starter e o Postgres pago mais barato), no
+    endereço `*.onrender.com`. O webhook da Meta só muda na troca.
+20. **Hamilton de produção desde a construção** (`hamilton-v2`), com os dados de produção. A
+    terapeuta de teste é a Amanda Soares Alves (terapeuta 88, usuária `amandasa`): toda marcação
+    de teste (construção e testes do Alan) vai para ela. O painel tem a lista de números de teste;
+    conversa de número de teste só marca com a terapeuta de teste. Depois do pagamento no sandbox,
+    o cadastro e a marcação seguem normais. Nada de dado real de paciente em log, commit ou print
+    continua valendo.
+21. **Tela de pendências no painel da Sofia nova,** para a coordenadora: os chamados, as
+    pendências que a Sofia abriu, o pedido de férias e quem pagou e só pode começar mais tarde.
+    Nesse último caso (não há rota no Hamilton para mudar o vencimento), a coordenadora assume a
+    conversa no painel e resolve. A data da primeira sessão é a que a Sofia marcou.
+22. **Pedido de férias entra,** porque está no pacote (`fluxos/terapia/prompts/equipe.md`): fica
+    no banco da Sofia e aparece nas pendências do painel.
+23. **Prompts e textos fixos editáveis no painel.** A configuração permite mudar qualquer prompt e
+    qualquer texto fixo da Sofia. O pacote em `regras/` é o ponto de partida; o que a equipe salva
+    no painel vale por cima dele, com histórico. As garantias da decisão 12 continuam: o modelo
+    nunca muda texto, o texto sai exatamente como está (no painel ou no arquivo), e o painel
+    recusa salvar um texto com botão acima de 20 caracteres, texto com botões acima de 1024 ou
+    marcador desconhecido.
+24. **Neuro e parceiros sem prompt por enquanto.** O Victor escreve os prompts (e os textos de
+    parceiros) e põe pelo painel. Até lá, quem chega a esses fluxos vai para a coordenadora;
+    quando o prompt existir no painel, o fluxo passa a funcionar sem mudar código.
+25. **Faltou texto para um caso durante a construção:** o caso vai para a coordenadora e a falta
+    é anotada em `regras/implementacao/duvidas.md`; a construção não para.
+26. **Valores do painel:** `link_detalhes` = `/privacidade` da Sofia nova (página
+    `docs/pagina-de-privacidade.html`); `link_google` e `link_google_notas` =
+    https://maps.app.goo.gl/Be5jaFoqM29zAAY5A; `link_tabela_honorarios` e `link_crp` =
+    https://site.cfp.org.br/servicos/tabela-de-honorarios/; `contato_coordenadora_neuro` =
+    31 7400-2976. Não há mais playlist: a frase dos vídeos fica desligada.
+27. **Indicações fora da Allos:** como estão no copy do Alan, sem recomendar pelo DDD.
+28. **Sem aprovação do protótipo:** as telas valem quando passam no Playwright (desktop e
+    celular), conferidas pelo revisor.
+29. **Painel com login por pessoa,** criado pelo administrador, e registro de todo acesso a uma
+    conversa. **Notificação com som no celular** da coordenadora (web push) entra.
+30. **Na troca,** quem estava no meio de uma conversa com a Sofia antiga chega sem histórico: a
+    Sofia nova reconhece pelo Hamilton ou começa pela identificação. Paciente antigo com dúvida
+    de pagamento (Stripe) vai para a coordenadora.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi
