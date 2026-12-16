@@ -8,8 +8,10 @@ construção: sexta, 18/12, à noite.
 
 ## Em andamento
 
-**Próximo passo:** os 4 construtores estão trabalhando (disparados em 16/12, à tarde, com os
-briefings baseados em `docs/arquitetura.md`). Quando cada um entregar: juntar, passar ao revisor
+**Próximo passo:** os 4 construtores (Opus 5.5, esforço médio, pedido do Victor) e um agente
+que escreve por extenso as versões de texto descritas em prosa estão trabalhando, com os briefings
+em `docs/construcao/` (relançados em 16/12 à tarde; se a sessão cair, relance cada um apontando
+para `docs/construcao/comum.md` + o briefing dele). Quando cada um entregar: juntar, passar ao revisor
 (Opus, esforço alto), commitar na `main` depois do ok dele. Quando o app subir: criar o serviço
 web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversion`.
 
