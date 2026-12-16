@@ -24,6 +24,12 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
   por `alerta_thaina` não têm destinatário); nenhum terapeuta com a tag Novato.
 - Registros de teste criados no Hamilton de produção (para limpar depois): os ids vêm nos
   relatórios dos construtores e entram aqui.
+  - Pendências 1 e 2 (`chamado_coordenadora`, já fechadas) e 3 (`paciente_novo:787:88`, fechada).
+  - Paciente 787 ("Teste Sofia Nova Um"), com marcação na terapeuta 88 (seg 18h, 1ª sessão 21/12).
+  - Mensalidade 2 (Pix mês a mês, R$ 250; cobrança confirmada no sandbox, sem chegar ao Hamilton).
+- 16/12 à noite: núcleo e painel entregues e em revisão; fluxos na segunda rodada (D-010 a D-013
+  respondidas, Fase 5); argumentos `_sem_e` sendo escritos; investigação do webhook sandbox →
+  Hamilton em curso.
 
 **Arquitetura** (`docs/arquitetura.md`): Python 3.12, FastAPI, SQLAlchemy assíncrono + Alembic, Postgres
 próprio, painel em Jinja. `app/nucleo/` (chegada, máquina de etapas, estado, eventos, textos
