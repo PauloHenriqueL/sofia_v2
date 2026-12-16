@@ -81,7 +81,10 @@ está em `docs/revisao-dos-89-itens.md`.
 15. **Teste só depois da troca.** O Alan não testa a Sofia nova antes: o teste é no fim de
     semana, já pelo número. Tudo precisa estar pronto até sexta, 18/12, à noite.
 16. **Sem cobrança de verdade por enquanto.** O Hamilton continua no sandbox do Asaas (sem
-    chave de produção). O fluxo de pagamento é construído inteiro, sempre pelo Hamilton.
+    chave de produção). O fluxo de pagamento é construído inteiro, sempre pelo Hamilton, e
+    depois da troca a Sofia manda o link do sandbox a quem chega ao pagamento, paciente real
+    ou não (decisão do Victor, 16/12). O pagamento de teste é confirmado no painel do sandbox
+    (`docs/asaas.md`). Ligar a produção depois é só configuração no Hamilton.
 17. **Modelos da Meta depois do fim de semana,** quando o Alan aprovar os textos. O código usa
     os nomes de `regras/implementacao/modelos-meta.md`; o que depende de um modelo ainda não
     aprovado não sai.

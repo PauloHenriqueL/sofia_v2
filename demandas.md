@@ -21,4 +21,5 @@ Victor.
 
 ## Bloqueado (precisa do Victor)
 
-- O que a Sofia faz na hora de pagar, depois da troca, enquanto o Hamilton está no sandbox.
+
+Nada no momento.
