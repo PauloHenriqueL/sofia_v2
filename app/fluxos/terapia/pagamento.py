@@ -243,6 +243,8 @@ async def pedir_dados(conversa) -> None:
                 await agendar_sem_resposta(conversa)
                 return
             nome = "dados.abertura"
+        elif estado.idade_paciente(t) is not None:
+            nome = "dados.abertura_so_nome"
         else:
             nome = "dados.abertura_nome_e_idade"
     else:

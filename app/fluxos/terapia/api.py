@@ -36,7 +36,7 @@ nucleo.usar_textos(
     "comprovante.em_conferencia", "comprovante.em_conferencia_paciente",
     "custo_de_nao_fazer_outra_pessoa", "custo_de_nao_fazer_sem_descoberta",
     "custo_de_nao_fazer_sem_descoberta_outra_pessoa", "dados.abertura",
-    "dados.abertura_nome_e_idade", "dados.abertura_outra_pessoa",
+    "dados.abertura_nome_e_idade", "dados.abertura_so_nome", "dados.abertura_outra_pessoa",
     "dados.abertura_outra_pessoa_so_nome", "dados.lembrete", "dados.lembrete_outra_pessoa",
     "dados.resumo", "dados.resumo_outra_pessoa_chama_paciente",
     "dados.resumo_outra_pessoa_fala_com_quem_marcou", "decisao.escolha",

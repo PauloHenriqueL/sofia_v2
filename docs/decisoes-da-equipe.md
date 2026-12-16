@@ -163,6 +163,9 @@ está em `docs/revisao-dos-89-itens.md`.
       resposta a objeção que o banco responde, se vier sem argumento ou sem a pergunta com os
       botões, é refeita uma vez (`refazer_com_argumento`).
     - **"Vocês atendem?"**, sem dizer o quê, recebe `identificacao.opcoes`.
+34. **Nome completo nos dados, com a idade já dita** (16/12, Paulo): o pedido fica só com o
+    nome, em texto próprio: "Me passa o seu nome completo?" (`dados.abertura_so_nome`, para si)
+    e "Me passa o nome completo de {{paciente}}?" (`dados.abertura_outra_pessoa_so_nome`).
 
 ## Em aberto
 

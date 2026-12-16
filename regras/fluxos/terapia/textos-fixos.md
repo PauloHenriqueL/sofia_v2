@@ -620,6 +620,12 @@ Para si, quando falta também o nome completo:
 
 > Me passa o seu nome completo e a sua idade?
 
+### `dados.abertura_so_nome`
+
+**Quando:** versão de `dados.abertura_nome_e_idade` quando a idade já foi dita. Aprovado pelo Paulo em 16/12.
+
+> Me passa o seu nome completo?
+
 Para outra pessoa. {{paciente}} é o primeiro nome, se já foi dito, ou "quem vai fazer a terapia"; se a idade já foi dita, o pedido fica só com o nome.
 
 ### `dados.abertura_outra_pessoa` · a revisar na implementação
@@ -630,7 +636,7 @@ Para outra pessoa. {{paciente}} é o primeiro nome, se já foi dito, ou "quem va
 
 ### `dados.abertura_outra_pessoa_so_nome`
 
-**Quando:** versão de `dados.abertura_outra_pessoa` quando a idade já foi dita. Escrito pelo Claude a pedido do Victor (16/12, D-002).
+**Quando:** versão de `dados.abertura_outra_pessoa` quando a idade já foi dita. Escrito pelo Claude a pedido do Victor (16/12, D-002); aprovado pelo Paulo em 16/12.
 
 > Me passa o nome completo de {{paciente}}?
 
