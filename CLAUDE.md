@@ -36,7 +36,7 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
    Isto substitui, neste projeto, a regra de testes E2E das instruções gerais e as fases
    "pronto quando os testes passarem" do pacote.
 7. **Commits direto na `main`**, sem branch. Nunca versionar o `.env`.
-8. **Nenhuma mensagem para pessoa real** fora dos números de teste até a troca
-   (`regras/implementacao/troca.md`). Asaas só no sandbox até lá.
+8. **A Sofia nova não fala com ninguém até a troca** (fim de semana, 19–20/12; decisões 13 e
+   15). Asaas só no sandbox (decisão 16).
 9. **LGPD:** nada de dado de paciente em log, commit ou print; CPF nunca pedido de outro jeito
    que o decidido (A7/A38); registros técnicos sem o texto das mensagens.

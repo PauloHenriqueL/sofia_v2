@@ -21,4 +21,4 @@ Victor.
 
 ## Bloqueado (precisa do Victor)
 
-- As quatro decisões de `PLANO.md`, "O que decidir antes de sexta".
+- O que a Sofia faz na hora de pagar, depois da troca, enquanto o Hamilton está no sandbox.

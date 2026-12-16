@@ -37,23 +37,12 @@ coordenadora, crise) → terapia até o pagamento e a marcação → neuro e par
 painel (conversas, assumir, configuração) → o resto. Laboratório completo e análise semanal
 ficam para depois da troca.
 
-**O que decidir antes de sexta (Victor):**
-- **Como testar antes da troca,** já que o número só chega na troca.
-- **Cobrança de verdade:** hoje o Hamilton cobra no sandbox do Asaas. Depois da troca, quem
-  fechar a venda recebe link de pagamento; sem o Asaas de produção no Hamilton (chave,
-  `ASAAS_PRODUCAO` e a conta bancária, ainda pendente), o link não cobra. Sem produção até
-  lá, a Sofia nova passa para a coordenadora na hora de pagar.
-- **Modelos da Meta:** o que a Sofia nova usa fora da janela de 24 h só sai com o modelo
-  aprovado; os que não estiverem aprovados esperam.
-- **O que a Sofia antiga faz e para na troca** (as tarefas são chamadas por um agendador de
-  fora, no endereço dela): lembrete a quem parou de responder (`/tasks/seguimentos`),
-  pesquisas (`/tasks/pesquisas`), cobrança dos pacientes antigos (`/tasks/cobrancas`),
-  Stripe (`/tasks/stripe`), lembretes aos terapeutas (`/tasks/lembretes-terapeutas`); e, pelas
-  mensagens que recebe, o modo terapeuta (pedido de férias, aceite do encaminhamento
-  assistido), a conversa de cobrança e o painel da coordenação com o histórico. Ela ainda
-  consegue enviar depois da troca, mas as respostas chegam na Sofia nova. Para cada item: a
-  Sofia nova faz, a equipe faz à mão, ou para. Os agendadores da Sofia antiga são desligados
-  na troca.
+**Decidido em 16/12** (`docs/decisoes-da-equipe.md`, 15 a 18): o Alan testa só depois da
+troca; nada de cobrança de verdade (Hamilton no sandbox); modelos da Meta depois do fim de
+semana; o que o pacote não cita não vem da Sofia antiga. Param na troca: pesquisa antiga,
+cobrança dos pacientes antigos, Stripe e lembretes aos terapeutas; os agendadores da Sofia
+antiga são desligados. A Sofia nova faz o lembrete a quem parou de responder, o pedido de
+férias e o painel com histórico e "assumir".
 
 ## Ordem de construção
 
@@ -90,10 +79,9 @@ Segue as fases de `regras/implementacao/guia.md`, adaptadas a um projeto novo:
 
 ## O que a Sofia de hoje faz e o pacote manda manter
 
-Reconstruído aqui, não copiado: lembretes de agenda aos terapeutas e as pendências da equipe,
-pedido de férias dos terapeutas, conversa assumida pela coordenadora, retomada combinada,
-transcrição de áudio, junção de mensagens, trava contra robô e a resposta imediata à crise. O
-resto da Sofia de hoje está em "O que decidir antes de sexta".
+Reconstruído aqui, não copiado: as pendências da equipe, pedido de férias dos terapeutas, conversa assumida pela coordenadora, retomada combinada,
+transcrição de áudio, junção de mensagens, trava contra robô e a resposta imediata à crise. Os
+lembretes de agenda aos terapeutas param (decisão 18).
 
 ## Lições do teste de 16/12/2026 (na Sofia-2 dentro do projeto antigo)
 

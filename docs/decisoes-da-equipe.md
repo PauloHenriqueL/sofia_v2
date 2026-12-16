@@ -78,6 +78,30 @@ está em `docs/revisao-dos-89-itens.md`.
     `regras/implementacao/troca.md`.
 14. **Região: Frankfurt.** O serviço web e o banco da Sofia nova são criados no Render em
     Frankfurt (a região não muda depois). A configuração da OpenAI segue como está (A4).
+15. **Teste só depois da troca.** O Alan não testa a Sofia nova antes: o teste é no fim de
+    semana, já pelo número. Tudo precisa estar pronto até sexta, 18/12, à noite.
+16. **Sem cobrança de verdade por enquanto.** O Hamilton continua no sandbox do Asaas (sem
+    chave de produção). O fluxo de pagamento é construído inteiro, sempre pelo Hamilton.
+17. **Modelos da Meta depois do fim de semana,** quando o Alan aprovar os textos. O código usa
+    os nomes de `regras/implementacao/modelos-meta.md`; o que depende de um modelo ainda não
+    aprovado não sai.
+18. **O que a Sofia antiga faz: regra geral.** Se o pacote do Alan não fala de uma função, ela
+    não é trazida da Sofia antiga e não existe na nova. Em detalhe:
+    - **Lembrete a quem parou de responder:** a Sofia nova faz, como o pacote manda (núcleo,
+      "Lembrete a quem parou de responder").
+    - **Pesquisa:** só o que o pacote tem (contatos de acompanhamento e dos 60 dias); a pesquisa
+      da Sofia antiga para.
+    - **Cobrança dos pacientes antigos:** para (no lugar do que `troca.md`, "Transição", previa).
+    - **Stripe:** para.
+    - **Lembretes de agenda aos terapeutas:** param, embora o pacote dissesse "fica". As
+      pendências da equipe do pacote (núcleo, "Pendências") são outra coisa e são construídas.
+    - **Pedido de férias dos terapeutas:** está no pacote ("Fica"), então é construído.
+    - **Aceite do encaminhamento assistido e conversa de cobrança:** não estão no pacote, não
+      existem.
+    - **Painel:** a coordenadora vê o histórico das conversas da Sofia nova e pode assumir
+      qualquer uma. O histórico da Sofia antiga não é trazido.
+    - **Na troca,** os agendadores de fora que chamam `/tasks/*` da Sofia antiga são
+      desligados.
 
 ## Em aberto
 
