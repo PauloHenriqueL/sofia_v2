@@ -38,7 +38,10 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
 - 16/12 à noite: garantia do copy (decisão 33), construída com o Fable: resposta do modelo em JSON
   estrito, identificação só classificada (o código manda abertura/opções), argumentos pela lista
   com o texto exato. Gabarito da Carla (`docs/construcao/gabarito-carla.md`) 5/5 e bateria 84/84.
-  Pendência 19 (teste aberto sem querer) fechada. Depois: comparar gpt-5.6-terra no gabarito.
+  Pendência 19 (teste aberto sem querer) fechada. Modelo: gpt-5.4 sem raciocínio (decisão do
+  Victor, 16/12; o terra empatou na bateria, 84/84, e o "high" exige migrar para /v1/responses).
+  16/12 18h37: a conta da OpenAI ficou sem créditos (429), e o Victor precisa recarregar.
+  O deploy automático do Render não está disparando: subir com deploy manual.
 - Repositório no GitHub público (pedido do Victor, 16/12; histórico conferido sem segredos).
 - Serviço web no Render criado: `sofianewversion` (`srv-dchaq56c6qcc73c3otfg`, Frankfurt,
   Starter, https://sofianewversion.onrender.com), auto-deploy da `main`, com
