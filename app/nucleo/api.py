@@ -1,0 +1,52 @@
+"""Porta do núcleo (docs/arquitetura.md). As outras partes importam só daqui.
+
+Além das assinaturas da arquitetura:
+- `enviar_texto_fixo(..., opcoes=[...])`: botões ou opções que o código monta (horários, fichas,
+  indicações), só nos textos que os declaram assim; com mais de três, vira lista.
+- `enviar_fala(..., botoes_de="descoberta.formulacao")`: a fala do modelo com os botões de um texto.
+- `enviar_conteudo(conversa, texto=..., imagem=...)`: dado que não é copy (copia-e-cola do Pix,
+  QR, texto da planilha de indicações), como está.
+- `chamar_coordenadora(..., marcadores={"quem", "idade", "data e hora", "paciente", "terapeuta"})`.
+- `Texto.montar(marcadores)` devolve (mensagens, botões) com os marcadores e os preços trocados.
+- `agendar`: a tarefa volta a `Fluxo.tarefa` do fluxo em que a conversa estava; o tipo
+  `lembrete_geral` é do núcleo (`lembrete.geral` + a pergunta pendente de novo).
+- `Fluxo.executar(conversa, "anexo", {"midia_id", "mime"})`: o núcleo pergunta ao fluxo se o
+  arquivo é dele (comprovante com cobrança aberta); ver `chegada._anexo`.
+- O estado do núcleo fica em `conversa.estado["nucleo"]` (identificação, ficha escolhida).
+  `conversa.apagar` não vazio: a pessoa pediu para apagar o que contou; o resumo do fluxo não
+  manda isso ao modelo. Depois de mexer em `conversa.estado`, chame `marcar_estado(conversa)`.
+"""
+
+from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendamentos,
+                               hora_do_lembrete, lembrete_pode_sair, programar_retomada,
+                               repetir_pergunta)
+from app.nucleo.chegada import MensagemRecebida, receber
+from app.nucleo.conversas import (Fluxo, marcar_estado, mudar_etapa, mudar_fluxo,
+                                  registrar_evento, registrar_fluxo)
+from app.nucleo.coordenadora import acionar_crise, assumir, chamar_coordenadora, devolver
+from app.nucleo.envio import (JanelaFechada, enviar_conteudo, enviar_fala, enviar_modelo_meta,
+                              enviar_texto_fixo)
+from app.nucleo.modelos import Conversa, Mensagem, Pendencia
+from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
+                                   registrar_pedido_dados, resolver_pendencia, subir_pendencia)
+from app.nucleo.porta_painel import (enviar_como_coordenadora, funil, listar_conversas,
+                                     obter_conversa)
+from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
+from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
+                               argumentos, historico_texto, listar_textos, salvar_texto, texto,
+                               usar_textos)
+from app.nucleo.valores import ValorInvalido, ler_valores, salvar_valor, valor
+
+__all__ = [
+    "Conversa", "ConferenciaFalhou", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
+    "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
+    "abrir_pendencia", "acionar_crise", "agendar", "agendar_lembrete_geral", "agora",
+    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "devolver",
+    "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala", "enviar_modelo_meta",
+    "enviar_texto_fixo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
+    "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",
+    "listar_textos", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "obter_conversa",
+    "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
+    "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
+    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "usar_textos", "valor",
+]

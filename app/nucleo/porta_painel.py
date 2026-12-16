@@ -1,0 +1,70 @@
+"""O que o painel lê e faz pelo núcleo: conversas, escrever como coordenadora e o funil."""
+
+from datetime import datetime, timedelta
+
+from sqlalchemy import case, func, or_, select
+
+from app.db import sessao
+from app.nucleo.conversas import trava
+from app.nucleo.envio import enviar_como_pessoa_da_equipe
+from app.nucleo.modelos import Conversa, Evento, Mensagem
+from app.nucleo.tempo import agora
+
+POR_PAGINA = 50
+
+
+async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
+    """Filtro: `busca` (nome ou final do telefone), `com_coordenadora`, `fluxo`, `modo`,
+    `pagina`. A crise vem primeiro, depois as que estão com a coordenadora, depois as mais
+    recentes."""
+    filtro = filtro or {}
+    consulta = select(Conversa).order_by(
+        case((Conversa.motivo_coordenadora == "crise", 0), else_=1),
+        Conversa.com_coordenadora.desc(), Conversa.ultima_mensagem.desc().nulls_last())
+    if busca := (filtro.get("busca") or "").strip():
+        consulta = consulta.where(or_(Conversa.nome.ilike(f"%{busca}%"),
+                                      Conversa.telefone.like(f"%{busca}")))
+    for campo in ("com_coordenadora", "fluxo", "modo"):
+        if filtro.get(campo) is not None:
+            consulta = consulta.where(getattr(Conversa, campo) == filtro[campo])
+    pagina = int(filtro.get("pagina", 1))
+    async with sessao() as s:
+        return list((await s.scalars(consulta.limit(POR_PAGINA)
+                                     .offset((pagina - 1) * POR_PAGINA))).all())
+
+
+async def obter_conversa(conversa_id: int) -> tuple[Conversa, list[Mensagem]] | None:
+    """A conversa e o histórico inteiro (a mensagem de texto fixo traz `texto_fixo`)."""
+    async with sessao() as s:
+        conversa = await s.get(Conversa, conversa_id)
+        if conversa is None:
+            return None
+        mensagens = (await s.scalars(select(Mensagem).where(Mensagem.conversa_id == conversa_id)
+                                     .order_by(Mensagem.id))).all()
+        return conversa, list(mensagens)
+
+
+async def enviar_como_coordenadora(conversa_id: int, usuario: str, texto: str) -> None:
+    """Só com a conversa assumida; o texto vai como ela escreveu."""
+    async with sessao() as s:
+        conversa = await s.get(Conversa, conversa_id)
+        async with trava(conversa.telefone):
+            conversa.com_coordenadora = True
+            conversa.assumida_por = conversa.assumida_por or usuario
+            conversa.aviso_coordenadora_enviado = True
+            await enviar_como_pessoa_da_equipe(conversa, usuario, texto)
+            await s.commit()
+
+
+async def funil(periodo: tuple[datetime, datetime] | None = None) -> list[dict]:
+    """Contagem de conversas por fluxo e etapa, pelos eventos de mudança de etapa do período
+    (padrão: os últimos 30 dias)."""
+    inicio, fim = periodo or (agora() - timedelta(days=30), agora())
+    async with sessao() as s:
+        linhas = (await s.execute(
+            select(Evento.fluxo, Evento.etapa, func.count(func.distinct(Evento.conversa_id)))
+            .where(Evento.tipo.in_(("etapa", "fluxo")), Evento.criado_em >= inicio,
+                   Evento.criado_em <= fim)
+            .group_by(Evento.fluxo, Evento.etapa).order_by(Evento.fluxo))).all()
+    return [{"fluxo": f, "etapa": e, "conversas": n} for f, e, n in linhas]
+

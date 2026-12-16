@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic-settings
+httpx
+jinja2
+python-multipart
+itsdangerous
+bcrypt
+openai
+pywebpush
+tzdata

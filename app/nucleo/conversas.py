@@ -1,0 +1,115 @@
+"""Conversa, máquina de etapas, eventos do funil e o registro dos fluxos."""
+
+import asyncio
+import logging
+from collections import defaultdict
+from datetime import time
+from typing import Protocol
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_object_session
+from sqlalchemy.orm.attributes import flag_modified
+
+from app.nucleo.modelos import Agendamento, Conversa, Evento
+from app.nucleo.tempo import agora
+from app.nucleo.textos import texto, usar_textos
+
+log = logging.getLogger(__name__)
+
+RESUMO_FLUXO_NAO_PRONTO = "sistema/resumo_fluxo_nao_pronto"
+usar_textos(RESUMO_FLUXO_NAO_PRONTO)
+
+
+class Fluxo(Protocol):
+    nome: str
+
+    def entra(self) -> str: ...
+    async def ao_entrar(self, conversa: Conversa, origem: str) -> None: ...
+    def prompts(self, conversa: Conversa) -> list[str]: ...
+    def ferramentas(self, conversa: Conversa) -> list[dict]: ...
+    async def executar(self, conversa: Conversa, nome: str, args: dict) -> dict: ...
+    async def ao_tocar(self, conversa: Conversa, botao: str) -> bool: ...
+    async def tarefa(self, conversa: Conversa, tipo: str, dados: dict) -> None: ...
+    def tarefas_diarias(self) -> list[tuple[str, time]]: ...
+    async def rodar_tarefa_diaria(self, nome: str) -> None: ...
+    def resumo(self, conversa: Conversa) -> str: ...
+    def pronto(self) -> bool: ...
+
+
+_fluxos: dict[str, Fluxo] = {}
+_travas: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+
+
+def registrar_fluxo(fluxo: Fluxo) -> None:
+    _fluxos[fluxo.nome] = fluxo
+
+
+def fluxos() -> dict[str, Fluxo]:
+    return _fluxos
+
+
+def fluxo_da(conversa: Conversa) -> Fluxo | None:
+    return _fluxos.get(conversa.fluxo or "")
+
+
+def trava(telefone: str) -> asyncio.Lock:
+    """Uma conversa é tratada por uma tarefa de cada vez (chegada, agendador e painel)."""
+    return _travas[telefone]
+
+
+def sessao_de(conversa: Conversa) -> AsyncSession:
+    return async_object_session(conversa)
+
+
+def marcar_estado(conversa: Conversa) -> None:
+    """O `estado` é JSONB: mudanças dentro dele precisam ser avisadas ao SQLAlchemy."""
+    flag_modified(conversa, "estado")
+
+
+async def obter_ou_criar(s: AsyncSession, telefone: str) -> Conversa:
+    conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
+    if conversa is None:
+        conversa = Conversa(telefone=telefone, estado={}, apagar=[], fichas=[])
+        s.add(conversa)
+        await s.flush()
+    return conversa
+
+
+async def registrar_evento(conversa: Conversa, tipo: str, dados: dict) -> None:
+    sessao_de(conversa).add(Evento(
+        conversa_id=conversa.id, tipo=tipo, fluxo=conversa.fluxo, etapa=conversa.etapa,
+        origem=conversa.origem, dados=dados or {}))
+
+
+async def mudar_etapa(conversa: Conversa, etapa: str, evento: dict | None = None) -> None:
+    """Avança a máquina de etapas: a etapa nova começa sem lembrete enviado, e o lembrete
+    pendente da etapa anterior cai."""
+    conversa.etapa = etapa
+    conversa.lembrete_enviado = False
+    for a in await _pendentes(conversa, "lembrete_geral"):
+        a.cancelado_em = agora()
+    await registrar_evento(conversa, "etapa", evento or {})
+
+
+async def _pendentes(conversa: Conversa, tipo: str) -> list[Agendamento]:
+    return list((await sessao_de(conversa).scalars(select(Agendamento).where(
+        Agendamento.conversa_id == conversa.id, Agendamento.tipo == tipo,
+        Agendamento.feito_em.is_(None), Agendamento.cancelado_em.is_(None)))).all())
+
+
+async def mudar_fluxo(conversa: Conversa, fluxo: str, origem: str) -> None:
+    """Leva a conversa ao fluxo, pela entrada da ficha dele. Fluxo sem prompt (neuro e parceiros
+    até a equipe escrever, decisão 24) vai para a coordenadora."""
+    from app.nucleo.coordenadora import chamar_coordenadora
+
+    conversa.fluxo = fluxo
+    conversa.etapa = None
+    await registrar_evento(conversa, "fluxo", {"origem": origem})
+    destino = _fluxos.get(fluxo)
+    if destino is None or not destino.pronto():
+        log.info("conversa %s: fluxo %s não está pronto; vai para a coordenadora",
+                 conversa.id, fluxo)
+        resumo = texto(RESUMO_FLUXO_NAO_PRONTO).montar({"fluxo": fluxo})[0][0]
+        await chamar_coordenadora(conversa, "outro", resumo)
+        return
+    await destino.ao_entrar(conversa, origem)
