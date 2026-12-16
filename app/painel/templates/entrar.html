@@ -1,0 +1,38 @@
+{% from "_icones.html" import icone %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Sofia</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/painel/static/manifest.webmanifest">
+<link rel="icon" href="/painel/static/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/static/painel.css?v=4">
+</head>
+<body class="entrar">
+<main class="cartao anima">
+  <div class="marca">
+    <span class="marca__simbolo">{{ icone("conversas") }}</span>
+    <span><span class="marca__nome">Sofia</span><span class="marca__sub">Painel da equipe</span></span>
+  </div>
+  <div>
+    <h1>Entrar</h1>
+    <p>Use o login e a senha que a administração criou para você.</p>
+  </div>
+  {% if erro %}<div class="aviso aviso--erro">{{ icone("alerta") }}<span>{{ erro }}</span></div>{% endif %}
+  <form method="post" action="/painel/entrar">
+    <label class="campo"><span>Login</span>
+      <input class="entrada" name="login" value="{{ login or '' }}" autocomplete="username" autocapitalize="none" required autofocus>
+    </label>
+    <label class="campo"><span>Senha</span>
+      <input class="entrada" type="password" name="senha" autocomplete="current-password" required>
+    </label>
+    <button class="botao">{{ icone("cadeado") }}Entrar</button>
+  </form>
+</main>
+</body>
+</html>

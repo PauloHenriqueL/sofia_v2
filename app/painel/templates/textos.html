@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Prompts e textos fixos{% endblock %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Configuração</p>
+    <h1>Prompts e textos fixos</h1>
+    <p>O pacote do Alan é o ponto de partida. O que for salvo aqui vale por cima, com histórico, e pode voltar ao do pacote.</p>
+  </div>
+</div>
+<form class="ferramentas" method="get">
+  <label class="busca">{{ icone("busca") }}
+    <input class="entrada" type="search" name="busca" value="{{ busca }}" placeholder="Buscar pelo nome" aria-label="Buscar">
+  </label>
+  <nav class="abas" aria-label="Filtro">
+    {% for chave, rotulo in [("", "Todos"), ("editados", "Editados"), ("a_escrever", "A escrever")] %}
+    <a href="?filtro={{ chave }}{% if busca %}&busca={{ busca | urlencode }}{% endif %}"{% if filtro == chave %} aria-current="page"{% endif %}>{{ rotulo }}</a>
+    {% endfor %}
+  </nav>
+  <input type="hidden" name="filtro" value="{{ filtro }}">
+</form>
+{% if not grupos %}
+<div class="cartao vazio">{{ icone("textos") }}<strong>Nenhum texto encontrado</strong></div>
+{% endif %}
+<div class="pilha anima">
+{% for titulo, itens in grupos %}
+  <section class="cartao">
+    <h2 class="cartao__titulo">{{ icone("textos") }}{{ titulo }}<p>{{ itens | length }}</p></h2>
+    <div class="lista-textos">
+      {% for t in itens %}
+      <a class="texto-item" href="/painel/textos/{{ t.nome | urlencode }}">
+        <code>{{ t.nome }}</code>
+        {% if not t.disponivel %}<span class="etiqueta etiqueta--ambar">a escrever</span>
+        {% elif t.editado %}<span class="etiqueta etiqueta--laranja">{{ icone("lapis") }}editado</span>
+        {% else %}<span class="etiqueta">do pacote</span>{% endif %}
+        {{ icone("seta") }}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

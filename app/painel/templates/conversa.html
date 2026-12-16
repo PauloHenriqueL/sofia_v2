@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}{{ conversa.nome or conversa.nome_perfil or "Conversa" }}{% endblock %}
+{% block conteudo %}
+{% set minha = conversa.assumida_por == usuario.login %}
+<div class="topo anima">
+  <div>
+    <a class="sobretitulo voltar" href="/painel/conversas">{{ icone("voltar") }}Conversas</a>
+    <h1>{{ conversa.nome or conversa.nome_perfil or "Sem nome" }}</h1>
+    <p>{{ conversa.telefone | telefone }} · {{ modos.get(conversa.modo, conversa.modo) }}{% if conversa.fluxo %} · {{ conversa.fluxo }}{% endif %}</p>
+  </div>
+</div>
+<div class="conversa">
+  <section class="cartao chat anima" aria-label="Mensagens">
+    <div class="chat__cabeca">
+      <h2>Histórico</h2>
+      <div class="botoes">
+        {% if not minha %}
+        <form method="post" action="/painel/conversas/{{ conversa.id }}/assumir"{% if conversa.assumida_por %} data-confirmar="A conversa está com {{ nomes.get(conversa.assumida_por, conversa.assumida_por) }}. Assumir mesmo assim?"{% endif %}>
+          <button class="botao botao--pequeno">{{ icone("assumir") }}Assumir</button>
+        </form>
+        {% endif %}
+        {% if conversa.com_coordenadora or conversa.assumida_por %}
+        <form method="post" action="/painel/conversas/{{ conversa.id }}/devolver" data-confirmar="Devolver a conversa à Sofia? Ela volta a responder a pessoa.">
+          <button class="botao botao--contorno botao--pequeno">{{ icone("devolver") }}Devolver à Sofia</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% if conversa.com_coordenadora and conversa.motivo_coordenadora == "crise" %}
+    <div class="faixa-estado faixa-estado--crise">{{ icone("alerta") }}Crise: a Sofia parou e a conversa está com a coordenadora desde {{ conversa.coordenadora_desde | quando }}.</div>
+    {% elif conversa.assumida_por %}
+    <div class="faixa-estado">{{ icone("assumir") }}{% if minha %}Você assumiu esta conversa: a Sofia não responde até você devolver.{% else %}Assumida por {{ nomes.get(conversa.assumida_por, conversa.assumida_por) }}.{% endif %}</div>
+    {% elif conversa.com_coordenadora %}
+    <div class="faixa-estado">{{ icone("sino") }}Com a coordenadora ({{ motivos.get(conversa.motivo_coordenadora, conversa.motivo_coordenadora or "chamado") }}) desde {{ conversa.coordenadora_desde | quando }}. A Sofia não responde até a conversa ser devolvida.</div>
+    {% endif %}
+    <div class="mensagens" data-atualizar="/painel/conversas/{{ conversa.id }}/mensagens">{% include "_mensagens.html" %}</div>
+    {% if minha %}
+    <form class="escrever" method="post" action="/painel/conversas/{{ conversa.id }}/escrever">
+      <textarea class="entrada" name="texto" rows="1" placeholder="Escreva para a pessoa" aria-label="Mensagem" required></textarea>
+      <button class="botao" aria-label="Enviar">{{ icone("enviar") }}<span class="so-largo">Enviar</span></button>
+    </form>
+    {% elif not conversa.assumida_por %}
+    <p class="escrever nota">Para escrever à pessoa, assuma a conversa.</p>
+    {% endif %}
+  </section>
+  <aside class="conversa__lado pilha anima">
+    <section class="cartao">
+      <h2 class="cartao__titulo">{{ icone("robo") }}Estado da conversa</h2>
+      <dl class="dados">
+        {% for rotulo, valor in estado_nucleo %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
+        {% for fluxo, campos in estado_fluxos %}
+        <dt class="dados__secao">{{ fluxo }}</dt>
+        {% for rotulo, valor in campos %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% else %}<dd class="nota">Nada registrado.</dd>{% endfor %}
+        {% endfor %}
+      </dl>
+    </section>
+    {% if pendencias %}
+    <section class="cartao">
+      <h2 class="cartao__titulo">{{ icone("pendencias") }}Pendências abertas</h2>
+      <div class="pilha">
+        {% for p in pendencias %}<div><strong>{{ p.descricao }}</strong><p class="nota">{{ quem.get(p.quem, p.quem) }}{% if p.prazo %} · prazo {{ p.prazo | quando }}{% endif %}</p></div>{% endfor %}
+      </div>
+      <a class="botao botao--suave botao--pequeno" style="margin-top:16px" href="/painel/pendencias">Ver pendências</a>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

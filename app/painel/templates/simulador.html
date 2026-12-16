@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Simulador{% endblock %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Só no computador (development)</p>
+    <h1>Simulador de conversa</h1>
+    <p>Escreva como a pessoa. A mensagem entra pela Sofia de verdade, e nada sai para o WhatsApp. Use só dados fictícios.</p>
+  </div>
+  <form class="botoes" method="get">
+    <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="55[0-9]{10,11}" aria-label="Telefone fictício" style="width:200px">
+    <button class="botao botao--contorno">Trocar número</button>
+    <a class="botao botao--suave" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Número novo</a>
+  </form>
+</div>
+{% if erro %}<div class="aviso aviso--erro">{{ icone("alerta") }}<span>{{ erro }}</span></div>{% endif %}
+<div class="simulador anima">
+  <div class="celular">
+    <div class="mensagens" data-atualizar="/painel/simulador/mensagens?telefone={{ telefone }}">{% include "_mensagens.html" %}</div>
+    <form id="tocar" method="post" action="/painel/simulador" hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
+    <form class="escrever" method="post" action="/painel/simulador">
+      <input type="hidden" name="telefone" value="{{ telefone }}">
+      <textarea class="entrada" name="texto" rows="1" placeholder="Escreva como a pessoa" aria-label="Mensagem" required autofocus></textarea>
+      <button class="botao" aria-label="Enviar">{{ icone("enviar") }}</button>
+    </form>
+  </div>
+  {% if conversa %}
+  <aside class="cartao simulador__lado">
+    <h2 class="cartao__titulo">{{ icone("robo") }}No banco</h2>
+    <dl class="dados">{% for rotulo, valor in estado_nucleo %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
+    <a class="botao botao--contorno botao--pequeno" style="margin-top:16px" href="/painel/conversas/{{ conversa.id }}">{{ icone("conversas") }}Abrir no painel</a>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

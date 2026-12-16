@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Pendências{% endblock %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Equipe</p>
+    <h1>Pendências</h1>
+    <p>Chamados, pendências que a Sofia abriu, pedidos de férias e quem pagou e só pode começar mais tarde.</p>
+  </div>
+  <nav class="abas" aria-label="Situação">
+    <a href="?"{% if not resolvidas %} aria-current="page"{% endif %}>Abertas</a>
+    <a href="?resolvidas=1"{% if resolvidas %} aria-current="page"{% endif %}>Resolvidas</a>
+  </nav>
+</div>
+{% if not grupos %}
+<div class="cartao vazio">{{ icone("check") }}<strong>{% if resolvidas %}Nada resolvido ainda{% else %}Nenhuma pendência aberta{% endif %}</strong><span>{% if not resolvidas %}Quando a Sofia chamar a equipe, aparece aqui.{% endif %}</span></div>
+{% endif %}
+{% for titulo, itens in grupos %}
+<h2 class="grupo-titulo">{{ titulo }} · {{ itens | length }}</h2>
+<div class="lista anima">
+  {% for p in itens %}
+  <article class="cartao pendencia{% if p.dados.get('motivo') == 'crise' %} pendencia--crise{% endif %}">
+    <div class="pendencia__cabeca">
+      <h3>{{ p.descricao }}</h3>
+      <span class="etiqueta">{{ quem.get(p.quem, p.quem) }}</span>
+      {% if p.dados.get("motivo") %}<span class="etiqueta{% if p.dados.motivo == 'crise' %} etiqueta--vermelho{% else %} etiqueta--laranja{% endif %}">{{ motivos.get(p.dados.motivo, p.dados.motivo) }}</span>{% endif %}
+      {% if p.dados.get("nivel") %}<span class="etiqueta etiqueta--ambar">nível {{ p.dados.nivel }}</span>{% endif %}
+      {% if p.prazo and p.aberta %}<span class="etiqueta{% if p.prazo < agora %} etiqueta--vermelho{% endif %}">{{ icone("relogio") }}{{ p.prazo | quando }}</span>{% endif %}
+    </div>
+    {% set extras = p.dados | legivel(sem=["nivel", "tipo", "descricao", "local", "motivo"]) %}
+    {% if extras %}<dl class="dados">{% for rotulo, valor in extras %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>{% endif %}
+    <p class="nota">Aberta {{ p.aberta_em | quando }}{% if not p.aberta %} · resolvida {{ p.fechada_em | quando }}{% if p.resolvida_por %} por {{ nomes.get(p.resolvida_por, p.resolvida_por) }}{% endif %}{% endif %}</p>
+    {% if not p.aberta and p.resolucao %}<p class="pendencia__corpo"><strong>Nota:</strong> {{ p.resolucao }}</p>{% endif %}
+    <div class="pendencia__pe">
+      {% if p.conversa_id %}<a class="botao botao--contorno botao--pequeno" href="/painel/conversas/{{ p.conversa_id }}">{{ icone("conversas") }}Abrir a conversa</a>{% endif %}
+      {% if p.aberta %}
+      <form class="pendencia__resolver" method="post" action="/painel/pendencias/{{ p.id }}/resolver">
+        <input class="entrada" name="nota" placeholder="Nota: o que foi feito" aria-label="Nota" required maxlength="255">
+        <button class="botao botao--pequeno">{{ icone("check") }}Resolver</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

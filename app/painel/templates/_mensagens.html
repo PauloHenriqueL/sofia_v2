@@ -1,0 +1,26 @@
+{% from "_icones.html" import icone %}
+{% set ns = namespace(dia=None) %}
+{% for m in mensagens %}
+{% set dia = m.criada_em | dia %}
+{% if dia != ns.dia %}{% set ns.dia = dia %}<span class="dia">{{ dia }}</span>{% endif %}
+<div class="bolha bolha--{{ m.autor }}">
+<div class="bolha__texto">{% if m.texto %}{{ m.texto }}{% else %}<em>{{ tipos.get(m.tipo, m.tipo) }}</em>{% endif %}</div>
+{% if m.botoes %}
+<div class="bolha__botoes">
+  {% for b in m.botoes %}
+  {% set titulo = b.titulo if b is mapping else b %}
+  {% if clicavel and m.autor == "sofia" %}
+  <button class="bolha__botao" form="tocar" name="botao" value="{{ (b.id if b is mapping else b) }}|{{ titulo }}">{{ titulo }}</button>
+  {% else %}<span class="bolha__botao">{{ titulo }}</span>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+<div class="bolha__meta">
+  {% if m.texto_fixo %}<span class="bolha__fixo">{{ icone("textos") }}texto fixo: {{ m.texto_fixo }}</span>{% endif %}
+  {% if m.autor == "coordenadora" and m.usuario %}<span>{{ nomes.get(m.usuario, m.usuario) }}</span>{% endif %}
+  <span>{{ m.criada_em | hora }}</span>
+</div>
+</div>
+{% else %}
+<div class="vazio">{{ icone("conversas") }}<strong>Sem mensagens ainda</strong></div>
+{% endfor %}

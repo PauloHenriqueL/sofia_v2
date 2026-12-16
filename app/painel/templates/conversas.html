@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Conversas{% endblock %}
+{% macro item(c) %}
+<a class="item{% if c.motivo_coordenadora == 'crise' and c.com_coordenadora %} item--crise{% elif c.com_coordenadora %} item--coordenadora{% endif %}" href="/painel/conversas/{{ c.id }}">
+  <span class="avatar">{{ (c.nome or c.nome_perfil or "?")[:1] }}</span>
+  <span>
+    <span class="item__nome">
+      {{ c.nome or c.nome_perfil or "Sem nome" }}
+      {% if c.com_coordenadora and c.motivo_coordenadora == "crise" %}<span class="etiqueta etiqueta--vermelho">{{ icone("alerta") }}Crise</span>
+      {% elif c.com_coordenadora %}<span class="etiqueta etiqueta--laranja">{{ motivos.get(c.motivo_coordenadora, "Com a coordenadora") }}</span>{% endif %}
+      {% if c.assumida_por %}<span class="etiqueta">{{ icone("assumir") }}{{ c.assumida_por }}</span>{% endif %}
+    </span>
+    <span class="item__linha">{{ c.telefone | telefone }} · {{ modos.get(c.modo, c.modo) }}{% if c.fluxo %} · {{ c.fluxo }}{% endif %}{% if c.etapa %} · {{ c.etapa }}{% endif %}</span>
+  </span>
+  <span class="item__lado">
+    <span>{{ c.ultima_mensagem | quando }}</span>
+    {{ icone("seta") }}
+  </span>
+</a>
+{% endmacro %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Atendimento</p>
+    <h1>Conversas</h1>
+    <p>As conversas com a coordenadora aparecem primeiro; as de crise, antes de todas.</p>
+  </div>
+</div>
+<form class="ferramentas" method="get">
+  <label class="busca">{{ icone("busca") }}
+    <input class="entrada" type="search" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou telefone" aria-label="Buscar">
+  </label>
+  <nav class="abas" aria-label="Filtro">
+    {% for chave, rotulo in [("", "Todas"), ("coordenadora", "Com a coordenadora"), ("venda", "Venda"), ("paciente", "Pacientes"), ("equipe", "Equipe")] %}
+    <a href="?filtro={{ chave }}{% if busca %}&busca={{ busca | urlencode }}{% endif %}"{% if filtro == chave %} aria-current="page"{% endif %}>{{ rotulo }}</a>
+    {% endfor %}
+  </nav>
+  <input type="hidden" name="filtro" value="{{ filtro }}">
+</form>
+{% if not destaque and not demais %}
+<div class="cartao vazio">{{ icone("conversas") }}<strong>Nenhuma conversa{% if busca %} encontrada{% endif %}</strong><span>{% if busca %}Tente outro nome ou número.{% else %}Quando alguém escrever para a Sofia, a conversa aparece aqui.{% endif %}</span></div>
+{% endif %}
+{% if destaque %}
+<h2 class="grupo-titulo"><span class="ponto" style="color: var(--laranja)"></span>Com a coordenadora · {{ destaque | length }}</h2>
+<div class="lista anima">{% for c in destaque %}{{ item(c) }}{% endfor %}</div>
+{% endif %}
+{% if demais %}
+<h2 class="grupo-titulo">{% if destaque %}Outras conversas{% else %}Mais recentes{% endif %}</h2>
+<div class="lista anima">{% for c in demais %}{{ item(c) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

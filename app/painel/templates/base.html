@@ -1,0 +1,70 @@
+{% from "_icones.html" import icone %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titulo %}{% endblock %} · Sofia</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/painel/static/manifest.webmanifest">
+<link rel="icon" href="/painel/static/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/static/painel.css?v=4">
+</head>
+<body>
+{% set secoes = [
+  ("conversas", "/painel/conversas", "Conversas"),
+  ("pendencias", "/painel/pendencias", "Pendências"),
+  ("funil", "/painel/funil", "Funil"),
+] %}
+{% if usuario.papel == "administrador" %}
+  {% set secoes = secoes + [("configuracao", "/painel/configuracao", "Configuração"), ("textos", "/painel/textos", "Textos"), ("usuarios", "/painel/usuarios", "Usuários"), ("acessos", "/painel/acessos", "Acessos")] %}
+{% endif %}
+{% if simulador %}{% set secoes = secoes + [("simulador", "/painel/simulador", "Simulador")] %}{% endif %}
+<div class="painel">
+  <aside class="lateral">
+    <a class="marca" href="/painel/conversas">
+      <span class="marca__simbolo">{{ icone("conversas") }}</span>
+      <span><span class="marca__nome">Sofia</span><span class="marca__sub">Painel da equipe</span></span>
+    </a>
+    <nav class="menu" aria-label="Seções">
+      {% for chave, url, rotulo in secoes %}
+      <a href="{{ url }}"{% if secao == chave %} aria-current="page"{% endif %}>
+        {{ icone(chave) }}<span>{{ rotulo }}</span>
+        {% if chave == "pendencias" and pendencias_abertas %}<span class="contador">{{ pendencias_abertas }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <button class="botao botao--suave" data-ativar-push hidden>{{ icone("sino") }}Avisar no celular</button>
+    <div class="lateral__pe">
+      <span class="avatar">{{ usuario.nome[:1] }}</span>
+      <span class="lateral__quem"><strong>{{ usuario.nome }}</strong><span>{{ papeis[usuario.papel] }}</span></span>
+      <form method="post" action="/painel/sair">
+        <button class="botao botao--contorno botao--pequeno" title="Sair" aria-label="Sair">{{ icone("sair") }}</button>
+      </form>
+    </div>
+  </aside>
+  <div>
+    <header class="barra-topo">
+      <a class="marca" href="/painel/conversas">
+        <span class="marca__simbolo">{{ icone("conversas") }}</span>
+        <span class="marca__nome">Sofia</span>
+      </a>
+      <div class="botoes">
+        <button class="botao botao--contorno botao--pequeno" data-ativar-push hidden>{{ icone("sino") }}Avisos</button>
+        <form method="post" action="/painel/sair">
+          <button class="botao botao--contorno botao--pequeno" aria-label="Sair">{{ icone("sair") }}</button>
+        </form>
+      </div>
+    </header>
+    <main class="miolo">
+      {% if aviso %}<div class="aviso aviso--{{ aviso[0] }}">{{ icone("check" if aviso[0] == "ok" else "alerta") }}<span>{{ aviso[1] }}</span></div>{% endif %}
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="/painel/static/painel.js?v=3" data-vapid="{{ vapid_publica }}" defer></script>
+</body>
+</html>

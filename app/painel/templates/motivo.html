@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Motivo do acesso{% endblock %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <a class="sobretitulo voltar" href="/painel/conversas">{{ icone("voltar") }}Conversas</a>
+    <h1>Por que você vai abrir esta conversa?</h1>
+    <p>Quem não é da coordenação abre uma conversa só com motivo. O motivo e o acesso ficam registrados.</p>
+  </div>
+</div>
+<form class="cartao anima" method="post" action="/painel/conversas/{{ conversa_id }}/motivo" style="max-width:560px">
+  <label class="campo"><span>Motivo</span>
+    <textarea class="entrada" name="motivo" required minlength="5" placeholder="Ex.: a coordenadora pediu que eu acompanhasse o pagamento"></textarea>
+  </label>
+  <div class="botoes" style="margin-top:18px"><button class="botao">{{ icone("cadeado") }}Abrir a conversa</button></div>
+</form>
+{% endblock %}

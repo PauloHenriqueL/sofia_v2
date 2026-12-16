@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Configuração{% endblock %}
+{% macro alterado(v) %}{% if v.historico %}<small class="nota">Alterado por {{ nomes.get(v.historico[0].usuario, v.historico[0].usuario) }} {{ v.historico[0].quando | quando }}</small>{% endif %}{% endmacro %}
+{% macro campo(v) %}
+{% if v.tipo == "interruptor" %}
+<label class="interruptor">
+  <span><strong>{{ v.rotulo }}</strong>{% if v.ajuda %}<small class="nota bloco">{{ v.ajuda }}</small>{% endif %}{{ alterado(v) }}</span>
+  <input type="checkbox" name="{{ v.chave }}" {% if v.valor %}checked{% endif %} aria-label="{{ v.rotulo }}">
+</label>
+{% else %}
+<label class="campo">
+  <span>{{ v.rotulo }}{% if v.unidade %} <small class="nota">({{ v.unidade }})</small>{% endif %}</span>
+  {% if v.tipo == "lista" %}
+  <textarea class="entrada" name="{{ v.chave }}" rows="4" placeholder="Um por linha">{{ "\n" }}{{ v.valor | join("\n") }}</textarea>
+  {% elif v.tipo == "numero" %}
+  <input class="entrada" name="{{ v.chave }}" type="number" min="0" step="1" value="{{ '' if v.valor is none else v.valor }}" {% if v.semente is not none %}required{% endif %}>
+  {% else %}
+  <input class="entrada" name="{{ v.chave }}" {% if v.tipo == "link" %}type="url"{% endif %} value="{{ v.valor or '' }}">
+  {% endif %}
+  {% if v.ajuda %}<small class="nota">{{ v.ajuda }}</small>{% endif %}
+  {{ alterado(v) }}
+</label>
+{% endif %}
+{% endmacro %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Sofia</p>
+    <h1>Configuração</h1>
+    <p>Preços, prazos, horários, links e interruptores. Cada mudança fica no histórico e vale na hora.</p>
+  </div>
+  <a class="botao botao--suave" href="/painel/textos">{{ icone("textos") }}Prompts e textos fixos</a>
+</div>
+<div class="pilha anima">
+  {% if precos %}
+  <form class="cartao" method="post" action="/painel/configuracao">
+    <input type="hidden" name="campos" value="{{ precos_campos }}">
+    <h2 class="cartao__titulo">{{ icone("configuracao") }}Preços<p>O valor por sessão aparece nas mensagens e nunca é calculado.</p></h2>
+    {% for p in precos %}
+    <div class="preco">
+      <div class="preco__nome">{{ p.rotulo }}</div>
+      <label class="campo"><span>{{ p.rotulo_mensal }}</span>
+        <span class="com-prefixo" data-prefixo="R$"><input class="entrada" type="number" min="0" step="1" name="{{ p.mensal.chave }}" value="{{ p.mensal.valor }}" required></span>
+        {{ alterado(p.mensal) }}
+      </label>
+      <label class="campo"><span>Por sessão</span>
+        <span class="com-prefixo" data-prefixo="R$"><input class="entrada" type="number" min="0" step="1" name="{{ p.sessao.chave }}" value="{{ p.sessao.valor }}" required></span>
+        {{ alterado(p.sessao) }}
+      </label>
+    </div>
+    {% endfor %}
+    <div class="botoes direita"><button class="botao">{{ icone("check") }}Salvar preços</button></div>
+  </form>
+  {% endif %}
+  {% for grupo in grupos %}
+  <form class="cartao" method="post" action="/painel/configuracao">
+    <input type="hidden" name="campos" value="{{ grupo.campos }}">
+    <h2 class="cartao__titulo">{{ icone(grupo.icone) }}{{ grupo.titulo }}{% if grupo.ajuda %}<p>{{ grupo.ajuda }}</p>{% endif %}</h2>
+    <div class="{{ 'interruptores' if grupo.so_interruptores else 'grade grade--2 grade--campos' }}">
+      {% for v in grupo.valores %}{{ campo(v) }}{% endfor %}
+    </div>
+    <div class="botoes direita"><button class="botao">{{ icone("check") }}Salvar</button></div>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

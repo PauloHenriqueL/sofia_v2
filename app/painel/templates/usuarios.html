@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Usuários{% endblock %}
+{% block conteudo %}
+<div class="topo anima">
+  <div>
+    <p class="sobretitulo">Administração</p>
+    <h1>Usuários</h1>
+    <p>Cada pessoa da equipe entra com o próprio login. A coordenação abre qualquer conversa; a equipe, só com motivo. Configuração, textos e usuários, só a administração.</p>
+  </div>
+</div>
+<div class="grade grade--usuarios anima">
+  <section class="cartao">
+    <h2 class="cartao__titulo">{{ icone("usuarios") }}Equipe<p>{{ lista | length }}</p></h2>
+    <div class="lista">
+      {% for u in lista %}
+      <details class="usuario">
+        <summary class="usuario__resumo">
+          <span class="avatar">{{ u.nome[:1] }}</span>
+          <span><strong>{{ u.nome }}</strong><span class="nota bloco">{{ u.login }} · desde {{ u.criado_em | quando }}</span></span>
+          <span class="etiqueta{% if u.papel == 'administrador' %} etiqueta--laranja{% endif %}">{{ papeis[u.papel] }}</span>
+          {% if not u.ativo %}<span class="etiqueta etiqueta--vermelho">sem acesso</span>{% endif %}
+        </summary>
+        <form class="usuario__editar" method="post" action="/painel/usuarios/{{ u.id }}">
+          <div class="grade grade--2">
+            <label class="campo"><span>Nome</span><input class="entrada" name="nome" value="{{ u.nome }}" required maxlength="120"></label>
+            <label class="campo"><span>Papel</span>
+              <select class="entrada" name="papel">{% for chave, rotulo in papeis.items() %}<option value="{{ chave }}"{% if u.papel == chave %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
+            </label>
+            <label class="campo"><span>Nova senha <small class="nota">(deixe vazio para manter)</small></span><input class="entrada" type="password" name="senha" minlength="8" autocomplete="new-password"></label>
+            <label class="campo"><span>Acesso</span>
+              <select class="entrada" name="ativo"><option value="1"{% if u.ativo %} selected{% endif %}>Pode entrar</option><option value="0"{% if not u.ativo %} selected{% endif %}>Sem acesso</option></select>
+            </label>
+          </div>
+          <div class="botoes direita" style="margin-top:16px"><button class="botao botao--pequeno">{{ icone("check") }}Salvar</button></div>
+        </form>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  <form class="cartao" method="post" action="/painel/usuarios">
+    <h2 class="cartao__titulo">{{ icone("mais") }}Nova pessoa</h2>
+    <label class="campo"><span>Nome</span><input class="entrada" name="nome" required maxlength="120"></label>
+    <label class="campo"><span>Login</span><input class="entrada" name="login" required maxlength="60" pattern="[a-z0-9._\-]+" autocapitalize="none" autocomplete="off" title="Letras minúsculas, números, ponto, hífen ou sublinhado"></label>
+    <label class="campo"><span>Senha inicial</span><input class="entrada" type="password" name="senha" required minlength="8" autocomplete="new-password"></label>
+    <label class="campo"><span>Papel</span>
+      <select class="entrada" name="papel">{% for chave, rotulo in papeis.items() %}<option value="{{ chave }}"{% if chave == "coordenacao" %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
+    </label>
+    <button class="botao" style="margin-top:20px; width:100%">{{ icone("mais") }}Criar acesso</button>
+  </form>
+</div>
+{% endblock %}
