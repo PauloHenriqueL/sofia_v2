@@ -38,8 +38,8 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
 - Repositório no GitHub público (pedido do Victor, 16/12; histórico conferido sem segredos).
 - Serviço web no Render criado: `sofianewversion` (`srv-dchaq56c6qcc73c3otfg`, Frankfurt,
   Starter, https://sofianewversion.onrender.com), auto-deploy da `main`, com
-  `ENVIRONMENT=development` até a troca (não manda nada à Meta). Falta o Victor pôr a
-  `DATABASE_URL` (Internal Database URL do `sofianewversion`) no painel do Render. Na troca:
+  `ENVIRONMENT=development` até a troca (não manda nada à Meta). `DATABASE_URL` posta pelo
+  Victor; no ar desde 16/12 17h22 (migrações 0001–0003, 257 textos, login no Hamilton). Na troca:
   `ENVIRONMENT=production` e o webhook da Meta para `/webhook/whatsapp`.
 - 16/12 à noite: núcleo e painel entregues e em revisão; fluxos na segunda rodada (D-010 a D-013
   respondidas, Fase 5); argumentos `_sem_e` sendo escritos; investigação do webhook sandbox →
