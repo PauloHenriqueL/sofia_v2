@@ -26,7 +26,15 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
   relatórios dos construtores e entram aqui.
   - Pendências 1 e 2 (`chamado_coordenadora`, já fechadas) e 3 (`paciente_novo:787:88`, fechada).
   - Paciente 787 ("Teste Sofia Nova Um"), com marcação na terapeuta 88 (seg 18h, 1ª sessão 21/12).
-  - Mensalidade 2 (Pix mês a mês, R$ 250; cobrança confirmada no sandbox, sem chegar ao Hamilton).
+  - Mensalidade 2 (Pix mês a mês, R$ 250; paga no sandbox).
+  - Pendências 6, 7, 10 e 11 (chamados de teste, fechadas).
+  - Paciente 788 ("Teste Sofia Nova Três"), marcação com a 88 desfeita; mensalidades 4 e 5
+    (pagas no sandbox); pendência 12 fechada. O 787 também teve a marcação desfeita
+    (`liberar_pendencia`): os dois estão PAUSADOS, sem terapeuta.
+- 16/12: token do webhook do sandbox igualado ao do Hamilton (Render reiniciado, com o ok do
+  Victor). O webhook do Asaas de produção, quando for criado, usa o `ASAAS_WEBHOOK_TOKEN` do Render.
+- 16/12 à noite: adaptadores, núcleo (2 rodadas) e painel aprovados e na `main`. Fluxos com o
+  revisor. Depois: serviço web no Render.
 - 16/12 à noite: núcleo e painel entregues e em revisão; fluxos na segunda rodada (D-010 a D-013
   respondidas, Fase 5); argumentos `_sem_e` sendo escritos; investigação do webhook sandbox →
   Hamilton em curso.
