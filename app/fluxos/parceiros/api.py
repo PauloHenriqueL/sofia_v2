@@ -1,5 +1,6 @@
-"""O fluxo de parceiros (`regras/fluxos/parceiros/`) fica para depois (decisão 32, D-004): sem o
-prompt, `pronto()` é falso, e o núcleo passa a conversa para a coordenadora."""
+"""O fluxo de parceiros (`regras/fluxos/parceiros/`), como o da neuro (decisão 24): sem o prompt,
+`pronto()` é falso e o núcleo passa a conversa para a coordenadora; com o prompt salvo no painel,
+o fluxo funciona sem mudar o código."""
 
 from datetime import time
 
@@ -7,6 +8,7 @@ from app.fluxos import ficha
 from app.nucleo import api as nucleo
 
 PROMPT = "parceiros/parceiros"
+VOZ = "parceiros/voz-de-parceiros"
 
 
 class Parceiros:
@@ -19,11 +21,10 @@ class Parceiros:
         return nucleo.texto(PROMPT).disponivel
 
     async def ao_entrar(self, conversa, origem: str) -> None:
-        await nucleo.chamar_coordenadora(conversa, "outro", "chegou pelo fluxo de parceiros, que "
-                                         "a Sofia ainda não conduz")
+        await nucleo.mudar_etapa(conversa, "parceiros")
 
     def prompts(self, conversa) -> list[str]:
-        return ["parceiros/voz-de-parceiros", PROMPT]
+        return [p for p in (VOZ, PROMPT) if nucleo.texto(p).disponivel]
 
     def ferramentas(self, conversa) -> list[dict]:
         return []

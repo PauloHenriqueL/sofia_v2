@@ -79,7 +79,8 @@ async def ao_tocar(conversa, botao: str) -> bool:
             async with estado.conversa_por_id(aviso.conversa_id) as paciente:
                 await nucleo.abrir_pendencia(paciente, f"ja_foi_pago:{aviso.chave}", "coordenacao",
                                              None, {"tipo": "mensalidade_ja_foi_pago",
-                                                    "paciente": aviso.dados.get("paciente")})
+                                                    "paciente": aviso.dados.get("paciente"),
+                                                    "terapeuta": aviso.dados.get("terapeuta")})
     elif botao == "Tô ciente":
         await enviar_texto_fixo(conversa, "mensalidade.to_ciente")
     return True
@@ -88,13 +89,16 @@ async def ao_tocar(conversa, botao: str) -> bool:
 # ---------------------------------------------------------------- paciente novo sem resposta
 
 async def paciente_novo_sem_resposta(conversa, dados: dict) -> None:
-    """24 horas sem toque: para a coordenadora e o supervisor (modelo `paciente_novo_sem_resposta`,
-    que só sai quando aprovado, decisão 17); sem o modelo, a coordenadora pelo núcleo."""
+    """24 horas sem toque: a coordenadora é avisada pelo núcleo, sem tirar a conversa do
+    paciente da Sofia."""
     aviso = await aviso_por_chave(dados["chave"])
     if aviso is None or not aviso.aberto:
         return
-    await nucleo.chamar_coordenadora(conversa, "outro", "o terapeuta não respondeu ao aviso de "
-                                     "paciente novo em 24 horas")
+    h = estado.de(conversa)["horario"]
+    await nucleo.chamar_coordenadora(conversa, "paciente_novo_sem_resposta", marcadores={
+        "terapeuta": f"{'a' if h['genero'] == 'F' else 'o'} {h['nome']}",
+        "paciente_id": aviso.dados.get("paciente"),
+        "terapeuta_id": aviso.dados.get("terapeuta")})
 
 
 async def aviso_por_chave(chave: str) -> AvisoEquipe | None:
@@ -122,8 +126,10 @@ async def confirmar_sessao(conversa, dados: dict) -> None:
     nivel = dados["nivel"]
     proximo, prazo, unidade = NIVEIS[nivel]
     if nivel == "coordenacao":
-        await nucleo.chamar_coordenadora(conversa, "outro", "a primeira sessão não foi confirmada "
-                                         "pelo terapeuta nem pelo supervisor")
+        quando = datetime.fromisoformat(dados["quando"])
+        await nucleo.chamar_coordenadora(conversa, "confirmar_sessao", marcadores={
+            "data e hora": f"{quando.strftime('%d/%m')}, às {horario.hora(quando.strftime('%H:%M'))}",
+            "paciente_id": t["paciente_id"], "terapeuta_id": t["horario"]["terapeuta"]})
         return
     contatos = await horario.contatos_do_terapeuta(t["horario"]["terapeuta"])
     contato = contatos and (contatos.terapeuta if nivel == "terapeuta" else contatos.supervisor)
@@ -202,7 +208,10 @@ async def resposta_confirmacao(conversa, situacao: str, nova_data: str | None,
             quando = datetime.fromisoformat(aviso.dados["quando"])
             await nucleo.chamar_coordenadora(
                 paciente, "confirmar_sessao", resumo or "",
-                marcadores={"data e hora": f"{quando:%d/%m}, às {horario.hora(f'{quando:%H:%M}')}"})
+                marcadores={"data e hora": f"{quando:%d/%m}, às {horario.hora(f'{quando:%H:%M}')}",
+                            "paciente_id": aviso.dados.get("paciente"),
+                            "terapeuta_id": (estado.de(paciente).get("horario") or {}).get(
+                                "terapeuta")})
     return {"registrado": True}
 
 

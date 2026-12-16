@@ -43,7 +43,11 @@ nucleo.usar_textos(
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
     "descoberta.formulacao", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
     "faixas.sem_vaga", "faixas.sem_vaga_fila_desligada", "faixas.vaga_aberta_agora_nao",
-    "faixas.vaga_aberta_nao_preciso", "fora.motivo", "horario.disponibilidade",
+    "faixas.vaga_aberta_nao_preciso", "fora.motivo", "fora.presencial_instituicao_cidade",
+    "fora.presencial_instituicao_cidade_sem_sede", "fora.presencial_nenhuma_1",
+    "fora.presencial_nenhuma_1_sem_sede", "fora.presencial_pessoa_cidade",
+    "fora.presencial_pessoa_cidade_sem_sede", "fora.presencial_pessoa_e_instituicao_cidade",
+    "fora.presencial_pessoa_e_instituicao_cidade_sem_sede", "horario.disponibilidade",
     "horario.disponibilidade_outra_pessoa", "horario.lembrete_disponibilidade",
     "horario.lembrete_disponibilidade_outra_pessoa", "horario.lembrete_lista",
     "imposto_de_renda_outra_pessoa", "mensalidade.ja_foi_pago",
@@ -160,7 +164,8 @@ class Terapia:
 
     # ------------------------------------------------------------ botões
 
-    async def ao_tocar(self, conversa, botao: str) -> bool:
+    async def ao_tocar(self, conversa, botao: str, escrito: str | None = None) -> bool:
+        """`escrito`: o que a pessoa escreveu, quando o modelo faz o toque por ela."""
         if conversa.modo == "equipe":
             return await equipe.ao_tocar(conversa, botao)
         if conversa.etapa == "pos_sessao":
@@ -171,7 +176,7 @@ class Terapia:
         etapa, passo = conversa.etapa, t.get("passo")
         if etapa == "aviso" and botao in BOTOES_DO_AVISO:
             segundo = botao == "Não entendi" and t.get("nao_entendi")
-            await venda.escolha_do_aviso(conversa, botao)
+            await venda.escolha_do_aviso(conversa, botao, escrito)
             return not segundo
         if etapa == "descoberta" and botao in nucleo.texto("descoberta.nota_geral").lista:
             await venda.registrar_nota(conversa, int(botao),
@@ -271,7 +276,8 @@ class Terapia:
         if nome == "anexo":
             return await self.anexo(conversa)
         if nome == "como_botao":
-            tratado = await self.ao_tocar(conversa, args["botao"])
+            await nucleo.registrar_evento(conversa, "botao_escrito", {"botao": args["botao"]})
+            tratado = await self.ao_tocar(conversa, args["botao"], args.get("escrito"))
             return {"feito": True} if tratado else {"feito": True, "instrucao": "siga a conversa"}
         if conversa.modo == "equipe":
             return await self.executar_equipe(conversa, nome, args)
@@ -338,7 +344,8 @@ class Terapia:
             return await pagamento.registrar_dados(conversa, args)
         if nome == "registrar_disponibilidade":
             return await horario.registrar_disponibilidade(
-                conversa, args.get("dias") or [], args.get("periodos") or [], args["texto"])
+                conversa, args.get("dias") or [], args.get("periodos") or [], args["texto"],
+                args.get("depois_das"), args.get("termina_ate"))
         if nome == "iniciar_troca":
             return await paciente.iniciar_troca(conversa, args.get("o_que_quer_diferente"))
         if nome == "chamar_coordenadora":
@@ -447,7 +454,7 @@ class Terapia:
     def tarefas_diarias(self) -> list[tuple[str, time]]:
         return [("pix_automatico", time(6)), ("pix_do_mes", time(9)),
                 ("mensalidades_em_aberto", time(10)), ("filas_manha", time(10, 30)),
-                ("filas_tarde", time(15))]
+                ("filas_tarde", time(15)), ("sessenta_que_nao_saiu", time(10, 15))]
 
     async def rodar_tarefa_diaria(self, nome: str) -> None:
         if nome == "pix_automatico":
@@ -456,6 +463,8 @@ class Terapia:
             await mensalidades.pix_do_mes()
         elif nome == "mensalidades_em_aberto":
             await mensalidades.em_aberto()
+        elif nome == "sessenta_que_nao_saiu":
+            await acompanhamento.sessenta_que_nao_saiu()
         elif nome.startswith("filas"):
             await faixas.limpar_reservas_vencidas()
             for faixa, conversas in (await faixas.filas_que_abriram()).items():

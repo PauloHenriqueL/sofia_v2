@@ -9,13 +9,17 @@ def _f(nome: str, descricao: str, propriedades: dict | None = None,
                            "required": obrigatorios or []}}
 
 
+HORA = {"pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+
+
 def _texto(descricao: str) -> dict:
     return {"type": "string", "description": descricao}
 
 
 def como_botao(botoes: list[str]) -> dict:
     return _f("como_botao", "Faz o que o toque no botão faria.",
-              {"botao": {"type": "string", "enum": botoes}}, ["botao"])
+              {"botao": {"type": "string", "enum": botoes},
+               "escrito": _texto("o que ela escreveu no lugar do toque")}, ["botao", "escrito"])
 
 
 OFERECER_ESCOLHA = _f("oferecer_escolha",
@@ -109,6 +113,10 @@ REGISTRAR_DISPONIBILIDADE = _f(
      "periodos": {"type": "array", "items": {"type": "string",
                                               "enum": ["manha", "tarde", "noite"]},
                   "description": "vazio = qualquer período"},
+     "depois_das": HORA | _texto("a hora mais cedo em que a sessão pode começar, se ela disse "
+                          "(\"depois das 19h\" = \"19:00\")"),
+     "termina_ate": HORA | _texto("a hora em que a sessão tem que ter terminado, se ela disse "
+                           "(\"até as 20h\" = \"20:00\")"),
      "texto": _texto("o que ela disse")},
     ["texto"])
 INICIAR_TROCA = _f("iniciar_troca", "Volta à escolha do horário com outra pessoa da equipe.",

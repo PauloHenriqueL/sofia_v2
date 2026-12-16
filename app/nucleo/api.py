@@ -12,7 +12,8 @@ Além das assinaturas da arquitetura:
   lugar das linhas numeradas do exemplo (D-010).
 - Com a conversa na coordenadora, `enviar_texto_fixo` e `enviar_fala` não mandam nada (só os
   textos do chamado e da crise saem).
-- `chamar_coordenadora(..., marcadores={"quem", "idade", "data e hora", "paciente", "terapeuta"})`.
+- `chamar_coordenadora(..., marcadores={"quem", "idade", "data e hora", "terapeuta" (nome),
+  "paciente_id", "terapeuta_id"})`: os ids vão à pendência do Hamilton.
 - `Texto.montar(marcadores)` devolve (mensagens, botões) com os marcadores e os preços trocados.
 - `agendar`: a tarefa volta a `Fluxo.tarefa` do fluxo em que a conversa estava; o tipo
   `lembrete_geral` é do núcleo (`lembrete.geral` + a pergunta pendente de novo).

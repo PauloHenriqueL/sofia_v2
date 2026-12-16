@@ -2,11 +2,15 @@
 abertas e os pedidos de férias, guardados no estado da conversa dela para o resumo, que é
 síncrono e não consulta o banco."""
 
+import asyncio
+
 from sqlalchemy import select
 
 from app.db import sessao
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
 from app.nucleo import api as nucleo
+
+_em_andamento: set[asyncio.Task] = set()
 
 
 def digitos(telefone: str) -> str:
@@ -27,15 +31,23 @@ async def quadro(telefone: str) -> dict:
 
 
 async def atualizar(telefone: str, conversa=None) -> None:
-    """Na conversa que está aberta (quem escreve), direto nela; senão, pela porta do núcleo, que
-    cria a conversa se ainda não existe: o quadro já está lá na primeira mensagem."""
-    novo = await quadro(telefone)
+    """Na conversa que está aberta (quem escreve), direto nela. A de outra pessoa é atualizada
+    numa tarefa à parte, que espera a trava dela sem segurar a desta: duas conversas nunca se
+    esperam uma à outra (a do paciente e a do terapeuta, por exemplo)."""
     if conversa is not None and digitos(conversa.telefone) == digitos(telefone):
-        conversa.estado["terapia_equipe"] = novo
+        conversa.estado["terapia_equipe"] = await quadro(telefone)
         nucleo.marcar_estado(conversa)
         return
+    tarefa = asyncio.create_task(_atualizar_outra(telefone))
+    _em_andamento.add(tarefa)
+    tarefa.add_done_callback(_em_andamento.discard)
+
+
+async def _atualizar_outra(telefone: str) -> None:
+    """Pela porta do núcleo, que cria a conversa se ainda não existe: o quadro já está lá na
+    primeira mensagem."""
     async with nucleo.com_conversa(telefone) as alvo:
-        alvo.estado["terapia_equipe"] = novo
+        alvo.estado["terapia_equipe"] = await quadro(telefone)
         nucleo.marcar_estado(alvo)
 
 

@@ -1,10 +1,14 @@
 """Os contatos de acompanhamento (`acompanhamento.md`, seções 3 e 4; A34–A36): depois da primeira
-sessão e aos 60 dias, sem o lembrete dos 60 dias (A34). O modelo `sessenta_dias_acompanhamento`
-ainda não está aprovado: com a janela fechada, o contato dos 60 dias não sai (decisão 17)."""
+sessão e aos 60 dias, sem o lembrete dos 60 dias (A34). Enquanto o modelo
+`sessenta_dias_acompanhamento` não está aprovado, o contato dos 60 dias com a janela fechada não
+sai (decisão 17); a tarefa diária o manda quando o modelo for aprovado."""
 
 from datetime import datetime, time, timedelta
 
+from sqlalchemy import select
+
 from app.adaptadores.hamilton import api as hamilton
+from app.db import sessao
 from app.fluxos.terapia import estado
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -160,6 +164,23 @@ async def sessenta(conversa) -> None:
     await nucleo.mudar_etapa(conversa, "sessenta")
     if janela:
         await enviar_texto_fixo(conversa, "sessenta.abertura")
+
+
+async def sessenta_que_nao_saiu() -> None:
+    """Tarefa diária: com o modelo aprovado, o contato dos 60 dias que não tinha saído sai."""
+    if MODELO_SESSENTA not in nucleo.valor("modelos_aprovados"):
+        return
+    resposta = nucleo.Conversa.estado["terapia"]["sessenta"]["resposta_contato"].astext
+    async with sessao() as s:
+        ids = (await s.scalars(select(nucleo.Conversa.id).where(resposta == "nao_saiu"))).all()
+    for conversa_id in ids:
+        async with estado.conversa_por_id(conversa_id) as conversa:
+            t = estado.de(conversa)
+            antes = t.pop("sessenta")
+            await sessenta(conversa)
+            if "sessenta" not in t and not t.get("sessenta_espera"):
+                t["sessenta"] = antes
+                estado.salvar(conversa)
 
 
 async def depois_da_espera(conversa, base: datetime) -> None:

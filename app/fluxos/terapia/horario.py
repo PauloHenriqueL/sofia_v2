@@ -2,7 +2,7 @@
 Hamilton e o aviso ao terapeuta."""
 
 import logging
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
 from app.fluxos.terapia import avisos, estado, faixas
@@ -79,13 +79,18 @@ def _ordem(perfil, t: dict) -> tuple:
             perfil.casos_atuais)
 
 
-def _no_pedido(h, dias: list[int], periodos: list[str]) -> bool:
-    inicio = int(h.hora_inicio.split(":")[0])
+def _no_pedido(h, dias: list[int], periodos: list[str], depois_das: str | None,
+               termina_ate: str | None) -> bool:
+    inicio = time.fromisoformat(h.hora_inicio)
+    fim = (datetime.combine(date.min, inicio) + timedelta(hours=1)).time()
     return (not dias or h.dia_semana in dias) and \
-        (not periodos or any(a <= inicio < b for a, b in (PERIODOS[p] for p in periodos)))
+        (not periodos or any(a <= inicio.hour < b for a, b in (PERIODOS[p] for p in periodos))) \
+        and (not depois_das or inicio >= time.fromisoformat(depois_das)) \
+        and (not termina_ate or fim <= time.fromisoformat(termina_ate))
 
 
-async def buscar(conversa, dias: list[int], periodos: list[str]) -> list[dict]:
+async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str | None,
+                 termina_ate: str | None) -> list[dict]:
     t = estado.de(conversa)
     teste = nucleo.valor("terapeuta_teste")
     perfis = {p.terapeuta_id: p for p in await hamilton.perfis_terapeutas()
@@ -98,7 +103,7 @@ async def buscar(conversa, dias: list[int], periodos: list[str]) -> list[dict]:
     for ht in await hamilton.horarios_livres(modalidade=modalidade):
         perfil = perfis.get(ht.terapeuta_id)
         for h in (ht.horarios if perfil else []):
-            if _no_pedido(h, dias, periodos) and (h.dia_semana, h.hora_inicio) not in vistos:
+            if _no_pedido(h, dias, periodos, depois_das, termina_ate) and (h.dia_semana, h.hora_inicio) not in vistos:
                 candidatos.append((_ordem(perfil, t), h, perfil))
     candidatos.sort(key=lambda c: c[0])
     opcoes = []
@@ -151,8 +156,8 @@ async def reenviar_lista(conversa) -> None:
         await mandar_lista(conversa, opcoes)
 
 
-async def registrar_disponibilidade(conversa, dias: list[int], periodos: list[str],
-                                    texto: str) -> dict:
+async def registrar_disponibilidade(conversa, dias: list[int], periodos: list[str], texto: str,
+                                    depois_das: str | None, termina_ate: str | None) -> dict:
     """Cada chamada é uma rodada; com 3 sem nada que sirva, a coordenadora."""
     t = estado.de(conversa)
     t["disponibilidade"] = texto
@@ -160,7 +165,7 @@ async def registrar_disponibilidade(conversa, dias: list[int], periodos: list[st
     estado.salvar(conversa)
     if t["buscas"] > RODADAS:
         return await chamar_coordenadora(conversa)
-    opcoes = await buscar(conversa, dias, periodos)
+    opcoes = await buscar(conversa, dias, periodos, depois_das, termina_ate)
     if not opcoes:
         if t["buscas"] >= RODADAS:
             return await chamar_coordenadora(conversa)

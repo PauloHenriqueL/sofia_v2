@@ -51,6 +51,7 @@ async def em_aberto() -> None:
                                            telefone=avisos.digitos(contato.whatsapp), papel=papel,
                                            conversa_id=conversa.id, chave=chave,
                                            dados={"paciente": c.paciente_id,
+                                                  "terapeuta": c.terapeuta_id,
                                                   "paciente_nome": primeiro})
             await nucleo.abrir_pendencia(conversa, chave, "terapeuta", None,
                                          {"tipo": "mensalidade_em_aberto",

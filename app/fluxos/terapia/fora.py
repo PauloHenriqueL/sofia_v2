@@ -7,11 +7,25 @@ import re
 import unicodedata
 from pathlib import Path
 
+from sqlalchemy import select
+
+from app.db import sessao
 from app.fluxos.terapia import estado
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
 
 PLANILHA = Path(__file__).resolve().parents[3] / "regras/fluxos/terapia/planilha-fora.md"
+
+
+async def _sede_ja_saiu(conversa) -> bool:
+    """Um texto que fala da sede em BH já saiu nesta conversa (a apresentação conta)."""
+    async with sessao() as s:
+        nomes = (await s.scalars(select(nucleo.Mensagem.texto_fixo).where(
+            nucleo.Mensagem.conversa_id == conversa.id,
+            nucleo.Mensagem.texto_fixo.startswith("apresentacao")
+            | nucleo.Mensagem.texto_fixo.startswith("fora.presencial")))).all()
+    return any(n == "apresentacao" or (not n.endswith("_sem_sede") and "nenhuma_2" not in n
+                                       and n.startswith("fora.presencial")) for n in nomes)
 
 
 def _sem_acento(texto: str) -> str:
@@ -121,14 +135,16 @@ async def indicar_fora(conversa, motivo: str) -> dict:
         pessoas = [pessoas[vez % len(pessoas)]]
         t["vez_pessoa"] = vez + 1
     marcadores = {"cidade": cidade}
+    sede = "_sem_sede" if await _sede_ja_saiu(conversa) else ""
     if pessoas and instituicoes:
-        await enviar_texto_fixo(conversa, "fora.presencial_pessoa_e_instituicao_cidade", marcadores)
+        await enviar_texto_fixo(conversa, f"fora.presencial_pessoa_e_instituicao_cidade{sede}",
+                                marcadores)
     elif pessoas:
-        await enviar_texto_fixo(conversa, "fora.presencial_pessoa_cidade", marcadores)
+        await enviar_texto_fixo(conversa, f"fora.presencial_pessoa_cidade{sede}", marcadores)
     elif instituicoes:
-        await enviar_texto_fixo(conversa, "fora.presencial_instituicao_cidade", marcadores)
+        await enviar_texto_fixo(conversa, f"fora.presencial_instituicao_cidade{sede}", marcadores)
     else:
-        await enviar_texto_fixo(conversa, "fora.presencial_nenhuma_1")
+        await enviar_texto_fixo(conversa, f"fora.presencial_nenhuma_1{sede}")
         await enviar_texto_fixo(conversa, "fora.presencial_nenhuma_2_cidade", marcadores)
         return {"enviado": True}
     await _mandar_itens(conversa, pessoas + instituicoes)

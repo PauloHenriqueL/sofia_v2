@@ -811,6 +811,7 @@ As frases que a terapia põe no chamado para a coordenadora (`coordenadora.chama
 | Pedido de devolução (`devolucao`) | pediu a devolução da primeira mensalidade. O protocolo: estorno no Asaas, assinatura cancelada e o comprovante para a pessoa, com o convite para a ligação |
 | Problema contado num contato de acompanhamento (`problema`; só avisa) | contou um problema no atendimento: {{resumo}} |
 | Pagou e não terminou | pagou e parou antes de terminar a marcação |
+| Terapeuta sem resposta ao aviso de paciente novo em 24 h (`paciente_novo_sem_resposta`; só avisa; escrito pelo Claude a pedido do Victor, 16/12) | tem horário reservado com {{terapeuta}}, que ainda não respondeu ao aviso de paciente novo |
 | Terapeuta que não pode atender (`equipe.nao_posso_atender`) | precisa de outro terapeuta, porque o escolhido não pode atender |
 | Troca de terapeuta (`iniciar_troca`) | vai trocar de terapeuta, e quem atendia precisa saber |
 | Primeira sessão que não aconteceu e não tem data nova (`confirmar_sessao`, não resolvida) | tinha a primeira sessão marcada para {{data e hora}}, e ela não aconteceu nem tem data nova |
@@ -891,9 +892,9 @@ As frases que a terapia põe no chamado para a coordenadora (`coordenadora.chama
 
 ### `sessenta.abertura`
 
-**Quando:** no dia do contato, para os três grupos (em terapia na Allos; começou e saiu; não começou). **Modelo da Meta:** `sessenta_dias`. Sem botões: com mais de três, o WhatsApp mostra só os dois primeiros. A pessoa responde com o número.
+**Quando:** no dia do contato, para os três grupos (em terapia na Allos; começou e saiu; não começou). **Modelo da Meta:** `sessenta_dias_acompanhamento` (texto trocado pela decisão A36, 15/12). Sem botões: com mais de três, o WhatsApp mostra só os dois primeiros. A pessoa responde com o número.
 
-> Oi, {{nome}}! Aqui é a Sofia, a assistente virtual da Allos. Faz dois meses que a gente conversou, e eu fiquei de voltar pra saber como você está. No geral, de 1 (muito mal) a 10 (muito bem), como você tem se sentido nessa última semana?
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. Este é o acompanhamento de dois meses da sua procura por terapia com a gente. De 1 (muito mal) a 10 (muito bem), como você tem se sentido nessa última semana? É só responder com o número.
 
 ### `sessenta.lembrete`
 
