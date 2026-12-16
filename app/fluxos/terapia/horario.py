@@ -2,7 +2,7 @@
 Hamilton e o aviso ao terapeuta."""
 
 import logging
-from datetime import date, datetime, time, timedelta
+from datetime import date, time, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
 from app.fluxos.terapia import avisos, estado, faixas
@@ -79,14 +79,27 @@ def _ordem(perfil, t: dict) -> tuple:
             perfil.casos_atuais)
 
 
-def _no_pedido(h, dias: list[int], periodos: list[str], depois_das: str | None,
-               termina_ate: str | None) -> bool:
-    inicio = time.fromisoformat(h.hora_inicio)
-    fim = (datetime.combine(date.min, inicio) + timedelta(hours=1)).time()
+def _minutos(texto: str | None, campo: str) -> int | None:
+    """"HH:MM" em minutos do dia; fora do formato, o filtro é ignorado."""
+    if not texto:
+        return None
+    try:
+        h = time.fromisoformat(texto)
+    except ValueError:
+        log.warning("registrar_disponibilidade: %s fora do formato, filtro ignorado", campo)
+        return None
+    return h.hour * 60 + h.minute
+
+
+def _no_pedido(h, dias: list[int], periodos: list[str], depois_das: int | None,
+               termina_ate: int | None) -> bool:
+    """`termina_ate` em minutos do dia; a sessão dura uma hora (a das 23h termina às 24h)."""
+    inicio = _minutos(h.hora_inicio, "hora_inicio")
     return (not dias or h.dia_semana in dias) and \
-        (not periodos or any(a <= inicio.hour < b for a, b in (PERIODOS[p] for p in periodos))) \
-        and (not depois_das or inicio >= time.fromisoformat(depois_das)) \
-        and (not termina_ate or fim <= time.fromisoformat(termina_ate))
+        (not periodos or any(a * 60 <= inicio < b * 60
+                             for a, b in (PERIODOS[p] for p in periodos))) \
+        and (depois_das is None or inicio >= depois_das) \
+        and (termina_ate is None or inicio + 60 <= termina_ate)
 
 
 async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str | None,
@@ -98,6 +111,10 @@ async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str
               and (p.terapeuta_id == teste) == numero_de_teste(conversa)}
     presencial = _condicao(t, "presencial")
     modalidade = "presencial" if presencial and presencial.get("obrigatorio") else None
+    depois_das = _minutos(depois_das, "depois_das")
+    termina_ate = _minutos(termina_ate, "termina_ate")
+    if termina_ate == 0:
+        termina_ate = 24 * 60
     vistos = {(o["dia"], o["hora"]) for o in t.get("oferecidos", [])}
     candidatos = []
     for ht in await hamilton.horarios_livres(modalidade=modalidade):

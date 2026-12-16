@@ -3,6 +3,7 @@ abertas e os pedidos de férias, guardados no estado da conversa dela para o res
 síncrono e não consulta o banco."""
 
 import asyncio
+import logging
 
 from sqlalchemy import select
 
@@ -10,6 +11,7 @@ from app.db import sessao
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
 from app.nucleo import api as nucleo
 
+log = logging.getLogger(__name__)
 _em_andamento: set[asyncio.Task] = set()
 
 
@@ -46,9 +48,12 @@ async def atualizar(telefone: str, conversa=None) -> None:
 async def _atualizar_outra(telefone: str) -> None:
     """Pela porta do núcleo, que cria a conversa se ainda não existe: o quadro já está lá na
     primeira mensagem."""
-    async with nucleo.com_conversa(telefone) as alvo:
-        alvo.estado["terapia_equipe"] = await quadro(telefone)
-        nucleo.marcar_estado(alvo)
+    try:
+        async with nucleo.com_conversa(telefone) as alvo:
+            alvo.estado["terapia_equipe"] = await quadro(telefone)
+            nucleo.marcar_estado(alvo)
+    except Exception:
+        log.exception("quadro da equipe: a atualização de outra conversa falhou")
 
 
 async def guardar(conversa_atual=None, **campos) -> None:
