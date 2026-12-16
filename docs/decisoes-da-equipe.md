@@ -1,0 +1,429 @@
+# Decisões da equipe (Victor) sobre o pacote do Alan
+
+O pacote do Alan está em `regras/`. Onde uma decisão abaixo muda o pacote, vale a decisão.
+Os textos e prompts em `regras/` já são a versão que a Sofia usa hoje (com as mudanças de
+copy que o Victor fez); o Alan também pode mudar mensagens direto em `regras/`.
+
+A revisão dos 89 itens "a revisar na implementação" (aprovados pelo Victor em 15/12/2026)
+está em `docs/revisao-dos-89-itens.md`.
+
+---
+
+## Decisões de 16/12/2026 (projeto novo)
+
+1. **A Sofia nova é um projeto novo, do zero** (`PauloHenriqueL/sofia_v2`): backend, banco,
+   painel e endereços próprios. Nada do código, das telas ou das regras da Sofia de hoje é
+   herdado. Ficam só o **Hamilton** (banco e portas) e o **Asaas pelo Hamilton**.
+2. **O Asaas só pelo Hamilton.** A Sofia nova nunca fala com o Asaas direto (`docs/asaas.md`).
+3. **Textos:** entra a versão que a Sofia usa hoje (já em `regras/`). Não há trava de edição no
+   pacote: o Alan vai mudar algumas mensagens.
+4. **Texto fixo sai exatamente como está no arquivo, numa mensagem só** (com os botões, se
+   houver). Nunca é quebrado em bolhas pela linha em branco: essa divisão vale só para a fala
+   do modelo. (No teste de 16/12, a escolha do aviso de IA saiu em três mensagens.)
+5. **A pessoa nunca fica sem resposta.** Se a resposta do modelo depois de uma ferramenta vier
+   sem texto, o código faz uma última chamada sem ferramentas. (No teste de 16/12, a Sofia
+   gravou a nota "1" e não respondeu.)
+6. **Faixa de R$ 150:** a mensagem mostra "uns R$ 35" por sessão, como no texto do Alan; o
+   valor por sessão vem do painel e nunca é calculado. A mensalidade cobrada é R$ 150.
+7. **Preços no painel, pela regra do Alan:** preços das clínicas e das faixas editáveis, com o
+   valor por sessão ao lado; os textos usam os marcadores; o valor que a pessoa viu vale 60
+   dias.
+8. **Neuro: a Sofia não fala o valor** (A16). Falta escrever o texto fixo que ela manda quando
+   a pessoa pergunta (o valor quem passa é a coordenação/diretora). Não inventar: perguntar.
+9. **Devolução:** a Sofia chama a coordenadora com o protocolo (estorno no Asaas, assinatura
+   cancelada, comprovante); o prazo da ligação depois do estorno pode ficar vazio no painel.
+10. **Sem testes automáticos.** O teste é real: o Alan conversando com a Sofia.
+11. **Git:** tudo direto na `main`, sem branch.
+
+## Em aberto
+
+- **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi
+  proposto 95% —, 20 usos por argumento), editáveis no painel; leitura de amostras de conversa
+  desligada (só números) até a decisão de LGPD do item 91.
+- **Segundo arquivo com o pagamento em conferência:** recomendado tratar como novo comprovante e
+  conferir de novo no Asaas, sem passar a conversa para a coordenação.
+- **Região e OpenAI:** a regra 8 do Alan pede servidor e banco em Frankfurt e OpenAI na Europa;
+  a decisão A4 deixou isso fora do escopo. Como o serviço e o banco são novos, decidir a região
+  ao criá-los (no Render, a região não muda depois).
+- **Número de WhatsApp:** o número só atende um sistema por vez. Até a troca, a Sofia nova usa
+  um número de teste; na troca, o número oficial passa para ela.
+
+---
+
+## Decisões anteriores (Asaas e Sofia-2, 14 e 15/12/2026)
+
+Copiadas do `demandas.md` do Hamilton. "A Sofia de hoje" e "a Sofia" ali se referem ao projeto
+antigo; para a Sofia nova vale o que diz respeito ao comportamento e ao Hamilton.
+
+### Decisões (grilling com o Victor)
+
+- **A1.** Ordem: **primeiro o Asaas**, já construído como a Sofia-2 vai precisar
+  (o identificador da conversa na cobrança, o webhook tratado uma vez só, a
+  cobrança ligada à ficha do paciente). **Depois o Hamilton**, com as portas (API)
+  que a Sofia-2 vai usar. O Asaas substitui o Stripe no Hamilton e na Sofia de hoje.
+- **A2.** Ordem de preferência das formas de pagar: **Pix Automático** →
+  **assinatura no cartão** → **Pix mês a mês** (a Sofia manda o Pix do mês).
+- **A3.** Formas aceitas: **Pix e cartão**. Boleto não.
+- **A4.** Fora do escopo: **LGPD, região do Render e configuração da OpenAI**.
+  Ficam como estão.
+- **A5.** Desenvolvimento só no **sandbox**. As chaves estão no `.env` como
+  `ASAAS_TESTE_API_KEY` (sandbox) e `ASAAS_PROD_API_KEY` (produção). Em 14/12,
+  as duas responderam 200.
+- **A6.** **Toda a integração com o Asaas fica no Hamilton:** uma chave e um
+  webhook só. O Hamilton cria o checkout e a cobrança, recebe os avisos do Asaas,
+  liga cada cobrança à ficha e alimenta a nota fiscal. A Sofia pede o link por uma
+  porta da API e o Hamilton avisa a Sofia quando o pagamento cai. **Isso muda o
+  desenho do pacote** (lá, o checkout e o webhook ficam no núcleo da Sofia): ver
+  o item 7 dos problemas.
+- **A7 (P3b).** **A Sofia pede nome e CPF de quem paga na conversa,** antes do
+  link, para o Hamilton criar o cliente no Asaas e liberar o Pix Automático. Isso
+  **contraria o pacote** (`nucleo/lgpd.md`: "CPF só no checkout"): ver o item 16
+  dos problemas.
+- **A8 (P4a).** **Pagador separado do paciente no Hamilton:** um cadastro novo
+  (nome, CPF, id do cliente no Asaas) que pode estar ligado a vários pacientes.
+  `Paciente.cpf` fica, por causa das notas antigas.
+- **A9 (P5a).** **Vencimento = dia do 1º pagamento**, todo mês, só para quem entra
+  pelo Asaas. Quem já é paciente continua com o `dia_vencimento` atual. Dias 29 a 31
+  vão para o último dia do mês.
+- **A10 (P6a).** **A Sofia manda o valor, a clínica e a faixa** quando pede o link; o
+  Hamilton grava os três e recusa valores fora da lista permitida.
+- **A11 (P7).** **Stripe congelado para gente nova:** nenhum link novo de Stripe, no
+  Hamilton nem na Sofia. As assinaturas atuais continuam como estão. A migração
+  fica para depois.
+- **A12 (P8a).** **A nota fiscal continua pela WebmaniaBR:** o pagamento do Asaas
+  entra como `Pagamento` com `status_nfs='PENDENTE'` e a nota sai com os dados de
+  quem pagou.
+- **A13 (P9).** **Nenhum aviso do Asaas que gere custo.** Os lembretes e o Pix do mês
+  são da Sofia.
+- **A14 (P10b).** **A Sofia de hoje já passa a mandar o link do Asaas na conversa,**
+  pela porta do Hamilton (A6). Não há etapa intermediária só com um botão no
+  Hamilton.
+- **A15 (P11b).** **Fim do vínculo:** a coordenação **recebe um aviso** e cancela a
+  assinatura à mão no Asaas. Logo em seguida, ela já procura outro paciente para
+  aquele terapeuta.
+- **A16 (P12a).** **A neuro entra no Asaas,** com cartão parcelado. **O preço é
+  definido na reunião com a coordenadora do núcleo de neuro;** o ideal é a Sofia
+  não falar o preço e deixar isso com ela.
+- **A17 (P13a).** A Sofia pede de quem paga: **nome completo, CPF e CEP.** O Asaas
+  completa o endereço pelo CEP (testado no sandbox em 14/12), e a NFS-e sai com o
+  tomador.
+- **A18 (P14a).** **O CPF fica só no Pagador do Hamilton e no Asaas.** No histórico da
+  Sofia, a mensagem com o CPF é mascarada logo depois de lida, e ele nunca vai para
+  os logs.
+- **A19 (P15a).** **Entrega:** Pix Automático = copia-e-cola numa bolha separada +
+  imagem do QR; cartão = link da página da assinatura no Asaas, criada pela API;
+  Pix do mês = copia-e-cola. O Pix Automático é oferecido primeiro.
+- **A20 (P16b).** **Acabou a sessão gratuita.** A pessoa paga a primeira mensalidade
+  antes de marcar, e a devolução substitui a gratuidade. **A venda do Alan entra por
+  completo**, como no pacote. Isso amplia o escopo: a venda da Sofia-2 (Fase 4 do
+  pacote) passa a fazer parte desta demanda.
+- **A21 (P17b).** **O gerador de link manual continua no painel da Sofia,** que passa
+  a chamar a porta do Hamilton (A6) no lugar do Stripe.
+- **A22 (P18a).** **Neuro:** a coordenadora do núcleo gera a cobrança no Hamilton
+  depois da reunião (valor e parcelas) e manda o link. A Sofia não fala de preço.
+  *Falta decidir: o máximo de parcelas e quem paga a taxa do parcelamento.*
+- **A23 (P19a).** **Aviso de fim do vínculo:** notificação no sino do Hamilton +
+  pendência "Cancelar assinatura no Asaas · Fulano", que fecha sozinha quando o Asaas
+  avisa que a assinatura foi cancelada.
+- **A24 (P20a).** **Pagamento recebido:** com a janela de 24 h aberta, a Sofia
+  confirma na conversa; fechada, usa o modelo `pagamento_recebido` (enviado à Meta
+  em 14/12), e a coordenação vê no Hamilton.
+- **A25 (P21a).** **Modelos da Meta enviados em 14/12** (ver abaixo). Até o
+  `pix_do_mes` ser aprovado, a Sofia oferece só Pix Automático e cartão.
+- **A26 (P22).** **Os avisos gratuitos do Asaas (e-mail) ficam ligados;** os pagos
+  (SMS, WhatsApp, voz) ficam desligados.
+- **A27 (neuro, 15/12).** **Neuro em até 5x no cartão.** A coordenadora do núcleo faz
+  uma ligação com cada paciente; o preço e as parcelas se acertam ali, e ela gera a
+  cobrança. *Falta decidir quem paga a taxa do parcelamento* (3,49% de 2 a 6x na
+  tabela da conta).
+- **A29 (15/12).** **A Allos paga a taxa do parcelamento da neuro.**
+- **A30 (15/12).** **`paciente_novo_sem_resposta` termina com "pra combinar a primeira
+  sessão?"** (aprovado pelo Victor). Reenviado à Meta em 15/12: PENDING, UTILITY.
+- **A31 (15/12).** **O e-mail de cobrança vencida do Asaas é desligado,** se desligar
+  não custar nada. Os outros e-mails gratuitos ficam ligados.
+- **A32 (15/12).** **O Claude confere sozinho os itens do Hamilton** (pelo código e pela
+  base, só com contagens) e **cria as portas** que a Sofia-2 vai usar. Também **testa
+  sozinho no sandbox** as dúvidas do Asaas.
+- **A33 (15/12).** **O chamado da coordenadora vai pelo `alerta_thaina`** e **a retomada
+  combinada, pelo `inicio_contato_allos`**: os dois já estão aprovados como UTILITY.
+  `chamado_coordenadora` e `retomada_combinada` não serão usados.
+- **A34 (15/12).** **Sai o `sessenta_dias_lembrete`:** a Sofia não pergunta de novo a
+  quem não respondeu ao contato dos 60 dias.
+- **A35 (15/12).** **`vaga_aberta` vira `vaga_fila_atualizacao`,** escrito como
+  atualização do pedido da fila, para passar como utilidade: "Oi, {{1}}! Aqui é a
+  Sofia, da Allos. Atualização do seu pedido na fila da clínica-escola, no valor de
+  R$ {{2}} por mês: abriu uma vaga pra você. Ela fica reservada até amanhã, às 21h.
+  Você confirma?" · [Confirmar vaga] [Agora não dá] [Não preciso mais]. **Muda o texto
+  do Alan** (`faixas.vaga_aberta`) e o primeiro botão: ver o item 24 dos problemas.
+- **A36 (15/12).** **`sessenta_dias` vira `sessenta_dias_acompanhamento`,** escrito
+  como acompanhamento do atendimento: "Oi, {{1}}! Aqui é a Sofia, da Allos. Este é o
+  acompanhamento de dois meses da sua procura por terapia com a gente. De 1 (muito
+  mal) a 10 (muito bem), como você tem se sentido nessa última semana? É só
+  responder com o número." Muda o texto do Alan (`sessenta.abertura`).
+- **A37 (15/12).** **O Alan não revisa nada:** o Victor revisou e aprovou os 89 itens
+  "a revisar na implementação" (`../sofia/atualizacao_alan/revisao-sofia-2.md`), e o
+  pacote pode ser mudado por nós. Os prompts e textos que faltam ficam com o Victor,
+  noutra conversa; aqui fica a base: Asaas, Hamilton e as portas.
+- **A38 (15/12).** **CPF na conversa, sem formulário à parte** (decisão final do
+  Victor). A página de privacidade da Sofia (`/privacidade`) está no ar sem link;
+  a virada para a Europa espera a OpenAI aceitar o projeto europeu.
+- **A39 (15/12).** **A ativação do Pix Automático não é testada no sandbox** (exigiria
+  uma segunda conta de sandbox com saldo). Ela é conferida na primeira autorização
+  real. Por isso, o Pix Automático usa o **modo `MANUAL`**: o Hamilton cria cada
+  cobrança mensal (de 2 a 10 dias úteis antes do vencimento), com a data que ele
+  calcula (A9, começo adiado), sem depender de como o Asaas muda datas depois de
+  autorizado.
+- **A28 (P23, 15/12).** **A configuração de produção é do Victor com o Claude:**
+  as chaves e o token do webhook no Render e a URL no painel do Asaas.
+- **Conta bancária (15/12):** o Victor cadastrou. A API ainda responde
+  `bankAccountInfo: PENDING`, provavelmente porque o Asaas está analisando.
+
+### Modelos da Meta enviados (14/12/2026)
+
+Script: `../sofia/scripts/criar_templates_sofia2.py` (WABA `2242993489987064`). Para
+ver o status: `WHATSAPP_WABA_ID=2242993489987064 venv/bin/python
+scripts/criar_templates_sofia2.py`, no repo da Sofia. Todos enviados como UTILITY;
+a Meta pode reclassificar.
+
+| Modelo | Situação em 14/12 |
+|---|---|
+| `pagamento_recebido`, `pos_primeira_sessao`, `pix_do_mes`, `paciente_novo`, `paciente_novo_sem_pagamento`, `paciente_novo_sem_resposta`, `confirmacao_primeira_sessao`, `mensalidade_em_aberto`, `vaga_fila_atualizacao`, `sessenta_dias_acompanhamento` | PENDING, UTILITY (15/12) — **em uso** |
+| `retomada_combinada`, `chamado_coordenadora`, `vaga_aberta`, `sessenta_dias`, `sessenta_dias_lembrete` | PENDING, MARKETING — **não serão usados** (A33–A36). O token da Sofia não tem permissão para apagar modelos: se quiser limpar, apague no Gerenciador do WhatsApp. Modelo parado não custa nada. |
+| `migracao_asaas` | Não enviado (a migração espera, A11) |
+| `pos_primeira_sessao_parceiro`, `paciente_novo_parceiro` | Não enviados (texto ainda a escrever pela equipe) |
+
+`chamado_coordenadora` e `pagamento_recebido` estão marcados como "a revisar na
+implementação" no pacote: o Alan ainda não aprovou esses textos. Se ele mudar algum,
+o modelo precisa ser editado na Meta.
+
+### O que já foi verificado (14/12/2026, sandbox, com dados fictícios)
+
+- Funcionam: criar cliente, cobrança Pix, cobrança por boleto, cobrança em que o
+  pagador escolhe a forma, QR code do Pix, assinatura mensal, link de pagamento,
+  baixa "recebido em dinheiro". Nenhum webhook está cadastrado na conta.
+- **Checkout do Asaas** (`POST /checkouts`): cobrança avulsa com Pix e cartão
+  funciona; assinatura **só no cartão**. Pix recorrente o Asaas recusa ("CREDIT_CARD
+  é o único método permitido para RECURRENT"; "DETACHED é obrigatório para PIX").
+- **Pix Automático** (`POST /pix/automatic/authorizations`): funciona no sandbox.
+  Um QR code só paga a 1ª mensalidade (`immediateQrCode`) e autoriza os meses
+  seguintes. **Exige `customerId`**, ou seja, o cliente (nome e CPF) tem de existir
+  **antes** de gerar o QR.
+- **Conta de produção:** documentos e dados comerciais aprovados; **conta
+  bancária ainda PENDENTE** (consultado em 14/12 às 21h). Tarifas da conta: cartão
+  à vista R$ 0,49 + 2,99%, dinheiro em 32 dias; a promoção de R$ 0,99 venceu em
+  17/11/2026.
+- **Hamilton:** `Paciente.cpf` existe (`principais/models.py:487`), mas é
+  **opcional e único** e foi criado para a NFS-e. O Stripe está no Hamilton
+  (`webhooks_stripe.py`, `stripe_sync.py`, aba "Cartão") **e** na Sofia
+  (`app/services/stripe_client.py`, `pagamentos.py`): a integração está duplicada.
+  O webhook do Hamilton grava R$ 200 fixo no código.
+- **Sofia de hoje (`app/config.py`):** `preco_terapia_mensal=250`,
+  `preco_clinica_allos=500`, `preco_neuro=1000`, `preco_terapia_minimo=200`,
+  `preco_terapia_primeira_oferta=220`.
+
+### Fase 3 do `conferir.md`, no sandbox (15/12/2026)
+
+Testes com um script descartável, fora do repositório (cliente fictício; as assinaturas foram apagadas no fim).
+
+- **Criar a assinatura já gera a 1ª cobrança** e adianta o `nextDueDate` da
+  assinatura em um mês. A cobrança traz `subscription`, `customer` e o
+  `externalReference` da assinatura: é isso que liga o pagamento ao vínculo.
+- **Mudar a data (quem paga hoje e começa depois):** `PUT /subscriptions/{id}` com
+  `nextDueDate` **não mexe na cobrança já gerada**, nem com
+  `updatePendingPayments: true`. A cobrança gerada muda com `POST /payments/{id}`
+  (`dueDate`). Vale para Pix e cartão. Para não duplicar, as duas mudam juntas: a
+  cobrança gerada vai para a data X e a assinatura para X + 1 mês.
+- **Trocar a forma de pagar:** `PUT /subscriptions/{id}` com `billingType` e
+  `updatePendingPayments: true` troca também a cobrança pendente (Pix ↔ cartão).
+  Pix Automático ↔ cartão não é troca: cancela uma e cria a outra.
+- **Cancelar sem apagar a mensalidade em aberto:** `status: INACTIVE` para de gerar
+  cobranças e **mantém as que existem** (testado). O `DELETE` apaga as pendentes e as
+  vencidas (documentação do Asaas). No fim do vínculo, usar INACTIVE.
+- **Pagamento feito por fora:** `POST /payments/{id}/receiveInCash` funciona,
+  inclusive com a assinatura inativa (status `RECEIVED_IN_CASH`).
+- **Cartão:** a assinatura sem dados do cartão gera a cobrança com `invoiceUrl`, onde a
+  pessoa põe o cartão. Mudar a data funcionou antes de haver cartão; com cartão
+  salvo, a documentação pede a tokenização ligada na conta.
+- **Pix Automático (modo `SUBSCRIPTION`):** a resposta traz `payload` (copia-e-cola),
+  `encodedImage` (imagem do QR), `subscriptionId`, `startDate`, `finishDate`,
+  `retryPolicy`; cancelar é `DELETE /pix/automatic/authorizations/{id}`. **Não deu
+  para testar a ativação**: pagar o QR no sandbox exige uma segunda conta de sandbox,
+  com saldo (`POST /pix/qrCodes/pay`). Sem isso, ficam em aberto: mudar a data depois
+  de autorizado e o que chega no webhook. O modo `MANUAL` (o Hamilton cria cada
+  cobrança, de 2 a 10 dias úteis antes) dá controle total da data.
+- **Avisos de estorno (webhook):** `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`,
+  `PAYMENT_REFUND_IN_PROGRESS`, `PAYMENT_REFUND_DENIED`,
+  `PAYMENT_RECEIVED_IN_CASH_UNDONE` e os de chargeback (`PAYMENT_CHARGEBACK_*`). Pix
+  Automático: `PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED` / `..._REFUSED`
+  (`PAYMENT_RECEIVED` sozinho não garante a autorização ativa).
+- **Voltar ao WhatsApp depois de pagar:** o checkout aceita `successUrl` de `wa.me`.
+  A cobrança e a assinatura, não: exigem um site cadastrado em Minha Conta →
+  Informações, e a volta teria de passar por uma página desse domínio
+  (`allos.org.br`).
+
+### Problemas e inconsistências para levar ao Alan
+
+1. **"A Allos já usa o Asaas para o cartão"** (pacote, núcleo, seção Asaas). Não é
+   verdade no código: o cartão é Stripe, no Hamilton e na Sofia, e a conta do
+   Asaas não tem nenhum webhook.
+2. **O checkout do Asaas não faz Pix recorrente.** O desenho do pacote ("checkout
+   sem dados do cliente; a pessoa autoriza o Pix Automático ali mesmo") não é
+   possível: o checkout faz assinatura só no cartão.
+3. **O Pix Automático exige o cliente antes (nome e CPF),** e o pacote proíbe pedir
+   CPF na conversa (regra 8 do `CLAUDE.md` do pacote e vários outros pontos). Na
+   reunião, o Paulo disse que essa proibição é um engano (é uma regra do antigo
+   WhatsApp Pay) e que o CPF pode ir na conversa. **O pacote não foi atualizado.**
+   Sem resolver isso, a forma de pagar preferida (Pix Automático) não sai.
+4. **Quem paga não é o paciente,** diz o pacote (pai, namorada). Mas o Hamilton
+   guarda o CPF no paciente e o exige **único**: um pai que paga por dois filhos
+   não cabe. O cliente do Asaas (quem paga) precisa ser separado do paciente.
+5. **Dia do vencimento: três regras diferentes.** No pacote, é o dia do 1º
+   pagamento. No Hamilton, é `Paciente.dia_vencimento` (coordenação) ou o dia da
+   1ª consulta. No Stripe de hoje, é o dia 10.
+6. **Preços: três lugares diferentes.** Na reunião e no pacote: Clínica Allos
+   R$ 500, clínica-escola R$ 250, faixas de R$ 200 / 150 / 100. Na Sofia de hoje:
+   250 / 500 / piso 200 / primeira oferta 220 (o pacote tira o desconto negociado).
+   No Hamilton: R$ 200 fixo no webhook do Stripe, mais o `vlr_sessao` de cada
+   paciente.
+7. **Onde mora a integração com o Asaas.** O pacote põe o checkout e o webhook no
+   **núcleo da Sofia**, e o cliente e a assinatura ligados à ficha **no Hamilton**.
+   Hoje o Stripe está nos dois. Isso precisa de uma decisão (pergunta em aberto).
+8. **Nota fiscal.** Para o pacote, "a nota sai com os dados do checkout" (de quem
+   paga). O Hamilton emite pela WebmaniaBR com os dados do paciente. O Asaas também
+   emite. Fica em aberto quem emite e com os dados de quem.
+9. **Encaminhamento.** O pacote tira a proposta de duas opções e o aceite do
+   terapeuta: a Sofia escolhe e marca direto. O Hamilton acabou de ganhar o
+   encaminhamento assistido (a Thainá escolhe, vínculo automático no "Aceito").
+   Parte desse trabalho vai sair.
+10. **Contrato.** O pacote diz "não há contrato" na venda nova. O Hamilton tem
+    `ContratoPaciente` + Autentique. Os contratos de quem já é paciente continuam.
+11. **Cancelar a assinatura apaga a mensalidade vencida** (pacote, "Conferir"). O
+    fim do vínculo precisa cancelar as cobranças futuras **sem** apagar a em aberto:
+    é preciso testar no sandbox.
+12. **A conta bancária de produção continua pendente.** Sem ela, a Allos recebe mas
+    não saca.
+13. **O cartão leva 32 dias para cair** na conta (tarifa da conta). O Pix cai em
+    1 dia. Isso pesa na escolha da forma padrão.
+
+14. **O pacote fixa "CPF só no checkout do Asaas"** como decisão de LGPD
+    (`nucleo/lgpd.md`, Q14/Q30). Junto com o item 3, isso torna o Pix Automático
+    impossível pelo caminho do pacote. Resolver sem mexer na LGPD exige uma página
+    própria (pergunta em aberto).
+15. **Pacientes antigos:** o Alan disse em 14/12 "não se preocupe com pacientes
+    antigos" (`troca.md`), mas a troca do Stripe pelo Asaas afeta justamente as
+    assinaturas atuais. A equipe precisa decidir.
+
+16. **CPF na conversa (decisão A7)** contraria o `nucleo/lgpd.md` do pacote ("CPF
+    só no checkout do Asaas", Q14/Q30) e a regra 8 do `CLAUDE.md` do pacote. Na
+    reunião, o Paulo disse que a regra da Meta não existe. O Alan precisa atualizar
+    o pacote, senão o Claude Code da Sofia-2 vai desfazer isso.
+17. **Neuro sem preço na conversa (A16).** O pacote tem `preco_neuro` (R$ 1.000) e
+    um "texto do valor" da neuro que a equipe escreveria. Com o preço definido na
+    reunião com a coordenadora do núcleo, esse texto muda de papel.
+
+18. **`paciente_novo_sem_resposta` termina com variável** ("...se já chamou
+    {{paciente}}?"), e a Meta recusa. O pacote diz que "nenhum modelo começa ou
+    termina com variável", mas esse termina. Sugestão para o Alan: "...se já chamou
+    {{paciente}} pra combinar a primeira sessão?".
+19. **E-mail do Asaas ligado (A26) x "nenhum aviso de atraso ao paciente"** (pacote,
+    Mensalidades). Os e-mails gratuitos do Asaas incluem o de cobrança vencida. É
+    preciso escolher, no painel do Asaas, só os que não são de atraso, ou o Alan
+    aceita.
+20. **A20 amplia o escopo:** sem sessão gratuita, a venda inteira do Alan (aviso de IA,
+    descoberta, apresentação, objeções, faixas, pagamento, dados, horário) precisa
+    estar pronta antes de o Asaas ir ao ar na conversa. Não dá para ligar só o
+    pagamento na Sofia de hoje: o roteiro de hoje promete a primeira sessão
+    gratuita.
+
+21. **A Meta reclassificou 5 modelos para MARKETING:** `retomada_combinada`,
+    `chamado_coordenadora`, `vaga_aberta`, `sessenta_dias` e
+    `sessenta_dias_lembrete`. Marketing custa mais e a entrega é limitada. O pior
+    caso é o `chamado_coordenadora`, que é uma mensagem interna (crise, inclusive):
+    não pode depender de modelo de marketing. O pacote já previa esse risco para a
+    retomada e para os 60 dias ("Conferir · Categoria de cada modelo").
+22. **A chave Pix da conta do Asaas é aleatória (EVP),** não o CNPJ. O Pix de cada
+    cobrança não depende disso, mas a página de detalhes e quem conferia o Pix na
+    chave CNPJ precisam saber.
+23. **Nenhum dos 92 itens de `revisao-do-alan.md` foi revisto.** Pelo pacote, nenhuma
+    fase começa com os itens dela abertos. Para o que fazemos primeiro, os da Fase 3
+    (15 trocas, 25 troca de terapeuta e assinatura, 53 cobrança já gerada de quem
+    começa mais tarde) e os da Fase 4 sobre pagamento (4, 10, 19, 24, 52, 54, 56).
+
+24. **Mudanças nos modelos que tocam textos do Alan (A33–A36):** o chamado da
+    coordenadora e a retomada combinada vão por modelos de hoje, com outro texto
+    (`coordenadora.chamado` e `retomada.chamada` passam a valer só dentro da janela);
+    sai o lembrete dos 60 dias (`sessenta.lembrete`); `faixas.vaga_aberta` ganha
+    texto e botão novos; e `sessenta.abertura` ganha texto novo. O pacote precisa ser atualizado, senão o Claude Code da
+    Sofia-2 vai procurar os modelos antigos.
+
+### O que mudou em relação ao plano do Alan (15/12/2026)
+
+| # | No pacote do Alan | O que decidimos | Decisão |
+|---|---|---|---|
+| 1 | Fases em ordem (0 → 9); nada vai ao ar antes da Fase 9, e tudo sobe de uma vez | O Asaas (Fase 3) vem antes, sozinho; depois, as portas do Hamilton | A1 |
+| 2 | Fase 0 põe o servidor em Frankfurt e a OpenAI com residência na Europa | Fora do escopo: LGPD, Render e OpenAI ficam como estão | A4 |
+| 3 | Checkout e webhook do Asaas no núcleo da Sofia | Toda a integração no Hamilton; a Sofia pede pela API e é avisada | A6 |
+| 4 | Checkout criado sem dados do cliente; CPF nunca na conversa | A Sofia pede nome, CPF e CEP; o Hamilton cria o cliente antes do link | A7, A17 |
+| 5 | Pix Automático autorizado "no pagamento do checkout" (o Asaas não permite) | Pix Automático pela API (um QR que paga e autoriza); cartão por assinatura criada pela API | A19 |
+| 6 | Cliente do Asaas ligado à ficha | Pagador separado do paciente (um pagador, vários pacientes) | A8 |
+| 7 | "Preços no Asaas: um por clínica e faixa" | A Sofia manda o valor, a clínica e a faixa; o Hamilton confere numa lista | A10 |
+| 8 | "Conferir se a Allos usa a nota do Asaas" | A nota continua na WebmaniaBR, com os dados de quem pagou | A12 |
+| 9 | Fim do vínculo: o código cancela a assinatura sozinho (menos na troca) | A coordenação recebe o aviso e cancela à mão | A15, A23 |
+| 10 | Neuro: a Sofia fala do valor com um texto que a equipe escreve | A Sofia não fala de preço; a coordenadora liga para cada paciente e gera a cobrança, em até 5x | A16, A22, A27 |
+| 11 | O painel perde o piso de desconto | O gerador de link manual continua no painel da Sofia, chamando o Hamilton | A21 |
+| 12 | Nenhum aviso de atraso ao paciente; avisos do Asaas a decidir | E-mails gratuitos do Asaas ligados; os pagos desligados | A26 |
+| 13 | Pacientes antigos migram pelo `migracao_asaas` (opcional) | Stripe congelado para gente nova; a migração espera | A11 |
+| 14 | Modelos da Meta aprovados na Fase 9 | Enviados em 14 e 15/12; chamado e retomada por modelos de hoje; sem lembrete dos 60 dias; vaga da fila reescrita | A25, A33–A35 |
+| 15 | Vencimento = dia do 1º pagamento | Igual, e dias 29 a 31 vão para o último dia do mês | A9 |
+| — | Sem sessão gratuita; venda completa | **Igual ao pacote** | A20 |
+
+
+### O que ainda falta entrar no plano
+
+**Decisões que faltam (Victor/Alan):**
+- Quem paga a taxa do parcelamento da neuro (A27).
+- O novo fim do `paciente_novo_sem_resposta` (item 18).
+- Os 5 modelos que viraram marketing (item 21): reescrever, aceitar o custo ou trocar
+  o canal (o `chamado_coordenadora` poderia virar notificação no Hamilton).
+- O e-mail do Asaas que avisa de cobrança vencida (item 19).
+- Os itens de `revisao-do-alan.md` das fases que vêm primeiro (item 23).
+
+**O que a equipe precisa levantar (`conferir.md` do pacote), por parte:**
+- *Asaas:* se o Pix Automático está liberado na conta de produção (no sandbox
+  está); como mudar a data da cobrança que o Asaas já gerou (inclusive no Pix
+  Automático); como cancelar a assinatura sem apagar a mensalidade em aberto; como
+  trocar a forma de pagar; como registrar um pagamento feito por fora; os nomes dos
+  avisos de estorno e de checkout pago. *Tudo isso dá para testar no sandbox.*
+- *Hamilton:* se a primeira sessão só é registrada depois de acontecer; se a
+  remarcação atualiza a agenda; se o fim do vínculo é registrado em dia; o campo do
+  responsável do menor; quem atende criança; se falta alguma tag; se supervisores e
+  WhatsApps da equipe estão cadastrados.
+- *Fase 4:* a lista final dos dados que a Sofia pede; a nota fiscal com o contador;
+  a planilha de encaminhamento externo conferida por telefone; os links (Google,
+  CRP, tabela de honorários); o critério da Clínica Allos.
+
+**As portas do Hamilton que a Sofia-2 vai usar (depois do Asaas):**
+- *Leitura:* horários livres de cada terapeuta para paciente novo; perfil (clínica,
+  gênero, idade, abordagem, temas, idades que atende, casos combinados); tags
+  (Homem/Mulher, Abordagem, Presencial, Clínica Allos, Não atende X, Poucos horários,
+  Prioridade, Novato), com a troca manual marcada e a explicação ao passar o mouse;
+  primeira sessão; vínculo e situação no 60º dia; contatos da equipe e de quem
+  supervisiona cada terapeuta.
+- *Escrita:* cadastro depois do pagamento (sem nada da descoberta); marcação da
+  primeira sessão e vínculo; troca de terapeuta; situação do pagamento de cada mês;
+  pendências da equipe (dono, prazo, nível, o que fecha).
+- *Sai do Hamilton para gente nova:* o pedido de encaminhamento com escolha da
+  coordenação e o contrato na venda nova.
+
+**O resto da Sofia-2 (A20):** como acabou a sessão gratuita, o Asaas só vai ao ar na
+conversa junto com a venda nova inteira: núcleo (Fases 1 e 2), venda (Fase 4) e o
+depois da venda (Fase 5), além do painel (7) e do laboratório (8). O pacote cobre
+isso, mas este documento ainda não tem esse plano.
+
+### Perguntas em aberto (próximas da entrevista)
+
+- **Categoria dos modelos novos:** a Meta reclassificou os anteriores horas depois do envio. Conferir em 16/12 se `vaga_fila_atualizacao` e `sessenta_dias_acompanhamento` continuam UTILITY.
+
+Ver a rodada 3, na conversa de 14/12. As respostas entram como A17 em diante.
+
+---
