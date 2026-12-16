@@ -581,6 +581,12 @@ Bolha 2, quando não tem o nome:
 
 > Oi, {{nome}}! O link da primeira mensalidade continua aqui: {{link}}. Assim que o pagamento cair, você já escolhe o horário.
 
+### `pagamento.lembrete_link_pix_automatico`
+
+**Quando:** no lugar de `pagamento.lembrete_link`, para quem escolheu [Pix Automático] (o Hamilton não devolve link, só o copia-e-cola). Sai seguido do copia-e-cola sozinho, numa bolha. Escrito pelo Claude a pedido do Victor (16/12), seguindo o texto base.
+
+> Oi, {{nome}}! O Pix da primeira mensalidade continua aqui embaixo. Assim que o pagamento cair, você já escolhe o horário.
+
 ### `pagamento.recebido` · a revisar na implementação
 
 **Quando:** o pagamento cai com a janela de 24 h fechada, e a conversa ainda espera por ele: quem mandou comprovante e já seguiu para os dados, com o pagamento em conferência, não recebe. **Modelo da Meta:** `pagamento_recebido` (utilidade). A confirmação do pagamento é dita aqui; depois do toque, ou de qualquer resposta, segue só o pedido dos dados.

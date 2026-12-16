@@ -72,7 +72,7 @@ não versões) e `fora.presencial_nenhuma_1`/`_2`, que já têm nome no cabeçal
 ## Textos escritos pelo Claude a pedido do Victor (16/12)
 
 `pagamento.forma_sem_pix_automatico` (D-001), `dados.abertura_outra_pessoa_so_nome` (D-002) e
-`coordenadora.chamado_janela_aberta` (D-003) e `pagamento.link_pix_automatico_sem_link` (D-012). As versões de `fora.*` com "olhando o seu DDD"
+`coordenadora.chamado_janela_aberta` (D-003) , `pagamento.link_pix_automatico_sem_link` (D-012) e `pagamento.lembrete_link_pix_automatico`. As versões de `fora.*` com "olhando o seu DDD"
 ficam no arquivo, fora de uso (decisão 31).
 
 ## Argumentos sem o E do começo (D-011)

@@ -12,17 +12,20 @@ from app.db import sessao
 from app.nucleo import valores
 from app.nucleo.modelos import Conversa, Pendencia
 from app.nucleo.tempo import agora
+from app.painel.api import notificar
 
 log = logging.getLogger(__name__)
 
-TIPOS_LOCAIS = {"pedido_ferias"}
+# Ficam só aqui (decisão 22; D-013); as duas últimas avisam a equipe pelo painel ao abrir.
+TIPOS_LOCAIS = {"pedido_ferias", "vaga_aberta", "comeca_mais_tarde"}
+TIPOS_QUE_NOTIFICAM = {"vaga_aberta", "comeca_mais_tarde"}
 
 
 async def abrir_pendencia(conversa: Conversa | None, chave: str, quem: str,
                           prazo: datetime | None, dados: dict) -> int:
     """Abre a pendência (ou devolve a que já existe com a chave). Em `dados`: `tipo`,
     `descricao` (uma linha), `terapeuta` e `paciente` (ids do Hamilton) e o que mais o painel
-    mostrar. O tipo `pedido_ferias` fica só aqui (decisão 22)."""
+    mostrar. Os `TIPOS_LOCAIS` não vão ao Hamilton."""
     tipo = dados.get("tipo", chave.split(":")[0])
     descricao = str(dados.get("descricao", tipo))[:255]
     async with sessao() as s:
@@ -42,7 +45,9 @@ async def abrir_pendencia(conversa: Conversa | None, chave: str, quem: str,
                             tipo, erro.status)
         s.add(p)
         await s.commit()
-        return p.id
+    if tipo in TIPOS_QUE_NOTIFICAM:
+        await notificar(f"Pendência: {tipo}", descricao, "/painel/pendencias")
+    return p.id
 
 
 async def _fechar(p: Pendencia, resolucao: str, usuario: str | None) -> None:
