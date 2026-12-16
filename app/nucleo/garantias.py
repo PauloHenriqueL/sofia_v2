@@ -22,6 +22,7 @@ _SAUDACAO = (r"(?:Oi|Olá|Ola|Obrigada|Certo|Claro|Perfeito|Combinado|Entendi|Ó
 _NOME = r"([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)"
 _VOCATIVO = re.compile(rf"\b({_SAUDACAO}),\s+{_NOME}(?=[,!.?])")
 TAMANHO_DA_IMITACAO = 10
+TAMANHO_DA_REPETICAO = 4
 
 _equipe: set[str] = set()
 _trechos: tuple[str, set] = ("", set())
@@ -42,8 +43,7 @@ def _normal(texto: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", sem_acento)
 
 
-def _gramas(palavras: list[str]) -> set:
-    n = TAMANHO_DA_IMITACAO
+def _gramas(palavras: list[str], n: int = TAMANHO_DA_IMITACAO) -> set:
     return {tuple(palavras[i:i + n]) for i in range(len(palavras) - n + 1)}
 
 
@@ -104,8 +104,20 @@ def limpar(conversa: Conversa, fala: str, conhecidos: set[str] = frozenset()) ->
     permitidos = ({_primeiro_nome(conversa.nome)} | set(conhecidos)) - {""}
     fala = _sem_vocativo_errado(fala, permitidos)
     fixos = _trechos_fixos()
-    linhas = []
-    for linha in fala.split("\n"):
-        frases = [f for f in _FRASE.split(linha) if not _frase_barrada(f, conversa, fixos)]
-        linhas.append(" ".join(frases).strip())
+    return _sem_frases(fala, lambda frase: _frase_barrada(frase, conversa, fixos))
+
+
+def sem_repetir(fala: str, nomes: list[str]) -> str:
+    """A fala que sai na mesma resposta que um texto escolhido pelo nome não o repete (prompt das
+    objeções: a frase antes do argumento "não repete nem antecipa o argumento"): a frase com
+    `TAMANHO_DA_REPETICAO` palavras seguidas de um deles não sai."""
+    juntos = set().union(*(_gramas(_normal(p), TAMANHO_DA_REPETICAO)
+                           for n in nomes for p in textos.texto(n).partes))
+    return _sem_frases(fala, lambda frase: bool(
+        _gramas(_normal(frase), TAMANHO_DA_REPETICAO) & juntos))
+
+
+def _sem_frases(fala: str, barrada) -> str:
+    linhas = [" ".join(f for f in _FRASE.split(linha) if not barrada(f)).strip()
+              for linha in fala.split("\n")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(linhas)).strip()

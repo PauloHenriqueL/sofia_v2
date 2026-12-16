@@ -5,6 +5,7 @@ ferramentas, a decisão 5 e a barreira do valor em reais."""
 import json
 import logging
 from datetime import date
+from functools import lru_cache
 
 from sqlalchemy import and_, func, or_, select, update
 
@@ -26,8 +27,22 @@ RODADAS = 6
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado",
         "domingo"]
 REFAZER_SEM_VALOR = "sistema/refazer_sem_valor"
+REFAZER_COM_ARGUMENTO = "sistema/refazer_com_argumento"
+COMO_RESPONDER = "sistema/como_responder"
+O_QUE_PROCURA = "sistema/o_que_procura"
+ARGUMENTOS_NA_RESPOSTA = "sistema/argumentos_na_resposta"
+ABERTURA = "identificacao.abertura"
+OPCOES = "identificacao.opcoes"
+# `o_que_procura`: o que o modelo lê da pessoa na identificação; sem saber, o texto pronto sai
+# pelo código.
+PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimento"]
+SEM_PROCURA = "ainda_nao_disse"
+RESPONDA_COM = "responda_com"
+VAZIA = '{"mensagens": []}'
 
-usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR)
+usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
+            REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
+            ABERTURA, OPCOES)
 
 
 class SemResposta(Exception):
@@ -77,7 +92,6 @@ DA_IDENTIFICACAO = [
     _ferramenta("como_botao", "A resposta escrita à pergunta sobre o atendimento vale como o toque.",
                 {"botao": {"type": "string", "description": "o nome ou Outro assunto"}},
                 ["botao"]),
-    _ferramenta("enviar_opcoes", "Manda as opções, com os botões."),
     _ferramenta("enviar_mensagem_preco", "Manda a mensagem de preço da terapia."),
 ]
 
@@ -91,7 +105,7 @@ def _prompt(nome: str) -> str:
     return t.montar({})[0][0]
 
 
-def resumo_do_estado(conversa: Conversa) -> str:
+def resumo_do_estado(conversa: Conversa, primeira: bool) -> str:
     nucleo = conversa.estado.get("nucleo", {})
     linhas = [
         f"Agora: {DIAS[agora().weekday()]}, {agora():%d/%m/%Y %H:%M} (horário de Brasília)",
@@ -99,6 +113,8 @@ def resumo_do_estado(conversa: Conversa) -> str:
         f"Nome de quem escreve: {conversa.nome or 'ainda não disse'}",
         f"Fluxo: {conversa.fluxo or 'identificação'}; etapa: {conversa.etapa or '-'}",
     ]
+    if not conversa.fluxo:
+        linhas.append(f"A Sofia já se apresentou nesta conversa: {'não' if primeira else 'sim'}")
     if ident := nucleo.get("identificacao"):
         linhas.append("Identificação: " + json.dumps(ident, ensure_ascii=False))
     if conversa.fichas:
@@ -146,10 +162,35 @@ def ferramentas_da_vez(conversa: Conversa) -> list[dict]:
     return da_etapa + [g for g in GERAIS if g["name"] not in nomes]
 
 
-async def montar(conversa: Conversa) -> list[dict]:
-    sistema = "\n\n".join([_prompt(n) for n in prompts_da_vez(conversa)]
-                          + ["Fatos da Allos:\n" + _prompt(NOME_FATOS), resumo_do_estado(conversa)])
-    return [{"role": "system", "content": sistema}] + await _recentes(conversa)
+def _classifica(conversa: Conversa) -> bool:
+    """Na identificação, até a pessoa dizer o que procura ou as opções saírem, a resposta traz
+    `o_que_procura`."""
+    return not conversa.fluxo and not conversa.etapa \
+        and "procura" not in conversa.estado.get("nucleo", {})
+
+
+def _escolhas(conversa: Conversa) -> tuple[list[str], str | None]:
+    f = fluxo_da(conversa)
+    return f.escolhas(conversa) if f else ([], None)
+
+
+def _argumento(nome: str) -> str:
+    """Como o modelo vê um texto que escolhe pelo nome: identificador, objeção e texto."""
+    t = texto(nome)
+    return (f"- `{nome}` · " + "; ".join(filter(None, [t.grupo, t.quando.split("\n")[0]]))
+            + "".join(f"\n  > {p}" for p in t.partes))
+
+
+async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
+    partes = [_prompt(n) for n in prompts_da_vez(conversa)] + [
+        "Fatos da Allos:\n" + _prompt(NOME_FATOS), resumo_do_estado(conversa, primeira),
+        _prompt(COMO_RESPONDER)]
+    if _classifica(conversa):
+        partes.append(_prompt(O_QUE_PROCURA))
+    if fixos := _escolhas(conversa)[0]:
+        partes.append(_prompt(ARGUMENTOS_NA_RESPOSTA) + "\n"
+                      + "\n".join(_argumento(n) for n in fixos))
+    return [{"role": "system", "content": "\n\n".join(partes)}] + await _recentes(conversa)
 
 
 # ---------------------------------------------------------------- ferramentas do núcleo
@@ -179,9 +220,6 @@ async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
     if nome == "como_botao":
         from app.nucleo.chegada import escolher_ficha
         return {"ok": await escolher_ficha(conversa, args.get("botao", ""))}
-    if nome == "enviar_opcoes":
-        await enviar_texto_fixo(conversa, "identificacao.opcoes")
-        return {"ok": True}
     if nome == "enviar_mensagem_preco":
         terapia = fluxos().get("terapia")
         if terapia is not None:
@@ -222,25 +260,110 @@ async def tirar_do_modelo(conversa: Conversa, pedido: str) -> None:
 
 # ---------------------------------------------------------------- o turno
 
+def _objeto(propriedades: dict) -> dict:
+    return {"type": "object", "additionalProperties": False, "required": list(propriedades),
+            "properties": propriedades}
+
+
+@lru_cache
+def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
+    """O schema estrito da resposta final: `mensagens`, na ordem, cada uma um texto pelo nome (os
+    que o fluxo dá na etapa) ou uma fala, que pode ir com os botões da escolha; na
+    identificação, `o_que_procura` vem antes."""
+    fala = {"tipo": {"type": "string", "const": "fala"}, "texto": {"type": "string"}}
+    if botoes:
+        fala["botoes"] = {"type": "boolean"}
+    tipos = [_objeto(fala)]
+    if fixos:
+        tipos.insert(0, _objeto({"tipo": {"type": "string", "const": "fixo"},
+                                 "nome": {"type": "string", "enum": list(fixos)}}))
+    campos = {"mensagens": {"type": "array", "items": {"anyOf": tipos}}}
+    if classifica:
+        campos = {"o_que_procura": {"type": "string", "enum": [*PROCURA, SEM_PROCURA]}, **campos}
+    return {"name": "resposta", "strict": True, "schema": _objeto(campos)}
+
+
+def _formato_da_vez(conversa: Conversa) -> dict:
+    fixos, botoes = _escolhas(conversa)
+    return _formato(_classifica(conversa), tuple(fixos), bool(botoes))
+
+
+def _molde(fixos: list[str]) -> dict:
+    """A resposta refeita (`REFAZER_COM_ARGUMENTO`): ao menos um texto pelo nome e a pergunta,
+    que sai com os botões."""
+    return {"name": "resposta", "strict": True, "schema": _objeto({
+        "antes": {"type": "string"},
+        "fixos": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": fixos}},
+        "pergunta": {"type": "string"}})}
+
+
+def _com_texto_e_escolha(resposta: dict) -> bool:
+    mensagens = resposta["mensagens"]
+    return any(m["tipo"] == "fixo" for m in mensagens) and any(m.get("botoes") for m in mensagens)
+
+
+async def _enviadas(conversa: Conversa, antes: int) -> list[str]:
+    """O que saiu neste turno (as saídas depois das `antes` primeiras)."""
+    return list((await sessao_de(conversa).scalars(select(Mensagem.texto).where(
+        Mensagem.conversa_id == conversa.id, Mensagem.direcao == "saida")
+        .order_by(Mensagem.id).offset(antes))).all())
+
+
+async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
+    """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
+    o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
+    `o_que_procura`. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda, e a
+    fala, pelas garantias. Da fala não sai a frase que repete um texto da mesma resposta (a
+    pergunta com os botões sai inteira), nem a que uma ferramenta já mandou neste turno."""
+    procura = resposta.get("o_que_procura")
+    if procura == SEM_PROCURA and await saidas(conversa) == antes:
+        await enviar_texto_fixo(conversa, OPCOES if antes else ABERTURA)
+        encerra = bool(antes)
+    else:
+        botoes = _escolhas(conversa)[1]
+        juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
+        for m in resposta["mensagens"]:
+            if m["tipo"] == "fixo":
+                await fluxo_da(conversa).executar(conversa, "fixo", {"nome": m["nome"]})
+                continue
+            pergunta = bool(m.get("botoes"))
+            fala = m["texto"].strip() if pergunta else garantias.sem_repetir(m["texto"], juntos)
+            if fala and fala not in await _enviadas(conversa, antes):
+                await enviar_fala(conversa, fala, botoes_de=botoes if pergunta else None)
+        encerra = procura not in (None, SEM_PROCURA)
+    if encerra:
+        conversa.estado.setdefault("nucleo", {})["procura"] = procura
+        marcar_estado(conversa)
+
+
 async def saidas(conversa: Conversa) -> int:
     return await sessao_de(conversa).scalar(select(func.count(Mensagem.id)).where(
         Mensagem.conversa_id == conversa.id, Mensagem.direcao == "saida"))
 
 
 async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None) -> None:
-    """Um turno do modelo. A pessoa nunca fica sem resposta: sem texto depois das ferramentas e
-    sem nenhuma mensagem enviada, uma última chamada sem ferramentas; ainda vazio, `SemResposta`."""
-    mensagens = await montar(conversa)
+    """Um turno: o laço das ferramentas e, no fim, a resposta estruturada (`_formato_da_vez`), que
+    sai na ordem. Onde a resposta pode levar texto pelo nome, as ferramentas vão uma por vez: o
+    resultado de uma chega antes da decisão seguinte. Se uma ferramenta disse que há textos para
+    responder (`RESPONDA_COM`) e a resposta veio sem nenhum texto pelo nome ou sem a pergunta com
+    os botões, com o turno ainda sem nada enviado, o modelo refaz uma vez, no molde que exige os
+    dois. A pessoa nunca fica sem resposta: sem nada enviado, uma última chamada sem ferramentas;
+    ainda vazio, `SemResposta`."""
     antes = await saidas(conversa)
+    mensagens = await montar(conversa, antes == 0)
     fluxo_antes = conversa.fluxo
-    fala, refez = None, False
+    com_texto = False
+    resposta, refez = json.loads(VAZIA), False
     for _ in range(RODADAS):
-        r = await openai.responder(mensagens, ferramentas_da_vez(conversa), imagem=imagem)
+        r = await openai.responder(mensagens, ferramentas_da_vez(conversa), imagem=imagem,
+                                   formato=_formato_da_vez(conversa),
+                                   uma_por_vez=bool(_escolhas(conversa)[0]))
         imagem = None
         if r.chamadas:
             mensagens.append(r.mensagem)
             for c in r.chamadas:
                 resultado = await _executar(conversa, c.nome, c.argumentos)
+                com_texto = bool(resultado.get(RESPONDA_COM, com_texto))
                 mensagens.append({"role": "tool", "tool_call_id": c.id,
                                   "content": json.dumps(resultado, ensure_ascii=False,
                                                         default=str)})
@@ -248,17 +371,25 @@ async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None)
                     or conversa.motivo_coordenadora == "crise":
                 return
             continue
-        fala = r.texto
-        if fala and garantias.tem_valor(fala) and not refez:
+        if r.texto and garantias.tem_valor(r.texto) and not refez:
             refez = True
             mensagens += [r.mensagem, {"role": "system", "content": _prompt(REFAZER_SEM_VALOR)}]
             continue
+        resposta = json.loads(r.texto or VAZIA)
         break
-    enviou = await saidas(conversa) > antes
-    if not (fala and garantias.limpar(conversa, fala)) and not enviou:
-        final = await openai.responder(mensagens, [])
-        fala = final.texto
-        if not (fala and garantias.limpar(conversa, fala)):
+    if com_texto and await saidas(conversa) == antes and not _com_texto_e_escolha(resposta):
+        log.info("conversa %s: resposta sem o texto pelo nome ou sem a escolha; refeita",
+                 conversa.id)
+        refeita = json.loads((await openai.responder(
+            [*mensagens, {"role": "system", "content": _prompt(REFAZER_COM_ARGUMENTO)}], [],
+            formato=_molde(_escolhas(conversa)[0]))).texto)
+        resposta = {"mensagens": [
+            {"tipo": "fala", "texto": refeita["antes"]},
+            *({"tipo": "fixo", "nome": n} for n in refeita["fixos"]),
+            {"tipo": "fala", "texto": refeita["pergunta"], "botoes": True}]}
+    await _enviar(conversa, resposta, antes)
+    if await saidas(conversa) == antes:
+        final = await openai.responder(mensagens, [], formato=_formato_da_vez(conversa))
+        await _enviar(conversa, json.loads(final.texto or VAZIA), antes)
+        if await saidas(conversa) == antes:
             raise SemResposta(f"conversa {conversa.id}")
-    if fala:
-        await enviar_fala(conversa, fala)

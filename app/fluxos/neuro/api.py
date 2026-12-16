@@ -37,6 +37,9 @@ class Neuro:
     def ferramentas(self, conversa) -> list[dict]:
         return [REGISTRAR_CONVITE, ENVIAR_VALORES]
 
+    def escolhas(self, conversa) -> tuple[list[str], str | None]:
+        return [], None
+
     async def executar(self, conversa, nome: str, args: dict) -> dict:
         if nome == "enviar_valores":
             await nucleo.enviar_texto_fixo(conversa, "neuro.valor")

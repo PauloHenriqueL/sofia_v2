@@ -150,6 +150,19 @@ está em `docs/revisao-dos-89-itens.md`.
 32. **Textos que faltavam** (D-001 a D-003): o Claude escreveu, a pedido do Victor, seguindo o
     padrão do Alan; cada um diz no "Quando" que foi escrito assim. Parceiros fica para depois
     (D-004).
+33. **Copy sai pelo código; o modelo só fala onde não há copy** (gabarito da conversa,
+    `docs/construcao/gabarito-carla.md`):
+    - **Ordem da identificação:** vale a do gabarito, nome e idade antes de "pra você ou pra
+      outra pessoa?". No prompt do Alan mudou só a ordem.
+    - **Argumentos:** o modelo vê o texto de cada um, como o prompt das objeções diz, e escolhe
+      pelo identificador; quem manda o texto, exato, é o código. O par de argumentos do gabarito
+      não é obrigatório.
+    - **Instruções do sistema** em `regras/nucleo/prompts/sistema.md`, escritas pelo Claude: o
+      modelo diz o que a pessoa procura (`o_que_procura`) e, enquanto ela não disse, o código
+      manda `identificacao.abertura` (na primeira mensagem) ou `identificacao.opcoes` (depois);
+      resposta a objeção que o banco responde, se vier sem argumento ou sem a pergunta com os
+      botões, é refeita uma vez (`refazer_com_argumento`).
+    - **"Vocês atendem?"**, sem dizer o quê, recebe `identificacao.opcoes`.
 
 ## Em aberto
 

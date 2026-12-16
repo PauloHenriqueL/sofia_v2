@@ -48,15 +48,24 @@ class Resposta:
 
 
 async def responder(mensagens: list[dict], ferramentas: list[dict], *,
-                    imagem: tuple[bytes, str] | None = None) -> Resposta:
+                    imagem: tuple[bytes, str] | None = None,
+                    formato: dict | None = None, uma_por_vez: bool = False) -> Resposta:
     """`imagem` = (conteúdo, mime), por exemplo o comprovante: vai junto, como mensagem da
-    pessoa, depois das outras."""
+    pessoa, depois das outras. `formato`: o `json_schema` (`{"name", "strict", "schema"}`) da
+    resposta final; com ele, `Resposta.texto` é o JSON. `uma_por_vez`: no máximo uma chamada de
+    ferramenta por resposta, para o resultado dela chegar antes da decisão seguinte."""
     if imagem:
         conteudo, mime = imagem
         url = f"data:{mime};base64,{base64.b64encode(conteudo).decode()}"
         mensagens = [*mensagens, {"role": "user",
                                   "content": [{"type": "image_url", "image_url": {"url": url}}]}]
     extra = {"tools": [{"type": "function", "function": f} for f in ferramentas]} if ferramentas else {}
+    if ferramentas and uma_por_vez:
+        extra["parallel_tool_calls"] = False
+    if formato:
+        extra["response_format"] = {"type": "json_schema", "json_schema": formato}
+    if settings.openai_reasoning_effort:
+        extra["reasoning_effort"] = settings.openai_reasoning_effort
     try:
         r = await _cliente.chat.completions.create(
             model=settings.openai_model, messages=mensagens, **extra)

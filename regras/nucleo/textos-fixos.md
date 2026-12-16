@@ -38,6 +38,12 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 ## 2. Identificação
 
+### `identificacao.abertura`
+
+**Quando:** a primeira mensagem, quando a pessoa só cumprimentou. Texto copiado, palavra por palavra, do prompt da identificação ("A primeira mensagem"), a pedido do Victor (16/12).
+
+> Oi! Aqui é a Sofia, assistente virtual da Allos. Como posso te ajudar?
+
 ### `identificacao.opcoes`
 
 **Quando:** a pessoa continua vaga depois da pergunta aberta da primeira mensagem (o prompt da identificação aciona `enviar_opcoes`). [Outro assunto] devolve a vez ao prompt da identificação, que pergunta o que é.

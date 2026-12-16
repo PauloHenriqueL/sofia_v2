@@ -32,6 +32,7 @@ class Config(BaseSettings):
 
     openai_api_key: str = ""
     openai_model: str = ""
+    openai_reasoning_effort: str = ""
     openai_audio_model: str = ""
 
     hamilton_api_url: str = ""

@@ -4,6 +4,7 @@ retomadas, objeções com o banco e o pitch, opções fora da Allos e faixas (et
 from datetime import datetime, timedelta
 
 from app.fluxos.terapia import acompanhamento, estado, faixas
+from app.fluxos.terapia.ferramentas import TIPOS_DE_OBJECAO
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -19,9 +20,9 @@ SO_NO_PITCH = {"custo_de_nao_fazer", "quem_paga_valoriza"}
 MAX_ARGUMENTOS = 3
 LEVAM_A_ALLOS = {"clinica_allos_opcao", "garantia_clinica_allos", "quem_pode_financia"}
 # Versões que o código escolhe; o modelo só vê o nome base.
+JA_FEZ = "vinculo_ja_fez_terapia"
 VERSOES = {"acompanhamento_sem_60_dias", "imposto_de_renda_outra_pessoa",
-           "clinica_allos_opcao_outra_pessoa", "vinculo_ja_fez_terapia",
-           "online_funciona_sem_videos"}
+           "clinica_allos_opcao_outra_pessoa", JA_FEZ, "online_funciona_sem_videos"}
 
 
 def outra(t: dict, nome: str) -> str:
@@ -190,13 +191,20 @@ def argumentos_para_o_modelo(conversa) -> list[str]:
     return ids
 
 
+def argumentos_da_resposta(conversa) -> list[str]:
+    """Os que o modelo pode pôr na resposta: os que ainda valem e, com o `vinculo`, a versão de
+    quem traz nas objeções que já fez terapia e não deu certo."""
+    ids = argumentos_para_o_modelo(conversa)
+    return ids + [JA_FEZ] if "vinculo" in ids else ids
+
+
 def versao_do_argumento(t: dict, nome: str, ja_fez: bool) -> str:
     if nome == "acompanhamento" and not t.get("aviso_60_dias"):
         return "acompanhamento_sem_60_dias"
     if nome in ("imposto_de_renda", "clinica_allos_opcao") and not estado.para_si(t):
         return f"{nome}_outra_pessoa"
     if nome == "vinculo" and ja_fez:
-        return "vinculo_ja_fez_terapia"
+        return JA_FEZ
     if nome == "online_funciona" and not nucleo.valor("frase_videos_ativa"):
         return "online_funciona_sem_videos"
     return nome
@@ -222,8 +230,11 @@ async def mandar_argumento(conversa, nome: str, extra: dict | None = None) -> No
     await nucleo.registrar_evento(conversa, "argumento", {"id": nome})
 
 
-async def usar_argumento(conversa, nome: str, ja_fez: bool = False) -> dict:
+async def usar_argumento(conversa, nome: str) -> dict:
     """Até três argumentos por resposta (etapa 7, "Até três argumentos no pitch")."""
+    ja_fez = nome == JA_FEZ
+    if ja_fez:
+        nome = "vinculo"
     if nome not in argumentos_para_o_modelo(conversa):
         return {"enviado": False, "erro": "argumento já usado ou fora da lista"}
     t = estado.de(conversa)
@@ -271,24 +282,28 @@ async def pitch_do_valor(conversa, trecho: str | None) -> dict:
     return {"feito": True}
 
 
-async def oferecer_escolha(conversa, texto: str) -> None:
-    """A pergunta do modelo com os botões do passo: os do aviso; nas faixas, os da mensagem em
-    que ela parou; nas outras, os da decisão ou, depois do pitch, os do fechamento."""
+def botoes_da_escolha(conversa) -> str:
+    """O texto cujos botões vão com a pergunta do modelo: os do aviso; nas faixas, os da mensagem
+    em que ela parou; nas outras, os da decisão ou, depois do pitch, os do fechamento."""
     t = estado.de(conversa)
     if conversa.etapa == "aviso":
-        botoes_de = outra(t, "aviso.escolha")
-    elif conversa.etapa in ("faixas", "fila"):
-        botoes_de = estado.texto_do_passo(t)
-    else:
-        botoes_de = "valor.fechamento" if t.get("pitch_feito") else "decisao.escolha"
-    await nucleo.enviar_fala(conversa, texto, botoes_de=botoes_de)
+        return outra(t, "aviso.escolha")
+    if conversa.etapa in ("faixas", "fila"):
+        return estado.texto_do_passo(t)
+    return "valor.fechamento" if t.get("pitch_feito") else "decisao.escolha"
 
 
-async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> None:
+async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> dict:
+    """O resultado diz ao modelo e ao núcleo com que argumentos responder: os que ainda valem no
+    grupo da objeção (os grupos do banco têm o número dela na lista). O preço vai pelo
+    pitch."""
     if conversa.etapa in ("decisao", "fora"):
         await nucleo.mudar_etapa(conversa, "objecoes")
     await nucleo.registrar_evento(conversa, "objecao", {"tipo": tipo, "resumo": resumo})
     await agendar_retomadas(conversa)
+    grupo = f"{TIPOS_DE_OBJECAO.index(tipo) + 1}. "
+    return {"registrado": True, "responda_com": [] if tipo == "preco" else [
+        n for n in argumentos_da_resposta(conversa) if nucleo.texto(n).grupo.startswith(grupo)]}
 
 
 async def mensagem_preco(conversa) -> None:

@@ -75,6 +75,7 @@ async def escolher_forma(conversa, botao: str) -> None:
     nome = t.get("pagador_nome") or (conversa.nome if conversa.nome and " " in conversa.nome
                                      else None)
     await enviar_texto_fixo(conversa, "pagamento.dados_pagador" if nome
+                            else "pagamento.dados_pagador_sobrenome" if conversa.nome
                             else "pagamento.dados_pagador_sem_nome")
 
 

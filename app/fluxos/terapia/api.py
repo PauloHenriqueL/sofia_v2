@@ -116,8 +116,7 @@ class Terapia:
                     f.REGISTRAR_FORMULACAO, f.ENVIAR_PONTE, f.REGISTRAR_CONDICAO,
                     f.ENVIAR_MENSAGEM_PRECO]
         if etapa in ("apresentacao", "decisao", "objecoes", "fora"):
-            return [f.REGISTRAR_OBJECAO, f.usar_argumento(venda.argumentos_para_o_modelo(conversa)),
-                    f.PITCH_DO_VALOR, f.FECHAR_PITCH, f.OFERECER_ESCOLHA, f.ENVIAR_VALORES,
+            return [f.REGISTRAR_OBJECAO, f.PITCH_DO_VALOR, f.FECHAR_PITCH, f.ENVIAR_VALORES,
                     f.REGISTRAR_CONDICAO, f.INDICAR_FORA,
                     f.como_botao(venda.BOTOES_DECISAO + ["Quero outras opções", "Me relembra"])]
         if etapa in ("faixas", "fila"):
@@ -129,6 +128,13 @@ class Terapia:
                 f.CONFERIR_PAGAMENTO, f.REGISTRAR_PAGADOR, f.REGISTRAR_DADOS,
                 f.REGISTRAR_DISPONIBILIDADE, f.REGISTRAR_CONDICAO, f.INICIAR_TROCA,
                 f.CHAMAR_COORDENADORA]
+
+    def escolhas(self, conversa) -> tuple[list[str], str | None]:
+        """Nas etapas das objeções, os argumentos e a pergunta com os botões da escolha vão na
+        resposta do modelo, na ordem (o `usar_argumento` e o `oferecer_escolha` do prompt)."""
+        if f.REGISTRAR_OBJECAO not in self.ferramentas(conversa):
+            return [], None
+        return venda.argumentos_da_resposta(conversa), venda.botoes_da_escolha(conversa)
 
     def resumo(self, conversa) -> str:
         if conversa.modo == "equipe":
@@ -286,11 +292,9 @@ class Terapia:
             if resultado is not None:
                 return resultado
         if nome == "oferecer_escolha":
-            if conversa.etapa in PROMPT_DA_ETAPA:
-                await venda.oferecer_escolha(conversa, args["texto"])
-            else:
-                await nucleo.enviar_fala(conversa, args["texto"],
-                                         botoes_de=estado.texto_do_passo(t))
+            await nucleo.enviar_fala(conversa, args["texto"], botoes_de=(
+                venda.botoes_da_escolha(conversa) if conversa.etapa in PROMPT_DA_ETAPA
+                else estado.texto_do_passo(t)))
             return {"enviado": True}
         if nome == "registrar_descoberta":
             t.setdefault("descoberta", {}).update({k: v for k, v in args.items() if v})
@@ -314,11 +318,9 @@ class Terapia:
         if nome == "registrar_condicao":
             return await self.registrar_condicao(conversa, args)
         if nome == "registrar_objecao":
-            await venda.registrar_objecao(conversa, args["tipo"], args.get("resumo"))
-            return {"registrado": True}
-        if nome == "usar_argumento":
-            return await venda.usar_argumento(conversa, args["id"],
-                                              args.get("ja_fez_e_nao_deu_certo", False))
+            return await venda.registrar_objecao(conversa, args["tipo"], args.get("resumo"))
+        if nome == "fixo":
+            return await venda.usar_argumento(conversa, args["nome"])
         if nome == "pitch_do_valor":
             return await venda.pitch_do_valor(conversa, args.get("trecho"))
         if nome == "fechar_pitch":

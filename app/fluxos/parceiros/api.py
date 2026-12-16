@@ -29,6 +29,9 @@ class Parceiros:
     def ferramentas(self, conversa) -> list[dict]:
         return []
 
+    def escolhas(self, conversa) -> tuple[list[str], str | None]:
+        return [], None
+
     async def executar(self, conversa, nome: str, args: dict) -> dict:
         return {"erro": f"ferramenta desconhecida: {nome}"}
 

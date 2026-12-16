@@ -19,6 +19,11 @@ Além das assinaturas da arquitetura:
   `lembrete_geral` é do núcleo (`lembrete.geral` + a pergunta pendente de novo).
 - `Fluxo.executar(conversa, "anexo", {"midia_id", "mime"})`: o núcleo pergunta ao fluxo se o
   arquivo é dele (comprovante com cobrança aberta); ver `chegada._anexo`.
+- `Fluxo.escolhas(conversa)`: (os textos que o modelo pode pôr na resposta pelo nome, o texto
+  cujos botões vão com a pergunta dele). O texto escolhido sai por `Fluxo.executar(conversa,
+  "fixo", {"nome"})`. Uma ferramenta do fluxo pode devolver `responda_com: [nomes]`, os textos
+  que respondem ao que ela registrou: se a resposta do turno vier sem nenhum texto pelo nome ou
+  sem a pergunta com os botões, o modelo refaz uma vez, com os dois.
 - O estado do núcleo fica em `conversa.estado["nucleo"]` (identificação, ficha escolhida).
   `conversa.apagar` não vazio: a pessoa pediu para apagar o que contou; o resumo do fluxo não
   manda isso ao modelo. Depois de mexer em `conversa.estado`, chame `marcar_estado(conversa)`.

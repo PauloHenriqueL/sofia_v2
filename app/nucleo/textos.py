@@ -80,7 +80,7 @@ class Texto:
     dinamico: bool = False          # botões ou opções vêm do código (horários, fichas, indicações)
     modelo_meta: str | None = None
     quando: str = ""
-    grupo: str | None = None        # argumentos: a objeção
+    grupo: str | None = None        # argumentos: a objeção, com o número ("3. Quem atende")
     pacote: list[str] | None = None  # as partes do arquivo, para comparar e voltar
     botoes_pacote: list[str] | None = None
     editado: bool = False
@@ -306,7 +306,7 @@ def _ler_argumentos(avisos: list[str]) -> list[Texto]:
     for linha in (REGRAS / ARGUMENTOS).read_text(encoding="utf-8").splitlines():
         if linha.startswith("### "):
             _fechar(atual, saida, avisos)
-            atual, grupo = None, linha[4:].split(". ", 1)[-1].strip()
+            atual, grupo = None, linha[4:].strip()
         elif m := _ARGUMENTO.match(linha):
             _fechar(atual, saida, avisos)
             atual = _novo([m.group(1)], "argumento", ARGUMENTOS, grupo=grupo)

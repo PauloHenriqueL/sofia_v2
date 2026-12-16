@@ -72,8 +72,17 @@ não versões) e `fora.presencial_nenhuma_1`/`_2`, que já têm nome no cabeçal
 ## Textos escritos pelo Claude a pedido do Victor (16/12)
 
 `pagamento.forma_sem_pix_automatico` (D-001), `dados.abertura_outra_pessoa_so_nome` (D-002) e
-`coordenadora.chamado_janela_aberta` (D-003) , `pagamento.link_pix_automatico_sem_link` (D-012) e `pagamento.lembrete_link_pix_automatico`. As versões de `fora.*` com "olhando o seu DDD"
+`coordenadora.chamado_janela_aberta` (D-003) , `pagamento.link_pix_automatico_sem_link` (D-012) e `pagamento.lembrete_link_pix_automatico`. `identificacao.abertura`: copiado palavra por palavra do prompt da identificação, a pedido do
+Victor. `pagamento.dados_pagador_sobrenome`: texto do Victor, gabarito de 16/12. As versões de `fora.*` com "olhando o seu DDD"
 ficam no arquivo, fora de uso (decisão 31).
+
+Decisão 33, em `regras/nucleo/prompts/sistema.md`: `como_responder` (o formato da resposta final),
+`o_que_procura` (a leitura do que a pessoa procura, na identificação), `argumentos_na_resposta`
+(como o `usar_argumento` e o `oferecer_escolha` do prompt das objeções vão na resposta) e
+`refazer_com_argumento` (a resposta refeita quando a objeção veio sem argumento ou sem a pergunta com os botões). São instruções ao
+modelo, não mensagens à pessoa. Em `regras/nucleo/prompts/identificacao.md` mudou só a ordem do
+que perguntar: nome e idade passaram a vir antes de para quem (os itens 2 e 3 trocaram de lugar, e
+a frase seguinte diz "nesta ordem (nome e idade antes de para quem)").
 
 ## Argumentos sem o E do começo (D-011)
 

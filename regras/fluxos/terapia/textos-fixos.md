@@ -544,6 +544,12 @@ Bolha 2, quando não tem o nome:
 
 > Pra eu gerar o seu pagamento, me passa o nome completo e o CPF de quem vai pagar?
 
+### `pagamento.dados_pagador_sobrenome`
+
+**Quando:** Versão de `pagamento.dados_pagador` quando quem paga é a própria pessoa e o nome guardado é só o primeiro nome. Texto do Victor, gabarito de 16/12.
+
+> Pra eu gerar o seu pagamento, me passa o seu sobrenome e o CPF?
+
 ### `pagamento.link_pix_automatico`
 
 **Quando:** depois de [Pix Automático].

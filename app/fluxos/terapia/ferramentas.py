@@ -65,23 +65,16 @@ REGISTRAR_FORMULACAO = _f("registrar_formulacao",
                           ["texto", "status"])
 ENVIAR_PONTE = _f("enviar_ponte", "Fecha a descoberta: o sistema manda a ponte e a apresentação.")
 
+# Na ordem da lista das objeções da especificação (etapa 7), que é a dos grupos do banco.
+TIPOS_DE_OBJECAO = [
+    "preco", "pagar_antes", "quem_atende", "clinica_allos", "online", "vou_pensar",
+    "funciona_para_mim", "confianca_crp", "horario_compromisso", "plano_reembolso_nota",
+    "sigilo_dados_ia", "abordagem", "outra"]
 REGISTRAR_OBJECAO = _f(
     "registrar_objecao", "Registra o tipo da objeção.",
-    {"tipo": {"type": "string", "enum": [
-        "preco", "pagar_antes", "quem_atende", "clinica_allos", "online", "vou_pensar",
-        "funciona_para_mim", "confianca_crp", "horario_compromisso", "plano_reembolso_nota",
-        "sigilo_dados_ia", "abordagem", "outra"]},
+    {"tipo": {"type": "string", "enum": TIPOS_DE_OBJECAO},
      "resumo": _texto("em 'outra', um resumo curto, sem nada do que ela contou sobre si")},
     ["tipo"])
-
-
-def usar_argumento(ids: list[str]) -> dict:
-    return _f("usar_argumento", "Envia o texto exato de um argumento do banco.",
-              {"id": {"type": "string", "enum": ids},
-               "ja_fez_e_nao_deu_certo": {
-                   "type": "boolean",
-                   "description": "no vinculo: se é isso que ela traz agora"}},
-              ["id"])
 
 
 PITCH_DO_VALOR = _f("pitch_do_valor",
