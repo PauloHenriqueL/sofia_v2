@@ -20,16 +20,10 @@
     <form id="tocar" method="post" action="/painel/simulador" hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
     <form class="escrever" method="post" action="/painel/simulador">
       <input type="hidden" name="telefone" value="{{ telefone }}">
-      <textarea class="entrada" name="texto" rows="1" placeholder="Escreva como a pessoa" aria-label="Mensagem" required autofocus></textarea>
+      <textarea class="entrada" name="texto" rows="1" placeholder="Escreva como a pessoa" aria-label="Mensagem" required data-foco></textarea>
       <button class="botao" aria-label="Enviar">{{ icone("enviar") }}</button>
     </form>
   </div>
-  {% if conversa %}
-  <aside class="cartao simulador__lado">
-    <h2 class="cartao__titulo">{{ icone("robo") }}No banco</h2>
-    <dl class="dados">{% for rotulo, valor in estado_nucleo %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
-    <a class="botao botao--contorno botao--pequeno" style="margin-top:16px" href="/painel/conversas/{{ conversa.id }}">{{ icone("conversas") }}Abrir no painel</a>
-  </aside>
-  {% endif %}
+  <aside class="cartao simulador__lado" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</aside>
 </div>
 {% endblock %}

@@ -293,6 +293,10 @@ async def texto_salvar(request: Request, nome: str, usuario: Usuario = Depends(a
     formulario = await request.form()
     partes = [_sem_cr(p) for p in formulario.getlist("parte")]
     botoes = [b for b in _sem_cr(formulario.get("botoes")).split("\n") if b] if "botoes" in formulario else t.botoes
+    if partes == t.pacote and (botoes or None) == t.botoes_pacote:
+        if t.editado:
+            await nucleo.salvar_texto(nome, None, None, usuario.login)
+        return _ir(f"/painel/textos/{nome}?salvo=1")
     try:
         await nucleo.salvar_texto(nome, partes[0] if len(partes) == 1 else partes, botoes, usuario.login)
     except nucleo.TextoInvalido as erro:
@@ -424,6 +428,13 @@ async def simulador_mensagens(request: Request, telefone: str, usuario: Usuario 
     _, mensagens = await _conversa_do_telefone(telefone)
     return modelos.TemplateResponse(request, "_mensagens.html",
                                     {"mensagens": mensagens, "nomes": await _nomes(), "clicavel": True})
+
+
+@router.get("/painel/simulador/estado", dependencies=[Depends(_so_desenvolvimento)])
+async def simulador_estado(request: Request, telefone: str, usuario: Usuario = Depends(usuario_atual)):
+    conversa, _ = await _conversa_do_telefone(telefone)
+    estado = rotulos.estado(conversa) if conversa else {}
+    return modelos.TemplateResponse(request, "_estado_simulador.html", {"conversa": conversa, **estado})
 
 
 @router.post("/painel/simulador", dependencies=[Depends(_so_desenvolvimento)])

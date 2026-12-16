@@ -44,9 +44,7 @@ function rolarParaOFim(caixa) {
   caixa.scrollTop = caixa.scrollHeight;
 }
 
-function acompanharMensagens() {
-  const caixa = document.querySelector("[data-atualizar]");
-  if (!caixa) return;
+function acompanhar(caixa) {
   rolarParaOFim(caixa);
   setInterval(async () => {
     const resposta = await fetch(caixa.dataset.atualizar);
@@ -74,4 +72,5 @@ document.addEventListener("keydown", (evento) => {
 });
 
 prepararPush();
-acompanharMensagens();
+document.querySelectorAll("[data-atualizar]").forEach(acompanhar);
+if (matchMedia("(min-width: 861px)").matches) document.querySelector("[data-foco]")?.focus();

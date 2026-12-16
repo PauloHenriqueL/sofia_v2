@@ -1,0 +1,8 @@
+{% from "_icones.html" import icone %}
+<h2 class="cartao__titulo">{{ icone("robo") }}No banco</h2>
+{% if conversa %}
+<dl class="dados">{% for rotulo, valor in estado_nucleo %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
+<a class="botao botao--contorno botao--pequeno" style="margin-top:16px" href="/painel/conversas/{{ conversa.id }}">{{ icone("conversas") }}Abrir no painel</a>
+{% else %}
+<p>A conversa aparece aqui depois da primeira mensagem.</p>
+{% endif %}
