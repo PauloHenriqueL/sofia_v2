@@ -24,7 +24,9 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
 2. **Textos e prompts são dados:** o código os carrega de `regras/` e manda exatamente como
    estão, só trocando os marcadores (`{{nome}}`, valores do painel). Nunca reescreva, encurte
    ou copie um texto para dentro do código. Um texto fixo sai numa mensagem só; só a fala do
-   modelo é dividida em bolhas.
+   modelo é dividida em bolhas. O modelo escolhe o texto pelo nome, nunca pelo conteúdo: as
+   seis garantias estão em `docs/decisoes-da-equipe.md`, decisão 12. Faltou texto para um
+   caso: pergunte, não escreva.
 3. **Quando o pacote não responde, não invente:** pergunte ao Victor (e anote em
    `regras/implementacao/duvidas.md`).
 4. **Hamilton é o único sistema compartilhado.** A Sofia tem banco próprio; paciente,

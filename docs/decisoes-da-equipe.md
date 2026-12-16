@@ -34,6 +34,37 @@ está em `docs/revisao-dos-89-itens.md`.
    cancelada, comprovante); o prazo da ligação depois do estorno pode ficar vazio no painel.
 10. **Sem testes automáticos.** O teste é real: o Alan conversando com a Sofia.
 11. **Git:** tudo direto na `main`, sem branch.
+12. **Copy é dado, não código: o modelo escolhe *qual* mensagem sai; o código escreve a
+    mensagem.** Um texto fixo sai exatamente como está em `regras/`, sem dividir, cortar,
+    resumir ou reescrever; só os marcadores (`{{nome}}`, valores, links e prazos do painel) são
+    trocados, e quem troca é o código. Pedir ao modelo (prompt ou skill) não garante isso. Como
+    o código garante:
+    1. **Fonte única.** Os textos ficam só em `regras/`, cada um com o nome do pacote (ex.:
+       `aviso.escolha`); nenhum texto de copy dentro do código. Quem muda um texto é o Alan ou
+       o Victor, editando o arquivo; nem o código nem o Claude Code mudam texto.
+    2. **O modelo pede pelo nome, nunca pelo texto.** Onde o caminho é previsível, a máquina de
+       etapas manda o texto sem o modelo. Onde o modelo escolhe, a ferramenta recebe só o
+       **nome**, de uma lista fechada com os textos permitidos naquela etapa. O modelo não
+       preenche marcador.
+    3. **Dois tipos de mensagem, dois caminhos de envio.** *Texto fixo:* uma citação do arquivo
+       = uma mensagem do WhatsApp, com os botões exatos do arquivo; não passa pela divisão em
+       bolhas nem pelas garantias que cortam texto (decisão 4). *Fala do modelo:* passa pelas
+       garantias de saída e é dividida em bolhas. A única função que envia texto fixo recebe o
+       nome e os valores dos marcadores; nenhuma função aceita texto livre no lugar dele.
+    4. **Conferência no envio.** Antes de mandar, o texto montado é comparado com o do arquivo
+       (com os marcadores trocados); se for diferente, não sai e a equipe é avisada. Cada
+       mensagem enviada guarda o nome do texto e a versão do arquivo, e o painel mostra
+       "texto fixo: <nome>".
+    5. **Conferência ao ligar.** O sistema não sobe se um nome usado pelo código não existe em
+       `regras/`, se falta marcador, se um botão passa de 20 caracteres ou se um texto com
+       botões passa de 1024 caracteres (limite do WhatsApp). Nada é cortado para caber: vira
+       pergunta ao Victor.
+    6. **O modelo não imita texto fixo.** Fala livre que repete ou parafraseia um trecho grande
+       de um texto fixo é trocada pelo texto verdadeiro, pelo nome, ou cortada.
+
+    **Versões de um texto** (ex.: "quando a terapia é para outra pessoa, 'sobre você' vira
+    'sobre a pessoa'"): cada versão existe escrita, com nome próprio; se não estiver escrita, é
+    pergunta ao Victor, e o código não gera a variação.
 
 ## Em aberto
 
