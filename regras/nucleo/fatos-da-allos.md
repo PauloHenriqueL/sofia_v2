@@ -40,7 +40,7 @@ Todo fato tem fonte e data (no fim do arquivo), e número sem fonte datada não 
 19. A equipe tem terapeutas de praticamente todas as abordagens. A pessoa pode pedir uma abordagem, e a preferência entra na escolha de quem vai atender, dentro dos horários com vaga.
 20. No online, a Allos atende a partir dos 11 anos. Menores de 18 anos precisam do consentimento dos pais ou do responsável.
 21. O que a pessoa fala em sessão fica entre ela e quem atende. O caso pode ser discutido na supervisão, também com sigilo, só para cuidar da qualidade do atendimento. O sigilo é dever ético e legal (art. 9º do Código de Ética Profissional do Psicólogo) e só pode ser quebrado em situações extremas, como risco à vida, ou quando a lei obriga.
-23. A Allos também faz avaliação neuropsicológica, com laudo no fim. Costuma levar de 6 a 10 sessões, conforme o caso. Valor: {{valor_avaliacao_neuro}}. Antes, há um encontro de apresentação com a diretora de neuropsicologia, gratuito e rápido, para tirar dúvidas sobre o processo e o pagamento.
+23. A Allos também faz avaliação neuropsicológica, com laudo no fim. Costuma levar de 6 a 10 sessões, conforme o caso. Antes, há um encontro de apresentação com a diretora de neuropsicologia, gratuito e rápido, para tirar dúvidas sobre o processo e o pagamento.
 
 ### Pagamento, faltas, devolução e parar
 
@@ -86,7 +86,6 @@ Todo fato tem fonte e data (no fim do arquivo), e número sem fonte datada não 
 | `sessao_clinica_allos` | R$ 120 |
 | `mensalidade_clinica_escola` | R$ 250 |
 | `sessao_clinica_escola` | R$ 60 |
-| `valor_avaliacao_neuro` | O do painel (`PRECO_NEURO`) |
 
 ### Seleção: números
 

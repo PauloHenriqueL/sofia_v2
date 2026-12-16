@@ -6,7 +6,7 @@
 4. **Prompts e textos fixos:** `prompts/neuro.md` e `textos-fixos.md` (`neuro.valor`), os dois escritos pela equipe na implementação. Usa a voz do núcleo e não acrescenta voz própria.
 5. **Ferramentas:** `chamar_coordenadora`, `programar_retomada`, `acionar_crise`, e as gerais do núcleo (inclusive `mudar_caminho`, para quem passa a procurar terapia). Também, porque o modelo não escreve valor e o estado precisa saber do convite: `enviar_valores`, que manda `neuro.valor`, e `registrar_convite` (feito, aceitou, adiou ou recusou), que grava o estado e os eventos (a revisar na implementação). **Motivo de chamada da coordenadora** que o fluxo acrescenta: `neuro_reuniao`, com a frase "aceitou o encontro de apresentação com a diretora de neuropsicologia" (a revisar na implementação).
 6. **Estado:** se o convite já foi feito; se a pessoa aceitou, adiou ou recusou.
-7. **Painel:** valor da avaliação (`valor_avaliacao_neuro`).
+7. **Painel:** contato da coordenadora da neuro (`contato_coordenadora_neuro`).
 8. **Contatos ativos:** só a retomada combinada, quando a pessoa pede. Sem contatos de acompanhamento.
 9. **Eventos:** entrada no fluxo; convite feito; aceitou, adiou ou recusou; passou para a coordenadora.
 10. **Pendências** que o fluxo abre: o chamado da coordenadora para marcar o encontro de apresentação (`neuro_reuniao`).

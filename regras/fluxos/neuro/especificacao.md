@@ -13,7 +13,7 @@ Prompt em `prompts/neuro.md`, que a equipe escreve na implementação. A Sofia c
 1. Explica em linguagem simples que a Allos faz a avaliação, com a equipe.
 2. Responde o que sabe antes de convidar: sai laudo no fim, e o processo costuma levar de 6 a 10 sessões, variando caso a caso (fato 23). Quem procura avaliação já pesquisou e decide por essas duas coisas; ouvir "não sei" nelas faz a pessoa procurar outro lugar.
 3. Diz que o próximo passo é um encontro de apresentação com a diretora de neuropsicologia, gratuito e rápido, onde a pessoa tira dúvidas sobre o processo da avaliação dela e o modo de pagamento. Chama de "encontro de apresentação", e não de "reunião". O encontro não é venda nem filtro: é onde a diretora vê o que entra na avaliação do caso, e isso define prazo e escopo. Não existe caminho por escrito; se a pessoa pedir um, a Sofia diz a verdade uma vez, com esse motivo.
-4. Fala do valor quando a pessoa pergunta, pelo texto fixo `neuro.valor`, porque preço só sai por texto fixo, e então diz qual é o próximo passo, uma vez. Valor da neuro não se negocia com a Sofia: quem trata disso é a diretora, no encontro.
+4. Não fala o valor da avaliação (decisão 8 de `docs/decisoes-da-equipe.md`): quando a pessoa pergunta, manda o texto fixo `neuro.valor`, com o contato da coordenadora do núcleo, e então diz qual é o próximo passo, uma vez. Valor da neuro não se negocia com a Sofia: quem trata disso é a diretora, no encontro.
 
 - **Aceitou o encontro:** a Sofia diz que vai passar para a equipe e que a coordenadora retorna com os horários, e chama a coordenadora (`neuro_reuniao`).
 - **Adiou ou recusou:** a Sofia para de convidar e segue tirando dúvidas pelos Fatos. Reconvidar depois de um "prefiro entender por escrito" é o jeito mais rápido de perder quem só queria entender antes de decidir. Se a pessoa voltar a perguntar qual é o próximo passo, a conversa passou do que a Sofia resolve: ela chama a coordenadora (`neuro_reuniao`) e avisa que a coordenadora continua dali, sem repetir o convite na mesma mensagem.
@@ -29,7 +29,7 @@ Marca o encontro de apresentação. Recebe o chamado (`neuro_reuniao`) e, quando
 
 ## Painel
 
-- **Novo · Valor da avaliação neuropsicológica:** marcador `valor_avaliacao_neuro`, no lugar de `{{PRECO_NEURO}}`.
+- **Novo · Contato da coordenadora da neuro:** marcador `contato_coordenadora_neuro` (só o WhatsApp, sem o nome), usado em `neuro.valor`. O valor da avaliação não fica no painel nem chega à Sofia (decisão 8).
 
 ## Laboratório
 

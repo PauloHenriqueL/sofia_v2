@@ -3,7 +3,8 @@
 ## Objetivo atual
 
 Construir a Sofia nova do zero, seguindo `PLANO.md`, até o Alan conseguir conversar com ela
-num número de teste.
+pelo número da Sofia de hoje, depois da troca no fim de semana (19–20/12). Prazo da
+construção: sexta, 18/12, à noite.
 
 ## Em andamento
 
@@ -20,4 +21,4 @@ Victor.
 
 ## Bloqueado (precisa do Victor)
 
-- Fato 23 (`regras/nucleo/fatos-da-allos.md`) ainda traz o valor da neuro (decisão 8).
+- As quatro decisões de `PLANO.md`, "O que decidir antes de sexta".

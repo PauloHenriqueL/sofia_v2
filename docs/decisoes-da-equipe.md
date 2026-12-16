@@ -32,10 +32,8 @@ está em `docs/revisao-dos-89-itens.md`.
    `neuro.valor`, escrito pelo Victor em 16/12: "Você pode verificar diretamente com a
    coordenadora do núcleo: {{contato_coordenadora_neuro}}". O marcador é o WhatsApp da
    coordenadora da neuro, editável no painel, sem o nome dela (o nome da coordenadora não chega
-   ao paciente). O marcador `valor_avaliacao_neuro` não existe na Sofia nova.
-   **Pendente:** o Fato 23 (`regras/nucleo/fatos-da-allos.md`) ainda diz "Valor:
-   {{valor_avaliacao_neuro}}."; enquanto estiver lá, o modelo sabe o preço. Mudar o Fato é com
-   o Victor ou o Alan.
+   ao paciente). O valor não chega à Sofia de jeito nenhum: o marcador `valor_avaliacao_neuro`
+   não existe, e a frase do valor saiu do Fato 23 (pedido do Victor, 16/12).
 9. **Devolução:** a Sofia chama a coordenadora com o protocolo (estorno no Asaas, assinatura
    cancelada, comprovante); o prazo da ligação depois do estorno pode ficar vazio no painel.
 10. **Sem testes automáticos.** O teste é real: o Alan conversando com a Sofia.
@@ -71,14 +69,13 @@ está em `docs/revisao-dos-89-itens.md`.
     **Versões de um texto** (ex.: "quando a terapia é para outra pessoa, 'sobre você' vira
     'sobre a pessoa'"): cada versão existe escrita, com nome próprio; se não estiver escrita, é
     pergunta ao Victor, e o código não gera a variação.
-13. **Número de WhatsApp: o mesmo da Sofia de hoje** (o `WHATSAPP_PHONE_NUMBER_ID` do `.env` já
-    é ele). Enviar por ele funciona de qualquer sistema; receber, não: a Meta entrega cada
-    mensagem a um endereço só, e até a troca esse endereço é o da Sofia antiga, que atende os
-    pacientes. Por isso, até a troca, a Sofia antiga repassa para a Sofia nova tudo o que chega
-    dos celulares de teste (mensagens e avisos de entrega, com o corpo e a assinatura originais)
-    e não responde a eles. Na troca, o webhook passa para a Sofia nova e o repasse sai. O
-    repasse é a única mudança na Sofia antiga, feita na Fase 0, quando a Sofia nova tiver
-    endereço.
+13. **Número de WhatsApp: o mesmo da Sofia de hoje, só na troca** (o `WHATSAPP_PHONE_NUMBER_ID`
+    do `.env` já é ele). A construção vai de 16/12 até **sexta, 18/12, à noite**; a troca é no
+    **fim de semana (19–20/12)**, quando pouca gente usa a Sofia, e quem faz é o Victor: o
+    webhook do número sai da Sofia antiga e passa para a nova. Não há repasse antes: até a
+    troca, a Sofia nova não recebe nada pelo número (a Meta entrega cada mensagem a um
+    endereço só). O prazo vale no lugar do "tudo entra junto, com calma" de
+    `regras/implementacao/troca.md`.
 14. **Região: Frankfurt.** O serviço web e o banco da Sofia nova são criados no Render em
     Frankfurt (a região não muda depois). A configuração da OpenAI segue como está (A4).
 
