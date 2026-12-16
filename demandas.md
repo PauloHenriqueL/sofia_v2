@@ -17,6 +17,11 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
 
 - Banco no Render criado em 16/12: `sofianewversion` (Frankfurt, basic_256mb, Postgres 17,
   só conexão interna; id `dpg-dch9ea7lot8c73act94g-a`).
+- 16/12: adaptadores (WhatsApp, OpenAI, Hamilton) aprovados pelo revisor e commitados.
+  Versões de texto escritas por extenso (`docs/construcao/versoes.md`) em revisão. Falta a
+  planilha das indicações fora da Allos (o artifact não abre daqui; pedida ao Victor).
+- Precisa da equipe antes da troca: ninguém no setor "Coordenação" do Hamilton (os chamados
+  por `alerta_thaina` não têm destinatário); nenhum terapeuta com a tag Novato.
 - Registros de teste criados no Hamilton de produção (para limpar depois): os ids vêm nos
   relatórios dos construtores e entram aqui.
 
