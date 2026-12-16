@@ -47,12 +47,12 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
 
 - **O Claude da conversa orquestra:** divide o trabalho, distribui, junta e commita. Não
   escreve o grosso do código.
-- **4 agentes construtores**, Opus 5.5 (`model: "opus"`) com esforço alto (`effort: "high"`),
+- **4 agentes construtores**, Opus 5.5 (`model: "opus"`) com esforço médio (`effort: "medium"`),
   em paralelo, cada um numa parte do negócio que não mexe nos arquivos dos outros (por
   exemplo: núcleo; fluxo de terapia; Hamilton, Asaas, WhatsApp e OpenAI; painel). Cada um
   recebe um briefing completo: o que ler em `regras/` e `docs/`, o que construir, onde, e o
   que é "pronto". Os construtores não commitam.
-- **1 agente revisor**, também Opus 5.5 com esforço alto, revisa tudo o que os construtores
+- **1 agente revisor**, também Opus 5.5 com esforço médio, revisa tudo o que os construtores
   entregam: confere contra `regras/` e `docs/decisoes-da-equipe.md`, procura bug, código
   sobrando e texto fixo alterado. Nada é commitado sem o ok dele.
 - **Verificação de tela, só ela, feita pelo revisor:** sobe o app local (banco local, nunca o
