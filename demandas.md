@@ -8,11 +8,17 @@ construção: sexta, 18/12, à noite.
 
 ## Em andamento
 
-**Próximo passo:** o Victor responde a rodada única de perguntas (lista em "Bloqueado"); com as
-respostas, escrever `docs/arquitetura.md` (módulos, donos e contratos entre eles) e disparar os 4
-construtores e, depois, o revisor. Daí em diante, construir sem parar para perguntar.
+**Próximo passo:** os 4 construtores estão trabalhando (disparados em 16/12, à tarde, com os
+briefings baseados em `docs/arquitetura.md`). Quando cada um entregar: juntar, passar ao revisor
+(Opus, esforço alto), commitar na `main` depois do ok dele. Quando o app subir: criar o serviço
+web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversion`.
 
-**Arquitetura proposta:** Python 3.12, FastAPI, SQLAlchemy assíncrono + Alembic, Postgres
+- Banco no Render criado em 16/12: `sofianewversion` (Frankfurt, basic_256mb, Postgres 17,
+  só conexão interna; id `dpg-dch9ea7lot8c73act94g-a`).
+- Registros de teste criados no Hamilton de produção (para limpar depois): os ids vêm nos
+  relatórios dos construtores e entram aqui.
+
+**Arquitetura** (`docs/arquitetura.md`): Python 3.12, FastAPI, SQLAlchemy assíncrono + Alembic, Postgres
 próprio, painel em Jinja. `app/nucleo/` (chegada, máquina de etapas, estado, eventos, textos
 fixos, montagem, garantias, envio, relógios, coordenadora, crise, pendências),
 `app/fluxos/{terapia,neuro,parceiros}/` (cada um pela ficha), `app/adaptadores/{whatsapp,
@@ -32,7 +38,4 @@ protótipo HTML. Revisor confere tudo antes de cada commit.
 
 ## Bloqueado (precisa do Victor)
 
-- Rodada única de perguntas antes de construir (16/12): Render em Frankfurt, Hamilton na
-  construção e depois da troca, cadastro real depois do pagamento no sandbox, lacunas do
-  Hamilton, prompt da neuro, parceiros, texto que faltar, links do painel, planilha de fora,
-  protótipo, usuários do painel, notificação no celular, conversas no meio na troca.
+Nada no momento (rodada de perguntas respondida em 16/12: decisões 19 a 30).
