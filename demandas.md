@@ -33,8 +33,14 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
     (`liberar_pendencia`): os dois estão PAUSADOS, sem terapeuta.
 - 16/12: token do webhook do sandbox igualado ao do Hamilton (Render reiniciado, com o ok do
   Victor). O webhook do Asaas de produção, quando for criado, usa o `ASAAS_WEBHOOK_TOKEN` do Render.
-- 16/12 à noite: adaptadores, núcleo (2 rodadas) e painel aprovados e na `main`. Fluxos com o
-  revisor. Depois: serviço web no Render.
+- 16/12 à noite: adaptadores, núcleo (2 rodadas), painel e fluxos aprovados e na `main`.
+  Terceira rodada dos fluxos e do núcleo com o revisor.
+- Repositório no GitHub público (pedido do Victor, 16/12; histórico conferido sem segredos).
+- Serviço web no Render criado: `sofianewversion` (`srv-dchaq56c6qcc73c3otfg`, Frankfurt,
+  Starter, https://sofianewversion.onrender.com), auto-deploy da `main`, com
+  `ENVIRONMENT=development` até a troca (não manda nada à Meta). Falta o Victor pôr a
+  `DATABASE_URL` (Internal Database URL do `sofianewversion`) no painel do Render. Na troca:
+  `ENVIRONMENT=production` e o webhook da Meta para `/webhook/whatsapp`.
 - 16/12 à noite: núcleo e painel entregues e em revisão; fluxos na segunda rodada (D-010 a D-013
   respondidas, Fase 5); argumentos `_sem_e` sendo escritos; investigação do webhook sandbox →
   Hamilton em curso.
