@@ -2,6 +2,7 @@
 
 Com ENVIRONMENT=development nada sai para a Meta: o envio é simulado, registra só o tipo e
 devolve um wamid falso. O número ainda atende a Sofia antiga, e nada pode chegar a pessoas reais.
+Em qualquer ambiente, o telefone do simulador do painel (DDD 00, que não existe) também é simulado.
 """
 
 import logging
@@ -24,6 +25,7 @@ MAX_OPCOES_LISTA = 10
 MAX_TITULO_OPCAO = 24
 MAX_VARIAVEL = 1024
 JANELA_FECHADA = 131047      # código da Meta: mais de 24 h desde a última mensagem da pessoa
+PREFIXO_SIMULADOR = "5500"
 
 _cliente = httpx.AsyncClient(timeout=30)
 
@@ -54,12 +56,29 @@ def limpar_variavel(texto: str, maximo: int) -> str:
     return limpo or "-"
 
 
-def _simulado() -> bool:
-    return settings.environment == "development"
-
-
 def _destino(telefone: str) -> str:
     return "".join(c for c in telefone if c.isdigit())
+
+
+def simulado(telefone: str) -> bool:
+    """Telefone do simulador do painel: nunca vai à Meta."""
+    return _destino(telefone).startswith(PREFIXO_SIMULADOR)
+
+
+def _sem_nono_digito(digitos: str) -> str:
+    if len(digitos) == 13 and digitos.startswith("55") and digitos[4] == "9":
+        return digitos[:4] + digitos[5:]
+    return digitos
+
+
+def mesmo_numero(a: str, b: str) -> bool:
+    """Compara telefones tolerando o nono dígito do celular: a Meta às vezes manda
+    553183055118 e às vezes 5531983055118 para a mesma pessoa."""
+    return _sem_nono_digito(_destino(a)) == _sem_nono_digito(_destino(b))
+
+
+def _simulado(telefone: str = "") -> bool:
+    return settings.environment == "development" or simulado(telefone)
 
 
 def _conferir(condicao: bool, problema: str) -> None:
@@ -83,7 +102,7 @@ async def _graph(metodo: str, caminho: str, **kwargs) -> dict:
 
 
 async def _enviar(telefone: str, tipo: str, conteudo: dict) -> str:
-    if _simulado():
+    if _simulado(telefone):
         log.info("WhatsApp simulado: %s", tipo)
         return f"wamid.simulado.{uuid.uuid4().hex}"
     corpo = {"messaging_product": "whatsapp", "recipient_type": "individual",
@@ -125,7 +144,7 @@ async def enviar_lista(telefone: str, texto: str, botao: str, opcoes: list[str])
 
 async def enviar_imagem(telefone: str, png: bytes, legenda: str | None = None) -> str:
     """Imagem PNG (o QR do Pix): sobe a mídia e manda pelo id."""
-    if _simulado():
+    if _simulado(telefone):
         log.info("WhatsApp simulado: image")
         return f"wamid.simulado.{uuid.uuid4().hex}"
     midia = await _graph(

@@ -3,15 +3,17 @@
 {% block conteudo %}
 <div class="topo anima">
   <div>
-    <p class="sobretitulo">Só no computador (development)</p>
+    <p class="sobretitulo">Conversa de teste</p>
     <h1>Simulador de conversa</h1>
-    <p>Escreva como a pessoa. A mensagem entra pela Sofia de verdade, e nada sai para o WhatsApp. Use só dados fictícios.</p>
+    <p>Escreva como a pessoa. A mensagem entra pela Sofia de verdade, nada sai para o WhatsApp e a marcação é só com a terapeuta de teste. Use só dados fictícios.</p>
   </div>
   <form class="botoes" method="get">
-    <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="55[0-9]{10,11}" aria-label="Telefone fictício" style="width:200px">
+    <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="5500[0-9]{7,9}" aria-label="Telefone fictício" style="width:200px">
     <button class="botao botao--contorno">Trocar número</button>
     <a class="botao botao--suave" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Número novo</a>
+    {% if conversa %}<button class="botao botao--contorno" form="recomecar">{{ icone("recomecar") }}Recomeçar conversa</button>{% endif %}
   </form>
+  <form id="recomecar" method="post" action="/painel/simulador/recomecar" data-confirmar="Apagar esta conversa do simulador e começar de novo? O que foi criado no Hamilton continua lá." hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
 </div>
 {% if erro %}<div class="aviso aviso--erro">{{ icone("alerta") }}<span>{{ erro }}</span></div>{% endif %}
 <div class="simulador anima">

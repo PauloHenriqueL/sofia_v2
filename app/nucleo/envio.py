@@ -12,9 +12,10 @@ from dataclasses import asdict
 from sqlalchemy import or_, select
 
 from app.adaptadores.whatsapp import api as whatsapp
+from app.config import config
 from app.db import sessao
 from app.nucleo import garantias, valores
-from app.nucleo.conversas import sessao_de
+from app.nucleo.conversas import obter_ou_criar, sessao_de
 from app.nucleo.modelos import Agendamento, Conversa, Mensagem
 from app.nucleo.tempo import agora, dentro_do_horario, janela_aberta, proximo_inicio
 from app.nucleo.textos import ConferenciaFalhou, conferir_botoes, conferir_envio, texto
@@ -26,6 +27,11 @@ PAUSA_ENTRE_BOLHAS = 1.2
 MAX_BOTOES = 3
 # Os únicos textos que saem com a conversa na coordenadora; não mexem na pergunta pendente.
 DO_CHAMADO = {"conversa.na_coordenadora", "crise.pessoa", "coordenadora.chamado_janela_aberta"}
+# Avisos à equipe: saem também no modo lista, para quem não está na lista; e também as respostas
+# na conversa em modo equipe (o toque no aviso volta para cá pelo context.id).
+MODELOS_DA_EQUIPE = {"alerta_thaina", "paciente_novo", "paciente_novo_sem_pagamento",
+                     "confirmacao_primeira_sessao", "mensalidade_em_aberto"}
+TEXTO_DA_EQUIPE = "coordenadora.chamado_janela_aberta"
 
 
 class JanelaFechada(Exception):
@@ -41,6 +47,15 @@ async def _gravar(conversa: Conversa, **campos) -> None:
     s.add(Mensagem(conversa_id=conversa.id, direcao="saida", **campos))
     conversa.ultima_mensagem = agora()
     await s.commit()
+
+
+def _fora_da_lista(telefone: str) -> bool:
+    """Modo lista (SOFIA_ANTIGA_WEBHOOK_URL preenchida): quem não está na lista de teste é da
+    Sofia antiga, e a nova não manda nada a essa pessoa."""
+    if config.sofia_antiga_webhook_url and not valores.numero_de_teste(telefone):
+        log.info("modo lista: envio barrado para número fora da lista")
+        return True
+    return False
 
 
 def _conferir_janela(conversa: Conversa) -> None:
@@ -63,6 +78,8 @@ async def enviar_texto_fixo(conversa: Conversa, nome: str, marcadores: dict | No
     Com a conversa na coordenadora, só saem os textos do chamado e da crise."""
     if conversa.com_coordenadora and nome not in DO_CHAMADO:
         log.info("conversa %s na coordenadora: %s não saiu", conversa.id, nome)
+        return
+    if nome != TEXTO_DA_EQUIPE and conversa.modo != "equipe" and _fora_da_lista(conversa.telefone):
         return
     _conferir_janela(conversa)
     t = texto(nome)
@@ -101,6 +118,8 @@ async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = 
     if conversa.com_coordenadora:
         log.info("conversa %s na coordenadora: a fala não saiu", conversa.id)
         return
+    if conversa.modo != "equipe" and _fora_da_lista(conversa.telefone):
+        return
     _conferir_janela(conversa)
     historico = (await sessao_de(conversa).scalars(select(Mensagem.texto).where(
         Mensagem.conversa_id == conversa.id,
@@ -131,6 +150,8 @@ async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[st
     if nome_modelo not in valores.valor("modelos_aprovados"):
         log.warning("modelo %s não aprovado: não saiu", nome_modelo)
         return False
+    if nome_modelo not in MODELOS_DA_EQUIPE and _fora_da_lista(telefone):
+        return False
     inicio, fim = valores.valor("horario_envio_inicio"), valores.valor("horario_envio_fim")
     if not a_qualquer_hora and not dentro_do_horario(agora(), inicio, fim):
         async with sessao() as s:
@@ -143,19 +164,28 @@ async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[st
     wamid = await whatsapp.enviar_modelo(telefone, nome_modelo, valores.valor("idioma_modelos"),
                                          variaveis, botoes)
     async with sessao() as s:
-        conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
-        if conversa is not None:
-            s.add(Mensagem(conversa_id=conversa.id, direcao="saida", autor="sofia",
-                           tipo="modelo", texto=None, wamid=wamid,
-                           dados={"modelo": nome_modelo, "variaveis": variaveis}))
-            await s.commit()
+        conversa = await obter_ou_criar(s, re.sub(r"\D", "", telefone))
+        s.add(Mensagem(conversa_id=conversa.id, direcao="saida", autor="sofia", tipo="modelo",
+                       texto=None, wamid=wamid,
+                       dados={"modelo": nome_modelo, "variaveis": variaveis}))
+        await s.commit()
     return True
+
+
+async def enviada_pela_sofia(wamid: str) -> bool:
+    """A mensagem (pelo wamid da Meta) saiu desta Sofia: o toque ou a citação de quem está fora
+    da lista de teste volta para cá no modo lista."""
+    async with sessao() as s:
+        return bool(await s.scalar(select(Mensagem.id).where(Mensagem.wamid == wamid,
+                                                             Mensagem.direcao == "saida")))
 
 
 async def enviar_conteudo(conversa: Conversa, *, texto: str | None = None,
                           imagem: bytes | None = None) -> None:
     """Dado que não é copy: o copia-e-cola do Pix numa bolha só, a imagem do QR (A19), o texto
     de uma indicação da planilha. Vai como está, sem garantias e sem bolhas."""
+    if _fora_da_lista(conversa.telefone):
+        return
     _conferir_janela(conversa)
     if texto:
         wamid = await whatsapp.enviar_texto(conversa.telefone, texto)
@@ -167,6 +197,8 @@ async def enviar_conteudo(conversa: Conversa, *, texto: str | None = None,
 
 async def enviar_como_pessoa_da_equipe(conversa: Conversa, usuario: str, conteudo: str) -> None:
     """A coordenadora escreve pelo painel: vai como ela escreveu, sem garantias nem bolhas."""
+    if _fora_da_lista(conversa.telefone):
+        return
     _conferir_janela(conversa)
     wamid = await whatsapp.enviar_texto(conversa.telefone, conteudo)
     await _gravar(conversa, autor="coordenadora", tipo="texto", texto=conteudo, wamid=wamid,

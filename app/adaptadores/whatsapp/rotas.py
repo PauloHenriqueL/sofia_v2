@@ -1,5 +1,10 @@
 """Webhook da Meta: verificação (GET) e entregas (POST), que viram `MensagemRecebida` para o
-núcleo. Responde 200 na hora e processa cada mensagem em segundo plano."""
+núcleo. Responde 200 na hora e processa cada mensagem em segundo plano.
+
+Modo lista (SOFIA_ANTIGA_WEBHOOK_URL preenchida): só os números de teste do painel são atendidos
+aqui, e também a resposta (toque em botão ou citação, `context.id`) a uma mensagem que saiu desta
+Sofia. Entrega com outra mensagem ou status de outro número, ou sem mensagem nem status, vai
+inteira, byte a byte e com a mesma assinatura, à Sofia de hoje."""
 
 import asyncio
 import hashlib
@@ -9,11 +14,12 @@ import logging
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 
 from app.config import settings
-from app.nucleo.api import MensagemRecebida, receber
+from app.nucleo.api import MensagemRecebida, enviada_pela_sofia, numero_de_teste, receber
 
 log = logging.getLogger(__name__)
 
@@ -22,7 +28,10 @@ router = APIRouter()
 FUSO = ZoneInfo("America/Sao_Paulo")
 MIDIAS = {"audio": "audio", "image": "imagem", "document": "documento"}
 
+CABECALHOS_REPASSADOS = ("X-Hub-Signature-256", "Content-Type")
+
 _em_andamento: set[asyncio.Task] = set()
+_repasse = httpx.AsyncClient(timeout=15)
 
 
 @router.get("/webhook/whatsapp")
@@ -79,19 +88,53 @@ async def _processar(msg: MensagemRecebida) -> None:
         log.exception("Webhook: falha ao processar mensagem do tipo %s", msg.tipo)
 
 
+async def _repassar(corpo: bytes, cabecalhos: dict[str, str]) -> None:
+    try:
+        r = await _repasse.post(settings.sofia_antiga_webhook_url, content=corpo,
+                                headers=cabecalhos)
+    except httpx.HTTPError as erro:
+        log.error("Webhook: repasse à Sofia antiga falhou (%s)", type(erro).__name__)
+        return
+    if r.status_code >= 300:
+        log.error("Webhook: a Sofia antiga respondeu %s ao repasse", r.status_code)
+
+
+async def _daqui(m: dict) -> bool:
+    if numero_de_teste(m["from"]):
+        return True
+    resposta_a = (m.get("context") or {}).get("id")
+    return bool(resposta_a) and await enviada_pela_sofia(resposta_a)
+
+
+def _em_segundo_plano(corotina) -> None:
+    tarefa = asyncio.create_task(corotina)
+    _em_andamento.add(tarefa)
+    tarefa.add_done_callback(_em_andamento.discard)
+
+
 @router.post("/webhook/whatsapp")
 async def entregar(request: Request):
     corpo = await request.body()
     if not _assinatura_confere(corpo, request.headers.get("X-Hub-Signature-256", "")):
         raise HTTPException(403)
     entrega = json.loads(corpo)
+    modo_lista = bool(settings.sofia_antiga_webhook_url)
+    com_numero, de_fora = False, False
     for entrada in entrega.get("entry", []):
         for mudanca in entrada.get("changes", []):
             valor = mudanca.get("value", {})
             nomes = {c.get("wa_id"): c.get("profile", {}).get("name")
                      for c in valor.get("contacts", [])}
+            for st in valor.get("statuses", []):
+                com_numero = True
+                de_fora |= modo_lista and not numero_de_teste(st.get("recipient_id", ""))
             for m in valor.get("messages", []):
-                tarefa = asyncio.create_task(_processar(_traduzir(m, nomes)))
-                _em_andamento.add(tarefa)
-                tarefa.add_done_callback(_em_andamento.discard)
+                com_numero = True
+                if modo_lista and not await _daqui(m):
+                    de_fora = True
+                    continue
+                _em_segundo_plano(_processar(_traduzir(m, nomes)))
+    if modo_lista and (de_fora or not com_numero):
+        _em_segundo_plano(_repassar(corpo, {h: v for h in CABECALHOS_REPASSADOS
+                                            if (v := request.headers.get(h))}))
     return {"ok": True}

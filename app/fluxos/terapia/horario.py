@@ -40,12 +40,6 @@ def quando_por_extenso(d: date) -> str:
     return f"{artigo} {DIAS[d.weekday()].split('-')[0]}, dia {d.day}"
 
 
-def numero_de_teste(conversa) -> bool:
-    digitos = "".join(c for c in conversa.telefone if c.isdigit())
-    return any(digitos.endswith("".join(c for c in str(n) if c.isdigit()))
-               for n in nucleo.valor("numeros_teste"))
-
-
 def _condicao(t: dict, tipo: str) -> dict | None:
     return (t.get("condicoes") or {}).get(tipo)
 
@@ -108,7 +102,7 @@ async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str
     teste = nucleo.valor("terapeuta_teste")
     perfis = {p.terapeuta_id: p for p in await hamilton.perfis_terapeutas()
               if p.aceita_paciente_novo and _cumpre(p, t)
-              and (p.terapeuta_id == teste) == numero_de_teste(conversa)}
+              and (p.terapeuta_id == teste) == nucleo.numero_de_teste(conversa.telefone)}
     presencial = _condicao(t, "presencial")
     modalidade = "presencial" if presencial and presencial.get("obrigatorio") else None
     depois_das = _minutos(depois_das, "depois_das")

@@ -24,3 +24,4 @@
 {% else %}
 <div class="vazio">{{ icone("conversas") }}<strong>Sem mensagens ainda</strong></div>
 {% endfor %}
+{% if digitando %}<div class="bolha bolha--sofia digitando" role="status" aria-label="Sofia digitando"><span></span><span></span><span></span></div>{% endif %}

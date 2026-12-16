@@ -4,6 +4,7 @@ no painel vale por cima, com histórico."""
 
 from sqlalchemy import select
 
+from app.adaptadores.whatsapp.api import mesmo_numero, simulado
 from app.config import config
 from app.db import sessao
 from app.nucleo.modelos import Valor
@@ -82,6 +83,11 @@ class ValorInvalido(Exception):
 
 def valor(chave: str):
     return _atuais.get(chave, SEMENTES[chave])
+
+
+def numero_de_teste(telefone: str) -> bool:
+    """Número da lista de teste do painel, ou do simulador."""
+    return simulado(telefone) or any(mesmo_numero(telefone, n) for n in valor("numeros_teste"))
 
 
 async def carregar() -> None:

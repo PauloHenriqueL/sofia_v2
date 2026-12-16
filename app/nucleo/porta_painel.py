@@ -2,12 +2,13 @@
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, delete, func, or_, select
 
 from app.db import sessao
-from app.nucleo.conversas import trava
+from app.nucleo.chegada import esquecer
+from app.nucleo.conversas import fluxos, trava
 from app.nucleo.envio import enviar_como_pessoa_da_equipe
-from app.nucleo.modelos import Conversa, Evento, Mensagem
+from app.nucleo.modelos import Agendamento, Conversa, Evento, Mensagem, Pendencia
 from app.nucleo.tempo import agora
 
 POR_PAGINA = 50
@@ -54,6 +55,22 @@ async def enviar_como_coordenadora(conversa_id: int, usuario: str, texto: str) -
             conversa.aviso_coordenadora_enviado = True
             await enviar_como_pessoa_da_equipe(conversa, usuario, texto)
             await s.commit()
+
+
+async def apagar_conversa(telefone: str) -> None:
+    """Apaga do banco da Sofia a conversa do telefone e o que pende dela: mensagens, eventos,
+    agendamentos, pendências locais e o que cada fluxo guarda. O Hamilton fica como está."""
+    async with trava(telefone), sessao() as s:
+        esquecer(telefone)
+        conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
+        if conversa is None:
+            return
+        for fluxo in fluxos().values():
+            await fluxo.ao_apagar(conversa.id)
+        for tabela in (Mensagem, Evento, Agendamento, Pendencia):
+            await s.execute(delete(tabela).where(tabela.conversa_id == conversa.id))
+        await s.delete(conversa)
+        await s.commit()
 
 
 async def funil(periodo: tuple[datetime, datetime] | None = None) -> list[dict]:

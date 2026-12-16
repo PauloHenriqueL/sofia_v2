@@ -62,6 +62,9 @@ class Neuro:
     async def rodar_tarefa_diaria(self, nome: str) -> None:
         return None
 
+    async def ao_apagar(self, conversa_id: int) -> None:
+        return None
+
     def resumo(self, conversa) -> str:
         convite = (conversa.estado.get("neuro") or {}).get("convite")
         return f"Convite para o encontro: {convite or 'ainda não feito'}"

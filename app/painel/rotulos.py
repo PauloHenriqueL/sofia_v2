@@ -224,7 +224,8 @@ ROTULOS = {
 }
 
 AJUDAS = {
-    "numeros_teste": "Conversa de número de teste só marca com a terapeuta de teste.",
+    "numeros_teste": ("Conversa de número de teste só marca com a terapeuta de teste. Com o modo "
+                      "lista ligado, só estes números falam com a Sofia nova."),
     "sinais_crise": "Mensagem com uma destas expressões tem o mesmo efeito da crise.",
     "frase_fila_ativa": "Desligada, a mensagem da fila sai sem a frase.",
     "modelos_aprovados": "O que depende de um modelo fora desta lista não sai.",

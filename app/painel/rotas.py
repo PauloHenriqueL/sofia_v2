@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from app.adaptadores.whatsapp import api as whatsapp
 from app.config import config
 from app.db import sessao
 from app.nucleo import api as nucleo
@@ -395,11 +396,30 @@ async def privacidade():
     return FileResponse(RAIZ / "docs" / "pagina-de-privacidade.html", media_type="text/html")
 
 
-# ---------------------------------------------------------------- simulador (só development)
+# ---------------------------------------------------------------- simulador
 
-def _so_desenvolvimento():
-    if not DESENVOLVIMENTO:
+ESPERA_DIGITANDO = timedelta(minutes=2)
+
+
+async def _pode_simular(usuario: Usuario = Depends(usuario_atual)) -> Usuario:
+    """Em development, toda a equipe; em produção, só a administração."""
+    if not DESENVOLVIMENTO and usuario.papel != "administrador":
         raise HTTPException(404)
+    return usuario
+
+
+def _do_simulador(telefone: str) -> str:
+    """Só telefone do simulador (DDD 00): nada sai para o WhatsApp e a conversa conta como teste."""
+    if not whatsapp.simulado(telefone):
+        raise HTTPException(404)
+    return telefone
+
+
+def _digitando(conversa, mensagens) -> bool:
+    """A pessoa escreveu por último, há pouco, e a Sofia ainda não respondeu."""
+    return bool(conversa and mensagens and not conversa.com_coordenadora
+                and mensagens[-1].autor == "pessoa"
+                and nucleo.agora() - mensagens[-1].criada_em < ESPERA_DIGITANDO)
 
 
 async def _conversa_do_telefone(telefone: str):
@@ -410,40 +430,50 @@ async def _conversa_do_telefone(telefone: str):
 
 
 def _telefone_ficticio() -> str:
-    return "5531900" + "".join(random.choices("0123456789", k=6))
+    return whatsapp.PREFIXO_SIMULADOR + "9" + "".join(random.choices("0123456789", k=8))
 
 
-@router.get("/painel/simulador", dependencies=[Depends(_so_desenvolvimento)])
-async def simulador(request: Request, telefone: str = "", usuario: Usuario = Depends(usuario_atual)):
-    telefone = "".join(filter(str.isdigit, telefone)) or _telefone_ficticio()
+@router.get("/painel/simulador")
+async def simulador(request: Request, telefone: str = "", usuario: Usuario = Depends(_pode_simular)):
+    telefone = "".join(filter(str.isdigit, telefone))
+    if not whatsapp.simulado(telefone):
+        telefone = _telefone_ficticio()
     conversa, mensagens = await _conversa_do_telefone(telefone)
     estado = rotulos.estado(conversa) if conversa else {}
     return await pagina(request, "simulador.html", usuario, "simulador", telefone=telefone,
                         novo_telefone=_telefone_ficticio(), conversa=conversa, mensagens=mensagens,
-                        clicavel=True, **estado)
+                        clicavel=True, digitando=_digitando(conversa, mensagens), **estado)
 
 
-@router.get("/painel/simulador/mensagens", dependencies=[Depends(_so_desenvolvimento)])
-async def simulador_mensagens(request: Request, telefone: str, usuario: Usuario = Depends(usuario_atual)):
-    _, mensagens = await _conversa_do_telefone(telefone)
-    return modelos.TemplateResponse(request, "_mensagens.html",
-                                    {"mensagens": mensagens, "nomes": await _nomes(), "clicavel": True})
+@router.get("/painel/simulador/mensagens")
+async def simulador_mensagens(request: Request, telefone: str, usuario: Usuario = Depends(_pode_simular)):
+    conversa, mensagens = await _conversa_do_telefone(_do_simulador(telefone))
+    return modelos.TemplateResponse(request, "_mensagens.html", {
+        "mensagens": mensagens, "nomes": await _nomes(), "clicavel": True,
+        "digitando": _digitando(conversa, mensagens)})
 
 
-@router.get("/painel/simulador/estado", dependencies=[Depends(_so_desenvolvimento)])
-async def simulador_estado(request: Request, telefone: str, usuario: Usuario = Depends(usuario_atual)):
-    conversa, _ = await _conversa_do_telefone(telefone)
+@router.get("/painel/simulador/estado")
+async def simulador_estado(request: Request, telefone: str, usuario: Usuario = Depends(_pode_simular)):
+    conversa, _ = await _conversa_do_telefone(_do_simulador(telefone))
     estado = rotulos.estado(conversa) if conversa else {}
     return modelos.TemplateResponse(request, "_estado_simulador.html", {"conversa": conversa, **estado})
 
 
-@router.post("/painel/simulador", dependencies=[Depends(_so_desenvolvimento)])
+@router.post("/painel/simulador")
 async def simulador_enviar(telefone: str = Form(), texto: str = Form(""), botao: str = Form(""),
-                           usuario: Usuario = Depends(usuario_atual)):
+                           usuario: Usuario = Depends(_pode_simular)):
+    _do_simulador(telefone)
     botao_id, _, titulo = botao.partition("|")
     await nucleo.receber(nucleo.MensagemRecebida(
         telefone=telefone, wamid=f"simulador.{secrets.token_hex(8)}", quando=nucleo.agora(),
         tipo="botao" if botao else "texto", texto=titulo if botao else texto.replace("\r\n", "\n"),
         botao_id=botao_id or None, midia_id=None, mime=None, nome_perfil="Pessoa Simulada",
     ))
+    return _ir(f"/painel/simulador?telefone={telefone}")
+
+
+@router.post("/painel/simulador/recomecar")
+async def simulador_recomecar(telefone: str = Form(), usuario: Usuario = Depends(_pode_simular)):
+    await nucleo.apagar_conversa(_do_simulador(telefone))
     return _ir(f"/painel/simulador?telefone={telefone}")

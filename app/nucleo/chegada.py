@@ -86,7 +86,7 @@ async def receber(msg: MensagemRecebida) -> None:
         await s.commit()
     if msg.tipo == "reacao":
         return
-    if config.simular_digitacao:
+    if config.simular_digitacao and not whatsapp.simulado(msg.telefone):
         try:
             await whatsapp.marcar_lida(msg.wamid, digitando=True)
         except whatsapp.ErroWhatsApp:
@@ -95,6 +95,13 @@ async def receber(msg: MensagemRecebida) -> None:
     if tarefa := _esperando.get(msg.telefone):
         tarefa.cancel()
     _esperando[msg.telefone] = asyncio.create_task(_depois_da_pausa(msg.telefone))
+
+
+def esquecer(telefone: str) -> None:
+    """Descarta o que ainda espera a pausa para ser respondido (a conversa foi apagada)."""
+    _fila.pop(telefone, None)
+    if tarefa := _esperando.pop(telefone, None):
+        tarefa.cancel()
 
 
 async def _depois_da_pausa(telefone: str) -> None:

@@ -31,28 +31,30 @@ from app.nucleo.chegada import MensagemRecebida, receber
 from app.nucleo.conversas import (Fluxo, com_conversa, marcar_estado, mudar_etapa,
                                   mudar_fluxo, registrar_evento, registrar_fluxo)
 from app.nucleo.coordenadora import acionar_crise, assumir, chamar_coordenadora, devolver
-from app.nucleo.envio import (JanelaFechada, enviar_conteudo, enviar_fala, enviar_modelo_meta,
-                              enviar_texto_fixo)
+from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo, enviar_fala,
+                              enviar_modelo_meta, enviar_texto_fixo)
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
 from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
-from app.nucleo.porta_painel import (enviar_como_coordenadora, funil, listar_conversas,
-                                     obter_conversa)
+from app.nucleo.porta_painel import (apagar_conversa, enviar_como_coordenadora, funil,
+                                     listar_conversas, obter_conversa)
 from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
                                usar_textos)
-from app.nucleo.valores import ValorInvalido, ler_valores, salvar_valor, valor
+from app.nucleo.valores import ValorInvalido, ler_valores, numero_de_teste, salvar_valor, valor
 
 __all__ = [
     "Conversa", "ConferenciaFalhou", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
     "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
-    "abrir_pendencia", "acionar_crise", "agendar", "agendar_lembrete_geral", "agora",
+    "abrir_pendencia", "acionar_crise", "apagar_conversa", "agendar", "agendar_lembrete_geral", "agora",
     "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "com_conversa", "devolver",
-    "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala", "enviar_modelo_meta",
+    "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
+    "enviar_modelo_meta",
     "enviar_texto_fixo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
     "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",
-    "listar_textos", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "obter_conversa",
+    "listar_textos", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "numero_de_teste",
+    "obter_conversa",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
     "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "usar_textos", "valor",

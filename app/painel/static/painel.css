@@ -205,6 +205,10 @@ a.item:hover { border-color: var(--laranja-linha); box-shadow: var(--sombra); tr
 .bolha__botao { padding: 6px 12px; border: 1px solid var(--laranja-linha); border-radius: 999px; background: var(--fundo); color: var(--laranja-forte); font-size: 13px; font-weight: 600; white-space: nowrap; }
 button.bolha__botao { cursor: pointer; transition: background .18s; }
 button.bolha__botao:hover { background: var(--laranja-claro); }
+.digitando { display: flex; gap: 5px; align-items: center; padding: 14px 16px; }
+.digitando span { width: 7px; height: 7px; border-radius: 50%; background: var(--laranja); animation: pontinho 1.2s ease-in-out infinite; }
+.digitando span:nth-child(2) { animation-delay: .15s; }
+.digitando span:nth-child(3) { animation-delay: .3s; }
 .dia { align-self: center; padding: 3px 12px; border-radius: 999px; background: var(--fundo); border: 1px solid var(--linha); color: var(--texto-3); font-size: 12px; }
 .escrever { display: flex; gap: 10px; align-items: flex-end; padding: 16px 22px; border-top: 1px solid var(--linha); background: var(--fundo); }
 .escrever textarea { min-height: 46px; max-height: 180px; resize: none; }
@@ -280,6 +284,7 @@ details > summary::-webkit-details-marker { display: none; }
 /* Entrada suave */
 @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
 @keyframes cresce { from { transform: scaleX(0); } }
+@keyframes pontinho { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
 .anima > * { animation: entra .45s cubic-bezier(.2, .7, .2, 1) both; }
 .anima > *:nth-child(2) { animation-delay: .05s; }
 .anima > *:nth-child(3) { animation-delay: .1s; }

@@ -471,3 +471,7 @@ class Terapia:
                 for conversa_id in conversas:
                     async with estado.conversa_por_id(conversa_id) as conversa:
                         await venda.vaga_aberta(conversa, faixa)
+
+    async def ao_apagar(self, conversa_id: int) -> None:
+        await faixas.sair(conversa_id)
+        await avisos.apagar_do_paciente(conversa_id)

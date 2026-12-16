@@ -28,6 +28,7 @@ class Config(BaseSettings):
     whatsapp_verify_token: str = ""
     whatsapp_app_secret: str = ""
     whatsapp_waba_id: str = ""
+    sofia_antiga_webhook_url: str = ""
 
     openai_api_key: str = ""
     openai_model: str = ""

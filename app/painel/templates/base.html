@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/static/painel.css?v=4">
+<link rel="stylesheet" href="/painel/static/painel.css?v=5">
 </head>
 <body>
 {% set secoes = [
@@ -22,7 +22,7 @@
 {% if usuario.papel == "administrador" %}
   {% set secoes = secoes + [("configuracao", "/painel/configuracao", "Configuração"), ("textos", "/painel/textos", "Textos"), ("usuarios", "/painel/usuarios", "Usuários"), ("acessos", "/painel/acessos", "Acessos")] %}
 {% endif %}
-{% if simulador %}{% set secoes = secoes + [("simulador", "/painel/simulador", "Simulador")] %}{% endif %}
+{% if simulador or usuario.papel == "administrador" %}{% set secoes = secoes + [("simulador", "/painel/simulador", "Simulador")] %}{% endif %}
 <div class="painel">
   <aside class="lateral">
     <a class="marca" href="/painel/conversas">

@@ -5,7 +5,7 @@ síncrono e não consulta o banco."""
 import asyncio
 import logging
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.db import sessao
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
@@ -61,6 +61,16 @@ async def guardar(conversa_atual=None, **campos) -> None:
         s.add(AvisoEquipe(**campos))
         await s.commit()
     await atualizar(campos["telefone"], conversa_atual)
+
+
+async def apagar_do_paciente(conversa_id: int) -> None:
+    """A conversa do paciente foi apagada: os avisos dela saem do quadro da equipe."""
+    async with sessao() as s:
+        telefones = set((await s.scalars(delete(AvisoEquipe).where(
+            AvisoEquipe.conversa_id == conversa_id).returning(AvisoEquipe.telefone))).all())
+        await s.commit()
+    for telefone in telefones:
+        await atualizar(telefone)
 
 
 async def fechar(chave: str, conversa_atual=None) -> None:
