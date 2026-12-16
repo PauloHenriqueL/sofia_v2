@@ -2,7 +2,10 @@
 
 import asyncio
 import logging
+import re
 from collections import defaultdict
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import time
 from typing import Protocol
 
@@ -10,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_object_session
 from sqlalchemy.orm.attributes import flag_modified
 
+from app.db import sessao
 from app.nucleo.modelos import Agendamento, Conversa, Evento
 from app.nucleo.tempo import agora
 from app.nucleo.textos import texto, usar_textos
@@ -17,6 +21,7 @@ from app.nucleo.textos import texto, usar_textos
 log = logging.getLogger(__name__)
 
 RESUMO_FLUXO_NAO_PRONTO = "sistema/resumo_fluxo_nao_pronto"
+ESPERA_DA_TRAVA = 30
 usar_textos(RESUMO_FLUXO_NAO_PRONTO)
 
 
@@ -73,6 +78,26 @@ async def obter_ou_criar(s: AsyncSession, telefone: str) -> Conversa:
         s.add(conversa)
         await s.flush()
     return conversa
+
+
+@asynccontextmanager
+async def com_conversa(telefone: str) -> AsyncIterator[Conversa]:
+    """A conversa de outra pessoa (o paciente de um aviso à equipe, alguém da fila), com a trava
+    dela e uma sessão própria; criada se ainda não existe, gravada na saída. Não use para a
+    conversa que já está aberta nesta tarefa: a trava não é reentrante."""
+    numero = re.sub(r"\D", "", telefone)
+    t = trava(numero)
+    # Duas conversas que se abrem uma à outra ao mesmo tempo (paciente e terapeuta) travariam
+    # para sempre: a espera tem limite, e quem desiste falha como qualquer erro do turno.
+    await asyncio.wait_for(t.acquire(), ESPERA_DA_TRAVA)
+    try:
+        async with sessao() as s:
+            conversa = await obter_ou_criar(s, numero)
+            yield conversa
+            marcar_estado(conversa)
+            await s.commit()
+    finally:
+        t.release()
 
 
 async def registrar_evento(conversa: Conversa, tipo: str, dados: dict) -> None:

@@ -7,6 +7,7 @@ divididas pela linha em branco."""
 import asyncio
 import logging
 import re
+from dataclasses import asdict
 
 from sqlalchemy import or_, select
 
@@ -23,6 +24,8 @@ log = logging.getLogger(__name__)
 
 PAUSA_ENTRE_BOLHAS = 1.2
 MAX_BOTOES = 3
+# Os únicos textos que saem com a conversa na coordenadora; não mexem na pergunta pendente.
+DO_CHAMADO = {"conversa.na_coordenadora", "crise.pessoa", "coordenadora.chamado_janela_aberta"}
 
 
 class JanelaFechada(Exception):
@@ -56,7 +59,11 @@ async def enviar_texto_fixo(conversa: Conversa, nome: str, marcadores: dict | No
                             opcoes: list[str] | None = None) -> None:
     """Manda o texto pelo nome, com os marcadores trocados. `opcoes` só para os textos cujos
     botões ou opções o código monta (horários, fichas, indicações); com mais de três, vira lista.
-    Conferência no envio: se o montado não bate com o carregado, nada sai e a equipe é avisada."""
+    Conferência no envio: se o montado não bate com o carregado, nada sai e a equipe é avisada.
+    Com a conversa na coordenadora, só saem os textos do chamado e da crise."""
+    if conversa.com_coordenadora and nome not in DO_CHAMADO:
+        log.info("conversa %s na coordenadora: %s não saiu", conversa.id, nome)
+        return
     _conferir_janela(conversa)
     t = texto(nome)
     dados = dict(marcadores or {})
@@ -82,13 +89,18 @@ async def enviar_texto_fixo(conversa: Conversa, nome: str, marcadores: dict | No
         await _gravar(conversa, autor="sofia", tipo="lista" if ultima and lista else "texto",
                       texto=parte, texto_fixo=nome, versao_texto=t.versao, wamid=wamid,
                       botoes=(botoes or lista) if ultima else None)
-    conversa.pergunta_pendente = ({"texto_fixo": nome, "marcadores": dados, "opcoes": opcoes}
-                                  if _pendente(partes, botoes, lista) else None)
+    if nome not in DO_CHAMADO:
+        conversa.pergunta_pendente = ({"texto_fixo": nome, "marcadores": dados, "opcoes": opcoes}
+                                      if _pendente(partes, botoes, lista) else None)
 
 
 async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = None) -> None:
     """A fala do modelo: garantias de saída e bolhas pela linha em branco. `botoes_de`: o texto
-    cujos botões vão com a fala (a formulação com [É isso] [Não é bem isso])."""
+    cujos botões vão com a fala (a formulação com [É isso] [Não é bem isso]). Com a conversa na
+    coordenadora, não sai."""
+    if conversa.com_coordenadora:
+        log.info("conversa %s na coordenadora: a fala não saiu", conversa.id)
+        return
     _conferir_janela(conversa)
     historico = (await sessao_de(conversa).scalars(select(Mensagem.texto).where(
         Mensagem.conversa_id == conversa.id,
@@ -111,10 +123,11 @@ async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = 
 
 
 async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[str], *,
-                             a_qualquer_hora: bool = False) -> bool:
+                             a_qualquer_hora: bool = False,
+                             botoes: list[whatsapp.BotaoModelo] | None = None) -> bool:
     """Modelo da Meta. False se o modelo não está aprovado (decisão 17): nada sai. Fora do
     horário de envio (e sem `a_qualquer_hora`), fica agendado para o próximo início e devolve
-    True."""
+    True. `botoes`: os parâmetros dos botões do modelo (o final do link do `pix_do_mes`)."""
     if nome_modelo not in valores.valor("modelos_aprovados"):
         log.warning("modelo %s não aprovado: não saiu", nome_modelo)
         return False
@@ -123,11 +136,12 @@ async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[st
         async with sessao() as s:
             s.add(Agendamento(tipo="modelo_meta", quando=proximo_inicio(agora(), inicio, fim),
                               dados={"telefone": telefone, "modelo": nome_modelo,
-                                     "variaveis": variaveis}))
+                                     "variaveis": variaveis,
+                                     "botoes": [asdict(b) for b in botoes or []]}))
             await s.commit()
         return True
     wamid = await whatsapp.enviar_modelo(telefone, nome_modelo, valores.valor("idioma_modelos"),
-                                         variaveis)
+                                         variaveis, botoes)
     async with sessao() as s:
         conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
         if conversa is not None:

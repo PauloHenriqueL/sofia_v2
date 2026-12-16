@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.openai import api as openai
+from app.adaptadores.whatsapp.api import BotaoModelo
 from app.db import sessao
 from app.nucleo import garantias, valores
 from app.nucleo.conversas import fluxos, marcar_estado, sessao_de, trava
@@ -158,7 +159,8 @@ NUCLEO = {"lembrete_geral": _lembrete_geral, "retomada": _retomada}
 async def _rodar(a: Agendamento) -> None:
     if a.tipo == "modelo_meta":
         await enviar_modelo_meta(a.dados["telefone"], a.dados["modelo"], a.dados["variaveis"],
-                                 a_qualquer_hora=True)
+                                 a_qualquer_hora=True, botoes=[
+                                     BotaoModelo(**b) for b in a.dados.get("botoes", [])])
         return
     if a.tipo.startswith("diaria:"):
         await fluxos()[a.fluxo].rodar_tarefa_diaria(a.tipo.removeprefix("diaria:"))

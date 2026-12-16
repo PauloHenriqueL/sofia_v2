@@ -107,11 +107,24 @@ class Texto:
             raise TextoIndisponivel(self.nome)
         dados = marcadores or {}
         precos = self.tipo != "prompt"
-        return ([_trocar(p, dados, precos) for p in self.partes],
+        return ([_trocar(_com_linhas(self, p, dados), dados, precos) for p in self.partes],
                 [_trocar(b, dados, True) for b in self.botoes] if self.botoes else None)
 
 
 _catalogo: dict[str, Texto] = {}
+
+# D-010: nestes textos, as linhas numeradas do arquivo são exemplo; entram as `linhas` do fluxo.
+TEXTOS_COM_LINHAS = {"horario.lista"}
+_LINHAS_NUMERADAS = re.compile(r"(?m)^\d+\. .*(?:\n\d+\. .*)*")
+
+
+def _com_linhas(t: Texto, parte: str, dados: dict) -> str:
+    if t.nome not in TEXTOS_COM_LINHAS:
+        return parte
+    if not dados.get("linhas"):
+        raise ConferenciaFalhou(f"{t.nome}: sem as linhas, sairia o exemplo do arquivo")
+    bloco = "\n".join(f"{i}. {linha}" for i, linha in enumerate(dados["linhas"], 1))
+    return _LINHAS_NUMERADAS.sub(lambda _: bloco, parte, count=1)
 
 
 def texto(nome: str) -> Texto:
@@ -169,7 +182,7 @@ def conferir_envio(t: Texto, parte: int, montado: str, dados: dict) -> None:
     com cada marcador e cada preço no valor pedido, tem de ser igual ao montado."""
     precos = _preco_de_hoje()
     esperado = []
-    for i, trecho in enumerate(_MARCADOR.split(t.partes[parte])):
+    for i, trecho in enumerate(_MARCADOR.split(_com_linhas(t, t.partes[parte], dados))):
         if i % 2:
             esperado.append(_valor_do_marcador(trecho, dados))
             continue

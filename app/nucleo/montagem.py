@@ -6,7 +6,7 @@ import json
 import logging
 from datetime import date
 
-from sqlalchemy import func, select, update
+from sqlalchemy import and_, func, or_, select, update
 
 from app.adaptadores.openai import api as openai
 from app.nucleo import garantias, valores
@@ -209,10 +209,13 @@ async def _ultima_da_pessoa(conversa: Conversa) -> str:
 
 
 async def tirar_do_modelo(conversa: Conversa, pedido: str) -> None:
-    """Pedido para apagar o que a pessoa contou: nada do que ela escreveu até aqui vai mais ao
-    modelo. Os fluxos leem `conversa.apagar` para tirar do resumo o que eles guardam."""
+    """Pedido para apagar o que a pessoa contou: nada do que ela escreveu até aqui, nem as falas
+    do modelo que repetem isso (a formulação), vai mais ao modelo. Os fluxos leem
+    `conversa.apagar` para tirar do resumo o que eles guardam."""
     await sessao_de(conversa).execute(update(Mensagem).where(
-        Mensagem.conversa_id == conversa.id, Mensagem.direcao == "entrada")
+        Mensagem.conversa_id == conversa.id,
+        or_(Mensagem.direcao == "entrada",
+            and_(Mensagem.autor == "sofia", Mensagem.texto_fixo.is_(None))))
         .values(fora_do_modelo=True))
     conversa.apagar = [*conversa.apagar, {"quando": agora().isoformat(), "pedido": pedido}]
 
@@ -241,7 +244,8 @@ async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None)
                 mensagens.append({"role": "tool", "tool_call_id": c.id,
                                   "content": json.dumps(resultado, ensure_ascii=False,
                                                         default=str)})
-            if conversa.fluxo != fluxo_antes or conversa.motivo_coordenadora == "crise":
+            if conversa.fluxo != fluxo_antes or conversa.com_coordenadora \
+                    or conversa.motivo_coordenadora == "crise":
                 return
             continue
         fala = r.texto

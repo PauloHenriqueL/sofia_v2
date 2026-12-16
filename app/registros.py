@@ -43,12 +43,19 @@ class _SemConsulta(logging.Filter):
         return True
 
 
-class _Json(logging.Formatter):
+class _Mascarado(logging.Formatter):
+    """Os traços de erro também passam pela máscara (o filtro só vê a mensagem)."""
+
+    def formatException(self, exc_info) -> str:
+        return mascarar(super().formatException(exc_info))
+
+
+class _Json(_Mascarado):
     def format(self, registro: logging.LogRecord) -> str:
         dados = {"quando": self.formatTime(registro), "nivel": registro.levelname,
                  "onde": registro.name, "mensagem": registro.getMessage()}
         if registro.exc_info:
-            dados["erro"] = mascarar(self.formatException(registro.exc_info))
+            dados["erro"] = self.formatException(registro.exc_info)
         return json.dumps(dados, ensure_ascii=False)
 
 
@@ -56,8 +63,11 @@ def configurar() -> None:
     saida = logging.StreamHandler()
     saida.addFilter(_Mascara())
     saida.setFormatter(_Json() if config.log_json
-                       else logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+                       else _Mascarado("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.basicConfig(level=config.log_level, handlers=[saida], force=True)
+    # Os erros do uvicorn (traços das rotas) passam pela mesma saída mascarada.
+    uvicorn = logging.getLogger("uvicorn")
+    uvicorn.handlers, uvicorn.propagate = [], True
     acesso = logging.getLogger("uvicorn.access")
     acesso.addFilter(_SemConsulta())
     acesso.addFilter(_Mascara())

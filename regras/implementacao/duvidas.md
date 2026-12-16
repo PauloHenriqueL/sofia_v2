@@ -115,3 +115,11 @@ Quando o pacote não responde, ou duas partes dele discordam, o Claude Code regi
 - Opções, se houver: (a) como está, até o modelo ser aprovado; (b) a coordenadora é avisada quando a fila abre.
 - Resposta (quem, quando): Claude (orquestrador), 16/12: (b). Quando a vaga abre para quem está na fila com a janela fechada, a coordenadora é avisada (pendência local e notificação do painel), até o `vaga_fila_atualizacao` ser aprovado.
 - O que mudou no pacote: Nada.
+
+### D-014 · 2026-12-16 · Construção (núcleo)
+- Onde: `nucleo/especificacao.md`, Passagem para a coordenadora ("A conversa volta para a Sofia quando a coordenadora a devolve no painel ou fecha o chamado no Hamilton"); `implementacao/estado-e-eventos.md` (chamados: "os dois devolvem a conversa à Sofia"); `docs/hamilton.md`, lacuna 4
+- O que falta ou discorda: a especificação pede que fechar o chamado no Hamilton devolva a conversa, mas o Hamilton não tem leitura de pendência (nenhum `GET`) nem tela para a equipe fechar um chamado. A Sofia não tem como saber que a pendência foi fechada lá.
+- Por que importa (o que dá errado se a implementação supuser): hoje a conversa só volta pelo painel da Sofia (devolver, ou resolver o chamado na lista de pendências, que também devolve). Quem fechar o chamado direto no Hamilton (se um dia houver tela) deixa a conversa parada na coordenadora.
+- Opções, se houver: (a) a conversa volta só pelo painel da Sofia, e a equipe resolve os chamados lá (como está); (b) o Hamilton ganha `GET /api/v1/sofia2/pendencias/?fechadas_desde=<ISO>` e a Sofia confere de tempos em tempos e devolve as conversas dos chamados fechados.
+- Resposta (quem, quando): Claude (orquestrador), 16/12: (a). A coordenadora usa o painel da Sofia nova (decisão 21); o Hamilton não tem tela para fechar chamado.
+- O que mudou no pacote: Nada.

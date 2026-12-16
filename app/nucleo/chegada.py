@@ -56,7 +56,8 @@ class MensagemRecebida:
 
 _fila: dict[str, list[MensagemRecebida]] = {}
 _esperando: dict[str, asyncio.Task] = {}
-_vistos: set[str] = set()
+_vistos: dict[str, None] = {}
+VISTOS_GUARDADOS = 5000
 
 
 def mascarar_cpf(texto: str | None) -> str | None:
@@ -68,7 +69,9 @@ async def receber(msg: MensagemRecebida) -> None:
     """Grava a mensagem (repetida da Meta é descartada) e espera a pessoa parar de escrever."""
     if msg.wamid in _vistos:
         return
-    _vistos.add(msg.wamid)
+    _vistos[msg.wamid] = None
+    if len(_vistos) > VISTOS_GUARDADOS:
+        del _vistos[next(iter(_vistos))]
     async with trava(msg.telefone), sessao() as s:
         if await s.scalar(select(Mensagem.id).where(Mensagem.wamid == msg.wamid)):
             return
@@ -155,7 +158,11 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
         return
     await _reconhecer_equipe(conversa)
     if conversa.com_coordenadora:
-        await _com_a_coordenadora(conversa)
+        textos = [m.texto for m in mensagens if m.texto]
+        if conversa.motivo_coordenadora != "crise" and any(sinal_de_crise(t) for t in textos):
+            await acionar_crise(conversa, " ".join(textos))
+        else:
+            await _com_a_coordenadora(conversa)
         return
     for m in mensagens:
         if m.tipo == "audio" and not await _transcrever(conversa, m):

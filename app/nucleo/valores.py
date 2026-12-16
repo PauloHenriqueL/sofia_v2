@@ -64,7 +64,10 @@ SEMENTES: dict[str, object] = {
     "destino_fornecedor": "",
     "destino_imprensa": "",
     # Modelos da Meta aprovados (decisão 17): o que depende de um modelo fora desta lista não sai.
-    "modelos_aprovados": ["alerta_thaina", "inicio_contato_allos"],
+    "modelos_aprovados": ["alerta_thaina", "inicio_contato_allos", "pagamento_recebido",
+                          "pos_primeira_sessao", "pix_do_mes", "paciente_novo",
+                          "paciente_novo_sem_pagamento", "confirmacao_primeira_sessao",
+                          "mensalidade_em_aberto"],
     "idioma_modelos": "pt_BR",
     # Botão que abre as mensagens de lista (o pacote não traz o texto: duvidas.md, D-002).
     "botao_lista": "Escolher",

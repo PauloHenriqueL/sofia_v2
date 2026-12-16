@@ -6,6 +6,12 @@ Além das assinaturas da arquitetura:
 - `enviar_fala(..., botoes_de="descoberta.formulacao")`: a fala do modelo com os botões de um texto.
 - `enviar_conteudo(conversa, texto=..., imagem=...)`: dado que não é copy (copia-e-cola do Pix,
   QR, texto da planilha de indicações), como está.
+- `async with com_conversa(telefone) as conversa`: a conversa de outra pessoa, com a trava dela.
+- `enviar_modelo_meta(..., botoes=[BotaoModelo(indice, tipo, valor)])`.
+- `enviar_texto_fixo("horario.lista", {"linhas": [...]}, opcoes=[...])`: as linhas entram no
+  lugar das linhas numeradas do exemplo (D-010).
+- Com a conversa na coordenadora, `enviar_texto_fixo` e `enviar_fala` não mandam nada (só os
+  textos do chamado e da crise saem).
 - `chamar_coordenadora(..., marcadores={"quem", "idade", "data e hora", "paciente", "terapeuta"})`.
 - `Texto.montar(marcadores)` devolve (mensagens, botões) com os marcadores e os preços trocados.
 - `agendar`: a tarefa volta a `Fluxo.tarefa` do fluxo em que a conversa estava; o tipo
@@ -21,8 +27,8 @@ from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendam
                                hora_do_lembrete, lembrete_pode_sair, programar_retomada,
                                repetir_pergunta)
 from app.nucleo.chegada import MensagemRecebida, receber
-from app.nucleo.conversas import (Fluxo, marcar_estado, mudar_etapa, mudar_fluxo,
-                                  registrar_evento, registrar_fluxo)
+from app.nucleo.conversas import (Fluxo, com_conversa, marcar_estado, mudar_etapa,
+                                  mudar_fluxo, registrar_evento, registrar_fluxo)
 from app.nucleo.coordenadora import acionar_crise, assumir, chamar_coordenadora, devolver
 from app.nucleo.envio import (JanelaFechada, enviar_conteudo, enviar_fala, enviar_modelo_meta,
                               enviar_texto_fixo)
@@ -41,7 +47,7 @@ __all__ = [
     "Conversa", "ConferenciaFalhou", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
     "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
     "abrir_pendencia", "acionar_crise", "agendar", "agendar_lembrete_geral", "agora",
-    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "devolver",
+    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "com_conversa", "devolver",
     "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala", "enviar_modelo_meta",
     "enviar_texto_fixo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
     "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",
