@@ -1,3 +1,6 @@
+import re
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +16,12 @@ class Config(BaseSettings):
 
     database_url: str = ""
     base_url: str = "http://localhost:8000"
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver_assincrono(cls, url: str) -> str:
+        """O Render entrega `postgresql://`; o SQLAlchemy assíncrono precisa do asyncpg."""
+        return re.sub(r"^postgres(ql)?://", "postgresql+asyncpg://", url)
 
     whatsapp_token: str = ""
     whatsapp_phone_number_id: str = ""
