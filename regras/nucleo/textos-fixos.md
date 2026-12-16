@@ -79,6 +79,12 @@ No modelo, {{quem}} e {{motivo}} vão numa variável só, porque a Meta recusa d
 
 O {{trecho}} é a mensagem que motivou a crise, numa linha só, cortada no tamanho que a Meta aceita. O {{resumo}} é o de uma linha que o modelo escreve, com a primeira letra em minúscula. Exemplo: "Maria Souza (Ana Lima) precisa de você: o terapeuta ainda não chamou para combinar a primeira sessão."
 
+### `coordenadora.chamado_janela_aberta`
+
+**Quando:** no lugar de `coordenadora.chamado`, quando a janela com a coordenadora está aberta ("vai direto, sem o cumprimento"). Sai só o cumprimento "Oi, {{nome}}!" (decisão do Claude, D-003, 16/12).
+
+> Aqui é a Sofia, da Allos. {{quem}} {{motivo}}. A conversa está no painel.
+
 ---
 
 ## 5. Lembrete das primeiras etapas
@@ -91,6 +97,12 @@ O {{trecho}} é a mensagem que motivou a crise, numa linha só, cortada no taman
 
 > Oi, {{nome}}! A gente começou a conversar e acabou ficando pelo caminho.
 
+### `lembrete.geral_sem_nome` · a revisar na implementação
+
+**Quando:** Versão de `lembrete.geral` quando não há o nome da pessoa, escrita por extenso a partir da regra do pacote.
+
+> Oi! A gente começou a conversar e acabou ficando pelo caminho.
+
 ---
 
 ## 6. Comprovante de pagamento
@@ -100,6 +112,12 @@ O {{trecho}} é a mensagem que motivou a crise, numa linha só, cortada no taman
 **Quando:** com cobrança aberta no Asaas, a pessoa manda um comprovante ou diz "já paguei", e o pagamento não aparece. A conversa não para: na venda, segue para os dados. Para quem já é paciente (Pix do mês), o texto sai sem a última frase.
 
 > O seu pagamento ainda não apareceu por aqui. Se não aparecer, a coordenadora da clínica confere e fala com você. Enquanto isso, vamos seguindo.
+
+### `comprovante.em_conferencia_paciente`
+
+**Quando:** Versão de `comprovante.em_conferencia` para quem já é paciente (Pix do mês), escrita por extenso a partir da regra do pacote.
+
+> O seu pagamento ainda não apareceu por aqui. Se não aparecer, a coordenadora da clínica confere e fala com você.
 
 ---
 
@@ -131,6 +149,10 @@ Reescritos na voz nova, e não copiados. O que cada um faz no sistema continua c
 
 > Tive um problema aqui pra te responder. Vou chamar a coordenadora da clínica, que fala com você por aqui mesmo.
 
+### `falha.ia_equipe` · a revisar na implementação
+
+**Quando:** Versão de `falha.ia` para quem é da equipe. Versão já escrita no pacote, agora com nome próprio.
+
 > Tive um problema aqui pra te responder. Passei a sua mensagem para a coordenadora da clínica.
 
 ### `conversa.na_coordenadora` · a revisar na implementação
@@ -156,6 +178,12 @@ Reescritos na voz nova, e não copiados. O que cada um faz no sistema continua c
 **Quando:** a pessoa volta a escrever depois de um tempo, e o sistema a reconhece por uma ficha só no Hamilton. A Sofia retoma direto, pelo nome da ficha, sem perguntar se é ela: o nome de quem tem este número na ficha, que é o paciente ou, quando o número é do responsável ou de quem marcou, essa pessoa; sem esse nome, "Oi!". Vai na frente da resposta do modelo, que não cumprimenta de novo.
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos.
+
+### `reconhecimento.retomada_sem_nome` · a revisar na implementação
+
+**Quando:** Versão de `reconhecimento.retomada` quando a ficha não tem o nome de quem tem este número, escrita por extenso a partir da regra do pacote.
+
+> Oi! Aqui é a Sofia, da Allos.
 
 ### `reconhecimento.qual_atendimento` · a revisar na implementação
 

@@ -35,12 +35,32 @@ Tudo o que a Sofia manda pronto no fluxo de terapia, na ordem em que a pessoa re
 >
 > Qual você prefere?
 
+### `aviso.escolha_outra_pessoa`
+
+**Quando:** Versão de `aviso.escolha` quando a terapia é para outra pessoa, escrita por extenso a partir da regra do pacote.
+**Botões:** [Pode perguntar] [Só pelo horário] [Não entendi]
+
+> Pra eu encontrar o terapeuta certo, você pode escolher entre duas opções:
+>
+> *Pode perguntar:* você me conta um pouco sobre a pessoa que vai fazer terapia, e eu uso isso exclusivamente pra te ajudar a escolher a melhor opção e quem vai atender.
+>
+> *Só pelo horário:* você não precisa contar nada. Eu procuro alguém da equipe com horário que bata com o seu e, depois da primeira sessão, te pergunto como foi.
+>
+> Qual você prefere?
+
 ### `aviso.nao_entendi`
 
 **Quando:** depois de [Não entendi]. Um segundo toque em [Não entendi] passa a vez ao modelo, com o prompt de voz e o do aviso (`prompts/aviso.md`), que explica com as próprias palavras, em uma ou duas frases, e devolve a escolha com os mesmos botões. Quando a terapia é para outra pessoa, "o que te traz" vira "o que está acontecendo com ela", e "quem vai te atender", "quem vai atender".
 **Botões:** [Pode perguntar] [Só pelo horário] [Não entendi]
 
 > Sem problema. Se você tocar em *Pode perguntar*, eu te faço umas perguntas rápidas sobre o que te traz e sobre o que é importante pra você em quem vai te atender. Se tocar em *Só pelo horário*, eu não pergunto nada disso e procuro alguém pelo horário que você tem. Qual você prefere?
+
+### `aviso.nao_entendi_outra_pessoa`
+
+**Quando:** Versão de `aviso.nao_entendi` quando a terapia é para outra pessoa, escrita por extenso a partir da regra do pacote.
+**Botões:** [Pode perguntar] [Só pelo horário] [Não entendi]
+
+> Sem problema. Se você tocar em *Pode perguntar*, eu te faço umas perguntas rápidas sobre o que está acontecendo com ela e sobre o que é importante pra você em quem vai atender. Se tocar em *Só pelo horário*, eu não pergunto nada disso e procuro alguém pelo horário que você tem. Qual você prefere?
 
 ---
 
@@ -147,6 +167,23 @@ O que o texto faz, para quem for mexer nele: diz o que a Allos é e por que ela 
 >
 > Pra começar, qual faz mais sentido pra você?
 
+### `decisao.escolha_sem_videos`
+
+**Quando:** Versão de `decisao.escolha` sem a frase dos vídeos, enquanto o interruptor dos vídeos estiver desligado no painel, escrita por extenso a partir da regra do pacote.
+**Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
+
+> Você pode escolher entre duas clínicas:
+>
+> *Clínica Allos* · R$ 500 por mês, uns R$ 120 por sessão
+> Aqui você garante que quem te atende é professor, supervisor ou um dos mais bem avaliados pelos pacientes entre os estagiários e os alunos da nossa pós-graduação.
+>
+> *Clínica-escola* · R$ 250 por mês, uns R$ 60 por sessão
+> Toda a equipe da Clínica Allos também atende aqui, junto com os estagiários e os alunos da pós que passaram há pouco pelo processo seletivo. Por isso, eles ainda não acumularam avaliações suficientes pra entrar lá.
+>
+> Nas duas, você troca de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira mensalidade.
+>
+> Pra começar, qual faz mais sentido pra você?
+
 ### `decisao.retomada_1`
 
 **Quando:** 40 minutos depois da última mensagem da pessoa, se ela não respondeu à decisão, a qualquer hora.
@@ -193,12 +230,26 @@ O mecanismo e os textos gerais da retomada combinada ([Me chama depois], o dia, 
 
 Quando a terapia é para outra pessoa, a pergunta vira "Vamos escolher onde {{paciente}} vai começar a terapia?", nesta versão e na sem frase.
 
+### `objecoes.lembrete_outra_pessoa`
+
+**Quando:** Versão de `objecoes.lembrete` quando a terapia é para outra pessoa, escrita por extenso a partir da regra do pacote.
+**Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
+
+> Oi, {{nome}}! Vamos escolher onde {{paciente}} vai começar a terapia? Se for na Allos e você não gostar, a gente devolve o valor do primeiro mês. Se preferir outro lugar, eu te ajudo a encontrar.
+
 ### `objecoes.lembrete_sem_frase`
 
 **Quando:** no lugar de `objecoes.lembrete`, para quem já ouviu duas vezes que a Sofia ajuda mesmo fora da Allos.
 **Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
 
 > Oi, {{nome}}! Vamos escolher onde você vai começar sua terapia? Se for na Allos e você não gostar, a gente devolve o valor do primeiro mês.
+
+### `objecoes.lembrete_sem_frase_outra_pessoa`
+
+**Quando:** Versão de `objecoes.lembrete_sem_frase` quando a terapia é para outra pessoa, escrita por extenso a partir da regra do pacote.
+**Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
+
+> Oi, {{nome}}! Vamos escolher onde {{paciente}} vai começar a terapia? Se for na Allos e você não gostar, a gente devolve o valor do primeiro mês.
 
 ### Indicações fora da Allos sem ser pelo preço (`indicar_fora`)
 
@@ -214,13 +265,67 @@ Regras dos textos do presencial:
 
 > Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, olhando o seu DDD, separei duas opções: alguém que a gente conhece e em quem confia, e uma clínica-escola, que costuma ter fila porque é muito procurada.
 
+#### `fora.presencial_pessoa_e_instituicao_cidade`
+
+**Quando:** Versão de `fora.presencial_pessoa_e_instituicao` quando a pessoa disse o lugar (a cidade no lugar do DDD), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, pra {{cidade}}, separei duas opções: alguém que a gente conhece e em quem confia, e uma clínica-escola, que costuma ter fila porque é muito procurada.
+
+#### `fora.presencial_pessoa_e_instituicao_sem_sede`
+
+**Quando:** Versão de `fora.presencial_pessoa_e_instituicao` quando a sede já apareceu na conversa (sem a frase da sede e sem o "Mas"), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Olhando o seu DDD, separei duas opções: alguém que a gente conhece e em quem confia, e uma clínica-escola, que costuma ter fila porque é muito procurada.
+
+#### `fora.presencial_pessoa_e_instituicao_cidade_sem_sede`
+
+**Quando:** Versão de `fora.presencial_pessoa_e_instituicao` quando a pessoa disse o lugar e a sede já apareceu na conversa, escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Pra {{cidade}}, separei duas opções: alguém que a gente conhece e em quem confia, e uma clínica-escola, que costuma ter fila porque é muito procurada.
+
 #### `fora.presencial_pessoa`
 
 > Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, olhando o seu DDD, posso te indicar alguém que a gente conhece e em quem confia:
 
+#### `fora.presencial_pessoa_cidade`
+
+**Quando:** Versão de `fora.presencial_pessoa` quando a pessoa disse o lugar (a cidade no lugar do DDD), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, pra {{cidade}}, posso te indicar alguém que a gente conhece e em quem confia:
+
+#### `fora.presencial_pessoa_sem_sede`
+
+**Quando:** Versão de `fora.presencial_pessoa` quando a sede já apareceu na conversa (sem a frase da sede e sem o "Mas"), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Olhando o seu DDD, posso te indicar alguém que a gente conhece e em quem confia:
+
+#### `fora.presencial_pessoa_cidade_sem_sede`
+
+**Quando:** Versão de `fora.presencial_pessoa` quando a pessoa disse o lugar e a sede já apareceu na conversa, escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Pra {{cidade}}, posso te indicar alguém que a gente conhece e em quem confia:
+
 #### `fora.presencial_instituicao`
 
 > Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, olhando o seu DDD, separei um lugar. A gente dá prioridade ao rigor técnico também nas indicações, e lugares assim costumam ter fila, porque são muito procurados.
+
+#### `fora.presencial_instituicao_cidade`
+
+**Quando:** Versão de `fora.presencial_instituicao` quando a pessoa disse o lugar (a cidade no lugar do DDD), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Mas, pra {{cidade}}, separei um lugar. A gente dá prioridade ao rigor técnico também nas indicações, e lugares assim costumam ter fila, porque são muito procurados.
+
+#### `fora.presencial_instituicao_sem_sede`
+
+**Quando:** Versão de `fora.presencial_instituicao` quando a sede já apareceu na conversa (sem a frase da sede e sem o "Mas"), escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Olhando o seu DDD, separei um lugar. A gente dá prioridade ao rigor técnico também nas indicações, e lugares assim costumam ter fila, porque são muito procurados.
+
+#### `fora.presencial_instituicao_cidade_sem_sede`
+
+**Quando:** Versão de `fora.presencial_instituicao` quando a pessoa disse o lugar e a sede já apareceu na conversa, escrita por extenso a partir da regra do pacote.
+
+> Entendi, presencial faz diferença pra você. Pra {{cidade}}, separei um lugar. A gente dá prioridade ao rigor técnico também nas indicações, e lugares assim costumam ter fila, porque são muito procurados.
 
 #### `fora.item_pessoa`
 
@@ -236,6 +341,18 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 > Entendi, presencial faz diferença pra você. Na Allos, o presencial é só na sede, em BH. Achar terapia presencial de confiança em cada cidade do Brasil é um trabalho grande, e a gente vai montando essa lista aos poucos, com instituições e pessoas que conhece.
 
 > Em algumas cidades eu já tenho indicação, mas, olhando o seu DDD, ainda não tenho uma que eu possa fazer com segurança. Vale procurar uma instituição mais tradicional, ou pedir indicação a alguém em quem você confia. E, se o online voltar a fazer sentido, é só me chamar aqui.
+
+#### `fora.presencial_nenhuma_1_sem_sede`
+
+**Quando:** Versão de `fora.presencial_nenhuma_1` quando a sede já apareceu na conversa (sem a frase da sede), escrita por extenso a partir da regra do pacote. Sai junto com a bolha 2 (`fora.presencial_nenhuma_2` ou `fora.presencial_nenhuma_2_cidade`).
+
+> Entendi, presencial faz diferença pra você. Achar terapia presencial de confiança em cada cidade do Brasil é um trabalho grande, e a gente vai montando essa lista aos poucos, com instituições e pessoas que conhece.
+
+#### `fora.presencial_nenhuma_2_cidade`
+
+**Quando:** Versão de `fora.presencial_nenhuma_2` quando a pessoa disse o lugar (a cidade no lugar do DDD), escrita por extenso a partir da regra do pacote. Sai junto com a bolha 1 (`fora.presencial_nenhuma_1` ou `fora.presencial_nenhuma_1_sem_sede`).
+
+> Em algumas cidades eu já tenho indicação, mas, pra {{cidade}}, ainda não tenho uma que eu possa fazer com segurança. Vale procurar uma instituição mais tradicional, ou pedir indicação a alguém em quem você confia. E, se o online voltar a fazer sentido, é só me chamar aqui.
 
 #### `fora.plano_de_saude`
 
@@ -284,6 +401,12 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 > Separei três lugares que provavelmente cabem no seu bolso. Aqui na Allos, a gente sempre dá prioridade ao rigor técnico, inclusive quando indica outros lugares. Por isso, é bem provável que eles tenham fila: são lugares muito procurados.
 
+### `faixas.ate_100_bolha_1_dois_lugares`
+
+**Quando:** Versão de `faixas.ate_100_bolha_1` com dois lugares (sem clínica-escola na capital do DDD), escrita por extenso a partir da regra do pacote.
+
+> Separei dois lugares gratuitos. Aqui na Allos, a gente sempre dá prioridade ao rigor técnico, inclusive quando indica outros lugares. Por isso, é bem provável que eles tenham fila: são lugares muito procurados.
+
 ### `faixas.ate_100_bolha_2`
 
 **Quando:** junto com a bolha 1. Os dois itens nacionais e, quando houver, o regional, no formato da coluna "Texto da Sofia" da planilha. Quando a idade do paciente é conhecida, só os lugares que a atendem.
@@ -312,6 +435,13 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 **Botões:** [Fico na fila] [R$ 250, sem fila] [Opções fora da Allos]
 
 > Agora não tem vaga nesse valor. A procura por essa faixa é maior do que a gente consegue atender de uma vez, então forma fila, mas ela costuma andar bem rápido. Você já entra nela e só paga quando a sua vaga abrir. Aí eu te chamo aqui. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
+
+### `faixas.sem_vaga_fila_desligada`
+
+**Quando:** Versão de `faixas.sem_vaga` com o interruptor da frase da fila desligado no painel, escrita por extenso a partir da regra do pacote.
+**Botões:** [Fico na fila] [R$ 250, sem fila] [Opções fora da Allos]
+
+> Agora não tem vaga nesse valor. A procura por essa faixa é maior do que a gente consegue atender de uma vez, então forma fila. Você já entra nela e só paga quando a sua vaga abrir. Aí eu te chamo aqui. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
 
 ### `faixas.fico_na_fila`
 
@@ -391,6 +521,13 @@ Bolha 2. Se o Pix Automático não estiver liberado na conta da Allos, o botão 
 
 > Como prefere pagar? No Pix Automático, você autoriza uma vez – no app do banco – e os próximos meses saem sozinhos. Dá pra cancelar quando quiser, pelo próprio app.
 
+### `pagamento.forma_sem_pix_automatico`
+
+**Quando:** no lugar de `pagamento.forma`, quando o Pix Automático não está liberado. Escrito pelo Claude a pedido do Victor (16/12, D-001), seguindo o padrão do Alan: o texto base sem a explicação do Pix Automático.
+**Botões:** [Pix todo mês] [Cartão]
+
+> Como prefere pagar?
+
 ### `pagamento.dados_pagador`
 
 **Quando:** depois do toque na forma de pagar (decisão de 15/12). Só nome completo e CPF: o Asaas cria o cliente com eles, e a nota fiscal sai no nome e no CPF de quem paga, sem endereço. Telefone, e-mail, endereço e dados do cartão não são pedidos; a etapa dos dados não pede de novo. O nome que a pessoa já deu não é pedido de novo: o sistema escolhe a bolha, e a Sofia não muda o texto. Se quem paga é outra pessoa, a Sofia pede o nome completo e o CPF dela.
@@ -400,6 +537,10 @@ Bolha 1, quando já tem o nome de quem escreve:
 > Pra eu gerar o seu pagamento, me passa o seu CPF?
 
 Bolha 2, quando não tem o nome:
+
+### `pagamento.dados_pagador_sem_nome`
+
+**Quando:** Versão de `pagamento.dados_pagador` (bolha 2) quando não tem o nome. Versão já escrita no pacote, agora com nome próprio.
 
 > Pra eu gerar o seu pagamento, me passa o nome completo e o CPF de quem vai pagar?
 
@@ -455,11 +596,25 @@ Para quem procura para si (a idade vem da identificação; esta só sai se falta
 
 Para si, quando falta também o nome completo:
 
+### `dados.abertura_nome_e_idade` · a revisar na implementação
+
+**Quando:** Versão de `dados.abertura` para si, quando falta também o nome completo. Versão já escrita no pacote, agora com nome próprio.
+
 > Me passa o seu nome completo e a sua idade?
 
 Para outra pessoa. {{paciente}} é o primeiro nome, se já foi dito, ou "quem vai fazer a terapia"; se a idade já foi dita, o pedido fica só com o nome.
 
+### `dados.abertura_outra_pessoa` · a revisar na implementação
+
+**Quando:** Versão de `dados.abertura` para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
+
 > Me passa o nome completo e a idade de {{paciente}}?
+
+### `dados.abertura_outra_pessoa_so_nome`
+
+**Quando:** versão de `dados.abertura_outra_pessoa` quando a idade já foi dita. Escrito pelo Claude a pedido do Victor (16/12, D-002).
+
+> Me passa o nome completo de {{paciente}}?
 
 ### `dados.resumo` · a revisar na implementação
 
@@ -472,9 +627,19 @@ Para quem procura para si:
 
 Para outra pessoa, quando o terapeuta chama o paciente:
 
+### `dados.resumo_outra_pessoa_chama_paciente` · a revisar na implementação
+
+**Quando:** Versão de `dados.resumo` para outra pessoa, quando o terapeuta chama o paciente. Versão já escrita no pacote, agora com nome próprio.
+**Botões:** [Tudo certo] [Corrigir]
+
 > Pra confirmar: a terapia é para {{nome completo}}, {{idade}} anos, e o terapeuta vai chamar {{primeiro nome}} no {{WhatsApp do paciente}}. Está tudo certo?
 
 Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, para menor de idade):
+
+### `dados.resumo_outra_pessoa_fala_com_quem_marcou` · a revisar na implementação
+
+**Quando:** Versão de `dados.resumo` para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, para menor de idade). Versão já escrita no pacote, agora com nome próprio.
+**Botões:** [Tudo certo] [Corrigir]
 
 > Pra confirmar: a terapia é para {{nome completo}}, {{idade}} anos, e o terapeuta vai falar primeiro com você. Está tudo certo?
 
@@ -482,6 +647,13 @@ Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, par
 
 **Quando:** só quando a terapia é para outro adulto. Para menor de idade, o terapeuta chama o responsável, sem pergunta.
 **Botões:** [Chamar {{paciente}}] [Falar comigo]. O botão leva só o primeiro nome; se passar de 20 caracteres, vira [Chamar direto].
+
+> Pra se apresentar, o terapeuta pode chamar {{paciente}} direto ou falar primeiro com você. O que você prefere?
+
+### `dados.quem_chama_chamar_direto`
+
+**Quando:** Versão de `dados.quem_chama` quando [Chamar {{paciente}}] passa de 20 caracteres, escrita por extenso a partir da regra do pacote. O texto é o mesmo; muda só o primeiro botão.
+**Botões:** [Chamar direto] [Falar comigo]
 
 > Pra se apresentar, o terapeuta pode chamar {{paciente}} direto ou falar primeiro com você. O que você prefere?
 
@@ -499,6 +671,10 @@ Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, par
 
 Para outra pessoa (a revisar na implementação):
 
+### `dados.lembrete_outra_pessoa` · a revisar na implementação
+
+**Quando:** Versão de `dados.lembrete` para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
+
 > Oi, {{nome}}! Falta só conferir os dados de {{paciente}} pra gente achar o horário.
 
 ---
@@ -512,6 +688,10 @@ Para outra pessoa (a revisar na implementação):
 > Agora vamos achar o seu horário. Em que dias e períodos costuma ficar melhor pra você? Por exemplo: "terça ou quinta, à noite".
 
 Para outra pessoa (a revisar na implementação):
+
+### `horario.disponibilidade_outra_pessoa` · a revisar na implementação
+
+**Quando:** Versão de `horario.disponibilidade` para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
 
 > Agora vamos achar o horário de {{paciente}}. Em que dias e períodos costuma ficar melhor? Por exemplo: "terça ou quinta, à noite".
 
@@ -553,6 +733,10 @@ Para outra pessoa (a revisar na implementação):
 
 Para outra pessoa (a revisar na implementação):
 
+### `horario.lembrete_disponibilidade_outra_pessoa` · a revisar na implementação
+
+**Quando:** Versão de `horario.lembrete_disponibilidade` para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
+
 > Oi, {{nome}}! Falta só achar o horário de {{paciente}}: em que dias e períodos costuma ficar melhor?
 
 ### `horario.lembrete_lista`
@@ -571,6 +755,13 @@ Para outra pessoa (a revisar na implementação):
 **Botões:** [Vou chamar] [Não posso atender]
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você e já pagou a primeira mensalidade. Reservei o seu horário de {{quarta-feira}}, às {{15h}}, e a primeira sessão seria {{na quarta, dia 16}}. Chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar. Se não der pra começar já nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton.
+
+### `equipe.paciente_novo_sem_pagamento`
+
+**Quando:** Versão de `equipe.paciente_novo` quando o pagamento está em conferência, e na troca de terapeuta, escrita por extenso a partir da regra do pacote. **Modelo da Meta:** `paciente_novo_sem_pagamento`.
+**Botões:** [Vou chamar] [Não posso atender]
+
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você. Reservei o seu horário de {{quarta-feira}}, às {{15h}}, e a primeira sessão seria {{na quarta, dia 16}}. Chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar. Se não der pra começar já nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton.
 
 ### `equipe.vou_chamar`
 
@@ -889,6 +1080,12 @@ Para quem já está em terapia (prompt em `prompts/paciente.md`). A troca de ter
 **Quando:** a pessoa pergunta quanto é a mensalidade ou quando vence (`enviar_valores`). Quando a terapia é de outra pessoa, "A sua mensalidade" vira "A mensalidade de {{paciente}}".
 
 > A sua mensalidade é de R$ {{valor}} e vence todo dia {{dia}}.
+
+### `paciente.valor_outra_pessoa` · a revisar na implementação
+
+**Quando:** Versão de `paciente.valor` quando a terapia é de outra pessoa, escrita por extenso a partir da regra do pacote.
+
+> A mensalidade de {{paciente}} é de R$ {{valor}} e vence todo dia {{dia}}.
 
 ---
 

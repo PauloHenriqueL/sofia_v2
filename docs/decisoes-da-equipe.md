@@ -144,6 +144,12 @@ está em `docs/revisao-dos-89-itens.md`.
 30. **Na troca,** quem estava no meio de uma conversa com a Sofia antiga chega sem histórico: a
     Sofia nova reconhece pelo Hamilton ou começa pela identificação. Paciente antigo com dúvida
     de pagamento (Stripe) vai para a coordenadora.
+31. **Indicações fora da Allos sem o DDD** (D-005): a Sofia não recomenda lugar pelo DDD da
+    pessoa. Só saem as versões com a cidade (`_cidade`), quando a pessoa disse onde está; sem a
+    cidade, o modelo pergunta. Na faixa até R$ 100, o item regional só entra com a cidade dita.
+32. **Textos que faltavam** (D-001 a D-003): o Claude escreveu, a pedido do Victor, seguindo o
+    padrão do Alan; cada um diz no "Quando" que foi escrito assim. Parceiros fica para depois
+    (D-004).
 
 ## Em aberto
 

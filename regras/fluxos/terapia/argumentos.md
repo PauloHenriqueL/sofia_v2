@@ -10,6 +10,12 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > Vale pôr o outro lado na conta: o quanto {{o que ela contou}} já tá te custando hoje.
 
   {{o que ela contou}}: como o que a trouxe aparece na vida dela, numa expressão curta e do jeito dela, de preferência pela formulação que ela confirmou; sem rótulo clínico, sem aumentar nada e sem falar do futuro. Sem descoberta: "o que te trouxe até aqui". Terapia para outra pessoa: fala do paciente, e a frase termina em "já tá custando hoje".
+- `custo_de_nao_fazer_outra_pessoa` · preço. Versão de `custo_de_nao_fazer` quando a terapia é para outra pessoa, escrita por extenso a partir da regra do pacote. Só na sequência do valor. A parte entre chaves é escrita pelo modelo.
+  > Vale pôr o outro lado na conta: o quanto {{o que ela contou}} já tá custando hoje.
+- `custo_de_nao_fazer_sem_descoberta` · preço. Versão de `custo_de_nao_fazer` sem descoberta, escrita por extenso a partir da regra do pacote. Só na sequência do valor.
+  > Vale pôr o outro lado na conta: o quanto o que te trouxe até aqui já tá te custando hoje.
+- `custo_de_nao_fazer_sem_descoberta_outra_pessoa` · preço. Versão de `custo_de_nao_fazer` sem descoberta e com a terapia para outra pessoa, escrita por extenso a partir das duas regras do pacote. Só na sequência do valor.
+  > Vale pôr o outro lado na conta: o quanto o que te trouxe até aqui já tá custando hoje.
 - `quem_paga_valoriza` · preço. Só na sequência do valor.
   > Pesa no bolso, eu sei. Mas tem um lado bom: a gente costuma dar mais valor ao que custa algum esforço.
 
@@ -27,12 +33,14 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
 
   Para quem não vai receber o contato dos 60 dias (foi só pelo horário, ou a terapia é para outra pessoa):
 
+- `acompanhamento_sem_60_dias` · preço, "não sei se funciona". Versão de `acompanhamento` para quem não vai receber o contato dos 60 dias. Versão já escrita no pacote, agora com nome próprio.
   > E a gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
 - `imposto_de_renda` · preço.
   > E, se você faz a declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
 
   Quando a terapia é para outra pessoa:
 
+- `imposto_de_renda_outra_pessoa` · preço. Versão de `imposto_de_renda` quando a terapia é para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
   > E, se {{paciente}} é seu dependente na declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
 
   **Conferir** antes de entrar no banco: se a nota fiscal sai fácil; com o contador, se a nota da Allos entra como despesa de saúde, inclusive com estagiário atendendo, e se a Allos já entrega a DMED. Se não passar, a nota fica só como fato, dito quando a pessoa perguntar.
@@ -59,6 +67,7 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
 
   Quando a terapia é para outra pessoa:
 
+- `clinica_allos_opcao_outra_pessoa` · Versão de `clinica_allos_opcao` quando a terapia é para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
   > E, se você quer a certeza de que {{paciente}} vai cair com alguém que já está entre os mais bem avaliados, essa é a Clínica Allos.
 
 ### 4. Por que a Clínica Allos custa o dobro
@@ -76,6 +85,8 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > Uma revisão de 47 estudos, com mais de 3.500 pessoas, comparou terapia por vídeo e presencial e quase não encontrou diferença no resultado. E nos vídeos que te mandei dá pra ver como a nossa equipe atende.
 
   A resposta direta ("funciona, sim") fica com o modelo, antes do argumento. Até a playlist existir, o argumento vai sem a última frase (os vídeos); quando ela existir, a equipe liga o interruptor dos vídeos no painel e a frase volta (fato 37). Fonte: Fernandez e colegas (2021), meta-análise com 47 estudos comparativos e 3.564 participantes, em Clinical Psychology & Psychotherapy.
+- `online_funciona_sem_videos` · Versão de `online_funciona` sem a última frase (os vídeos), enquanto o interruptor dos vídeos estiver desligado no painel, escrita por extenso a partir da regra do pacote.
+  > Uma revisão de 47 estudos, com mais de 3.500 pessoas, comparou terapia por vídeo e presencial e quase não encontrou diferença no resultado.
 
 ### 7. "Não sei se funciona pra mim" ou "já fiz e não deu certo"
 
@@ -84,6 +95,7 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
 
   Quando é isso que ela traz nas objeções, que já fez terapia e não deu certo (abertura do Alan):
 
+- `vinculo_ja_fez_terapia` · Versão de `vinculo` quando a pessoa traz nas objeções que já fez terapia e não deu certo. Versão já escrita no pacote, agora com nome próprio.
   > Que bom que uma experiência ruim não te impediu de buscar ajuda de novo. Um dos fatores que mais pesam no resultado da terapia é o vínculo com o terapeuta, seja qual for a abordagem. Por isso, se não encaixar com alguém, você troca por outra pessoa da equipe quando quiser, sem custo.
 
   Fonte: Flückiger e colegas (2018), meta-análise com 295 estudos e mais de 30 mil pacientes, em Psychotherapy.
