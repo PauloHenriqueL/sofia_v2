@@ -1,31 +1,32 @@
 {% extends "base.html" %}
 {% block titulo %}Simulador{% endblock %}
 {% block conteudo %}
-<div class="topo anima">
+<header class="cabeca">
   <div>
-    <p class="sobretitulo">Conversa de teste</p>
     <h1>Simulador de conversa</h1>
     <p>Escreva como a pessoa. A mensagem entra pela Sofia de verdade, nada sai para o WhatsApp e a marcação é só com a terapeuta de teste. Use só dados fictícios.</p>
   </div>
-  <form class="botoes" method="get">
-    <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="5500[0-9]{7,9}" aria-label="Telefone fictício" style="width:200px">
-    <button class="botao botao--contorno">Trocar número</button>
-    <a class="botao botao--suave" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Número novo</a>
-    {% if conversa %}<button class="botao botao--contorno" form="recomecar">{{ icone("recomecar") }}Recomeçar conversa</button>{% endif %}
+  <form class="simulador-numero" method="get">
+    <label class="campo"><span>Telefone fictício</span>
+      <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="5500[0-9]{7,9}">
+    </label>
+    <button class="botao botao--linha">Trocar número</button>
+    <a class="botao botao--linha" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Número novo</a>
+    {% if conversa %}<button class="botao botao--linha" form="recomecar">{{ icone("recomecar") }}Recomeçar conversa</button>{% endif %}
   </form>
   <form id="recomecar" method="post" action="/painel/simulador/recomecar" data-confirmar="Apagar esta conversa do simulador e começar de novo? O que foi criado no Hamilton continua lá." hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
-</div>
-{% if erro %}<div class="aviso aviso--erro">{{ icone("alerta") }}<span>{{ erro }}</span></div>{% endif %}
-<div class="simulador anima">
-  <div class="celular">
+</header>
+{% if erro %}<p class="aviso aviso--erro" role="alert">{{ icone("alerta") }}<span>{{ erro }}</span></p>{% endif %}
+<div class="simulador">
+  <section class="diario" aria-label="Mensagens">
     <div class="mensagens" data-atualizar="/painel/simulador/mensagens?telefone={{ telefone }}">{% include "_mensagens.html" %}</div>
     <form id="tocar" method="post" action="/painel/simulador" hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
     <form class="escrever" method="post" action="/painel/simulador">
       <input type="hidden" name="telefone" value="{{ telefone }}">
-      <textarea class="entrada" name="texto" rows="1" placeholder="Escreva como a pessoa" aria-label="Mensagem" required data-foco></textarea>
-      <button class="botao" aria-label="Enviar">{{ icone("enviar") }}</button>
+      <textarea class="entrada" name="texto" rows="2" placeholder="Escreva como a pessoa" aria-label="Mensagem" required data-foco></textarea>
+      <button class="botao">{{ icone("enviar") }}Enviar</button>
     </form>
-  </div>
-  <aside class="cartao simulador__lado" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</aside>
+  </section>
+  <aside class="simulador__lado" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</aside>
 </div>
 {% endblock %}

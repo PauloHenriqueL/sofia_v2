@@ -1,74 +1,67 @@
 {% extends "base.html" %}
 {% block titulo %}{{ t.nome }}{% endblock %}
 {% block conteudo %}
-<div class="topo anima">
+<header class="cabeca">
   <div>
-    <a class="sobretitulo voltar" href="/painel/textos">{{ icone("voltar") }}Prompts e textos fixos</a>
-    <h1 class="nome-texto">{{ t.nome }}</h1>
+    <a class="voltar" href="/painel/textos">{{ icone("voltar") }}Prompts e textos fixos</a>
+    <h1><code>{{ t.nome }}</code></h1>
     <p>{{ tipos_texto.get(t.tipo, t.tipo) }} · <code>regras/{{ t.arquivo }}</code></p>
   </div>
-  <div class="botoes">
-    {% if not t.disponivel %}<span class="etiqueta etiqueta--ambar">a escrever</span>
-    {% elif t.editado %}<span class="etiqueta etiqueta--laranja">{{ icone("lapis") }}editado no painel</span>
-    {% else %}<span class="etiqueta">do pacote</span>{% endif %}
-  </div>
-</div>
+  {% if not t.disponivel %}<span class="estado estado--a-escrever">a escrever</span>
+  {% elif t.editado %}<span class="estado estado--editado">editado no painel</span>
+  {% else %}<span class="estado">do pacote</span>{% endif %}
+</header>
 {% if erros %}
-<div class="aviso aviso--erro">{{ icone("alerta") }}<span>Não foi salvo. {% for e in erros %}{{ e }}{% if not loop.last %}; {% endif %}{% endfor %}</span></div>
+<p class="aviso aviso--erro" role="alert">{{ icone("alerta") }}<span>Não foi salvo. {% for e in erros %}{{ e }}{% if not loop.last %}; {% endif %}{% endfor %}</span></p>
 {% endif %}
-<div class="grade grade--texto anima">
-  <form class="cartao" method="post" action="/painel/textos/{{ t.nome | urlencode }}">
-    <h2 class="cartao__titulo">{{ icone("lapis") }}Texto que vale agora</h2>
+<div class="edicao">
+  <form class="edicao__form" method="post" action="/painel/textos/{{ t.nome | urlencode }}">
+    <h2 class="faixa">Texto que vale agora</h2>
     {% if t.quando %}<p class="nota quando">{{ t.quando }}</p>{% endif %}
     {% for parte in partes %}
     <label class="campo"><span>{% if t.tipo == "prompt" %}Prompt{% elif partes | length > 1 %}Mensagem {{ loop.index }} de {{ partes | length }}{% else %}Texto{% endif %}</span>
-      <textarea class="entrada entrada--codigo{% if partes | length > 1 %} entrada--parte{% endif %}" name="parte" spellcheck="false" required>{{ "\n" }}{{ parte }}</textarea>
+      <textarea class="entrada entrada--codigo" name="parte" spellcheck="false" required>{{ "\n" }}{{ parte }}</textarea>
     </label>
     {% endfor %}
     {% if t.tipo in ("texto", "argumento") %}
     {% if t.dinamico %}
-    <p class="nota" style="margin-top:12px">Os botões ou as opções deste texto vêm do código{% if t.botoes_pacote %} ({{ t.botoes_pacote | join(" · ") }}){% endif %}.</p>
+    <p class="nota">Os botões ou as opções deste texto vêm do código{% if t.botoes_pacote %} ({{ t.botoes_pacote | join(" · ") }}){% endif %}.</p>
     {% else %}
     <label class="campo"><span>Botões <small class="nota">(um por linha, até 3, cada um com até 20 caracteres)</small></span>
-      <textarea class="entrada entrada--botoes" name="botoes" spellcheck="false" rows="3">{{ "\n" }}{{ botoes | join("\n") }}</textarea>
+      <textarea class="entrada entrada--codigo" name="botoes" spellcheck="false" rows="3">{{ "\n" }}{{ botoes | join("\n") }}</textarea>
     </label>
     {% endif %}
     {% endif %}
-    <p class="nota" style="margin-top:12px">{% if partes | length > 1 %}Cada caixa é uma mensagem do WhatsApp. {% endif %}O texto é salvo exatamente como está na caixa. Os marcadores entre chaves duplas são trocados pela Sofia na hora de enviar.</p>
-    <div class="botoes direita" style="margin-top:18px">
-      <button class="botao">{{ icone("check") }}Salvar</button>
-    </div>
+    <p class="nota">{% if partes | length > 1 %}Cada caixa é uma mensagem do WhatsApp. {% endif %}O texto é salvo exatamente como está na caixa. Os marcadores entre chaves duplas são trocados pela Sofia na hora de enviar.</p>
+    <div class="acoes"><button class="botao">{{ icone("check") }}Salvar texto</button></div>
   </form>
-  <div class="pilha">
-    <section class="cartao">
-      <div class="cartao__titulo">{{ icone("textos") }}<h2>Do pacote</h2>
-        {% if t.editado %}
-        <form method="post" action="/painel/textos/{{ t.nome | urlencode }}/pacote" data-confirmar="Voltar ao texto do pacote? A versão editada fica no histórico.">
-          <button class="botao botao--contorno botao--pequeno">{{ icone("devolver") }}Voltar ao do pacote</button>
-        </form>
-        {% endif %}
-      </div>
-      {% if t.pacote %}
-      {% for parte in t.pacote %}<div class="texto-previa">{{ parte }}</div>{% endfor %}
-      {% if t.botoes_pacote %}<div class="bolha__botoes">{% for b in t.botoes_pacote %}<span class="bolha__botao">{{ b }}</span>{% endfor %}</div>{% endif %}
-      {% else %}
-      <p class="nota">O pacote ainda não tem este {% if t.tipo == "prompt" %}prompt{% else %}texto{% endif %}: ele está a escrever.</p>
+  <div class="edicao__lado">
+    <div class="faixa">
+      <h2>Do pacote</h2>
+      {% if t.editado %}
+      <form method="post" action="/painel/textos/{{ t.nome | urlencode }}/pacote" data-confirmar="Voltar ao texto do pacote? A versão editada fica no histórico.">
+        <button class="botao botao--linha">{{ icone("devolver") }}Voltar ao do pacote</button>
+      </form>
       {% endif %}
-    </section>
-    <section class="cartao">
-      <h2 class="cartao__titulo">{{ icone("historico") }}Histórico</h2>
-      {% if historico %}
-      <div class="historico">
-        {% for h in historico %}
-        <details class="historico__item">
-          <summary><span>{% if h.partes is none %}Voltou ao do pacote{% else %}Editado{% endif %} · {{ nomes.get(h.usuario, h.usuario) }}</span><span class="nota">{{ h.quando | quando }}</span></summary>
-          {% if h.partes is not none %}{% for parte in h.partes %}<div class="texto-previa" style="margin-top:12px">{{ parte }}</div>{% endfor %}
-          {% if h.botoes %}<div class="bolha__botoes">{% for b in h.botoes %}<span class="bolha__botao">{{ b }}</span>{% endfor %}</div>{% endif %}{% endif %}
-        </details>
-        {% endfor %}
-      </div>
-      {% else %}<p class="nota">Nunca editado no painel.</p>{% endif %}
-    </section>
+    </div>
+    {% if t.pacote %}
+    {% for parte in t.pacote %}<div class="previa">{{ parte }}</div>{% endfor %}
+    {% if t.botoes_pacote %}<p class="ent__botoes">{% for b in t.botoes_pacote %}<span class="ent__botao">{{ b }}</span>{% endfor %}</p>{% endif %}
+    {% else %}
+    <p class="nota">O pacote ainda não tem este {% if t.tipo == "prompt" %}prompt{% else %}texto{% endif %}: ele está a escrever.</p>
+    {% endif %}
+    <h2 class="faixa">Histórico</h2>
+    {% if historico %}
+    <div class="historico">
+      {% for h in historico %}
+      <details>
+        <summary><span>{% if h.partes is none %}Voltou ao do pacote{% else %}Editado{% endif %} · {{ nomes.get(h.usuario, h.usuario) }}</span><time>{{ h.quando | quando }}</time></summary>
+        {% if h.partes is not none %}{% for parte in h.partes %}<div class="previa">{{ parte }}</div>{% endfor %}
+        {% if h.botoes %}<p class="ent__botoes">{% for b in h.botoes %}<span class="ent__botao">{{ b }}</span>{% endfor %}</p>{% endif %}{% endif %}
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}<p class="nota">Nunca editado no painel.</p>{% endif %}
   </div>
 </div>
 {% endblock %}

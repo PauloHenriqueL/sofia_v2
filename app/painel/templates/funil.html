@@ -1,33 +1,30 @@
 {% extends "base.html" %}
 {% block titulo %}Funil{% endblock %}
 {% block conteudo %}
-<div class="topo anima">
+<header class="cabeca">
   <div>
-    <p class="sobretitulo">Resultados</p>
     <h1>Funil por etapa</h1>
     <p>Quantas conversas chegaram a cada etapa de cada fluxo no período.</p>
   </div>
-  <nav class="abas" aria-label="Período">
+  <nav class="filtros" aria-label="Período">
     {% for chave, rotulo in periodos.items() %}<a href="?dias={{ chave }}"{% if dias == chave %} aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
   </nav>
-</div>
+</header>
+<div class="registro">
 {% if not fluxos %}
-<div class="cartao vazio">{{ icone("funil") }}<strong>Sem eventos no período</strong><span>O funil começa a contar a partir da primeira conversa.</span></div>
+<p class="vazio"><strong>Sem eventos no período</strong>O funil começa a contar a partir da primeira conversa.</p>
 {% endif %}
-<div class="pilha anima">
 {% for f in fluxos %}
-  <section class="cartao">
-    <h2 class="cartao__titulo">{{ icone("funil") }}{{ f.fluxo }}<p>{{ f.etapas | length }} etapas</p></h2>
-    <div class="funil">
-      {% for e in f.etapas %}
-      <div class="funil__linha">
-        <span>{{ e.etapa or "entrada" }}</span>
-        <span class="funil__barra"><span style="width: {{ e.largura }}%"></span></span>
-        <strong class="numero">{{ e.conversas }}</strong>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
+<h2 class="faixa">{{ f.fluxo }} <span>{{ f.etapas | length }} etapa{% if f.etapas | length != 1 %}s{% endif %}</span></h2>
+<ol class="funil">
+  {% for e in f.etapas %}
+  <li>
+    <span class="funil__etapa">{{ e.etapa or "entrada" }}</span>
+    <span class="funil__barra" aria-hidden="true"><span style="width: {{ e.largura }}%"></span></span>
+    <strong>{{ e.conversas }}</strong>
+  </li>
+  {% endfor %}
+</ol>
 {% endfor %}
 </div>
 {% endblock %}

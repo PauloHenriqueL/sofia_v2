@@ -1,27 +1,27 @@
-{% from "_icones.html" import icone %}
+{% set autores = {"pessoa": "Pessoa", "sofia": "Sofia", "coordenadora": "Coordenadora"} %}
 {% set ns = namespace(dia=None) %}
 {% for m in mensagens %}
 {% set dia = m.criada_em | dia %}
-{% if dia != ns.dia %}{% set ns.dia = dia %}<span class="dia">{{ dia }}</span>{% endif %}
-<div class="bolha bolha--{{ m.autor }}">
-<div class="bolha__texto">{% if m.texto %}{{ m.texto }}{% else %}<em>{{ tipos.get(m.tipo, m.tipo) }}</em>{% endif %}</div>
-{% if m.botoes %}
-<div class="bolha__botoes">
-  {% for b in m.botoes %}
-  {% set titulo = b.titulo if b is mapping else b %}
-  {% if clicavel and m.autor == "sofia" %}
-  <button class="bolha__botao" form="tocar" name="botao" value="{{ (b.id if b is mapping else b) }}|{{ titulo }}">{{ titulo }}</button>
-  {% else %}<span class="bolha__botao">{{ titulo }}</span>{% endif %}
-  {% endfor %}
-</div>
-{% endif %}
-<div class="bolha__meta">
-  {% if m.texto_fixo %}<span class="bolha__fixo">{{ icone("textos") }}texto fixo: {{ m.texto_fixo }}</span>{% endif %}
-  {% if m.autor == "coordenadora" and m.usuario %}<span>{{ nomes.get(m.usuario, m.usuario) }}</span>{% endif %}
-  <span>{{ m.criada_em | hora }}</span>
-</div>
-</div>
+{% if dia != ns.dia %}{% set ns.dia = dia %}<h2 class="faixa">{{ dia }}</h2>{% endif %}
+<article class="ent ent--{{ m.autor }}">
+  <time>{{ m.criada_em | hora }}</time>
+  <b>{% if m.autor == "coordenadora" and m.usuario %}{{ nomes.get(m.usuario, m.usuario) }}{% else %}{{ autores.get(m.autor, m.autor) }}{% endif %}</b>
+  <div>
+    <p class="ent__texto">{% if m.texto %}{{ m.texto }}{% else %}<em>{{ tipos.get(m.tipo, m.tipo) }}</em>{% endif %}</p>
+    {% if m.botoes %}
+    <p class="ent__botoes">
+      {% for b in m.botoes %}
+      {% set titulo = b.titulo if b is mapping else b %}
+      {% if clicavel and m.autor == "sofia" %}
+      <button class="ent__botao" form="tocar" name="botao" value="{{ (b.id if b is mapping else b) }}|{{ titulo }}">{{ titulo }}</button>
+      {% else %}<span class="ent__botao">{{ titulo }}</span>{% endif %}
+      {% endfor %}
+    </p>
+    {% endif %}
+    {% if m.texto_fixo %}<p class="ent__fixo">texto fixo <code>{{ m.texto_fixo }}</code></p>{% endif %}
+  </div>
+</article>
 {% else %}
-<div class="vazio">{{ icone("conversas") }}<strong>Sem mensagens ainda</strong></div>
+<p class="vazio">Sem mensagens ainda.</p>
 {% endfor %}
-{% if digitando %}<div class="bolha bolha--sofia digitando" role="status" aria-label="Sofia digitando"><span></span><span></span><span></span></div>{% endif %}
+{% if digitando %}<div class="ent ent--sofia" role="status" aria-label="Sofia digitando"><time></time><b>Sofia</b><span class="digitando__pontos"><span></span><span></span><span></span></span></div>{% endif %}

@@ -4,7 +4,7 @@
 {% macro campo(v) %}
 {% if v.tipo == "interruptor" %}
 <label class="interruptor">
-  <span><strong>{{ v.rotulo }}</strong>{% if v.ajuda %}<small class="nota bloco">{{ v.ajuda }}</small>{% endif %}{{ alterado(v) }}</span>
+  <span><strong>{{ v.rotulo }}</strong>{% if v.ajuda %}<small class="nota">{{ v.ajuda }}</small>{% endif %}{{ alterado(v) }}</span>
   <input type="checkbox" name="{{ v.chave }}" {% if v.valor %}checked{% endif %} aria-label="{{ v.rotulo }}">
 </label>
 {% else %}
@@ -13,7 +13,7 @@
   {% if v.tipo == "lista" %}
   <textarea class="entrada" name="{{ v.chave }}" rows="4" placeholder="Um por linha">{{ "\n" }}{{ v.valor | join("\n") }}</textarea>
   {% elif v.tipo == "numero" %}
-  <input class="entrada" name="{{ v.chave }}" type="number" min="0" step="1" value="{{ '' if v.valor is none else v.valor }}" {% if v.semente is not none %}required{% endif %}>
+  <input class="entrada mono" name="{{ v.chave }}" type="number" min="0" step="1" value="{{ '' if v.valor is none else v.valor }}" {% if v.semente is not none %}required{% endif %}>
   {% else %}
   <input class="entrada" name="{{ v.chave }}" {% if v.tipo == "link" %}type="url"{% endif %} value="{{ v.valor or '' }}">
   {% endif %}
@@ -23,19 +23,21 @@
 {% endif %}
 {% endmacro %}
 {% block conteudo %}
-<div class="topo anima">
+<header class="cabeca">
   <div>
-    <p class="sobretitulo">Sofia</p>
     <h1>Configuração</h1>
     <p>Preços, prazos, horários, links e interruptores. Cada mudança fica no histórico e vale na hora.</p>
   </div>
-  <a class="botao botao--suave" href="/painel/textos">{{ icone("textos") }}Prompts e textos fixos</a>
-</div>
-<div class="pilha anima">
-  {% if precos %}
-  <form class="cartao" method="post" action="/painel/configuracao">
-    <input type="hidden" name="campos" value="{{ precos_campos }}">
-    <h2 class="cartao__titulo">{{ icone("configuracao") }}Preços<p>O valor por sessão aparece nas mensagens e nunca é calculado.</p></h2>
+  <a class="botao botao--linha" href="/painel/textos">{{ icone("textos") }}Prompts e textos fixos</a>
+</header>
+{% if precos %}
+<form class="bloco" method="post" action="/painel/configuracao">
+  <input type="hidden" name="campos" value="{{ precos_campos }}">
+  <div class="bloco__cabeca">
+    <h2>{{ icone("configuracao") }}Preços</h2>
+    <p>O valor por sessão aparece nas mensagens e nunca é calculado.</p>
+  </div>
+  <div class="bloco__campos">
     {% for p in precos %}
     <div class="preco">
       <div class="preco__nome">{{ p.rotulo }}</div>
@@ -49,18 +51,21 @@
       </label>
     </div>
     {% endfor %}
-    <div class="botoes direita"><button class="botao">{{ icone("check") }}Salvar preços</button></div>
-  </form>
-  {% endif %}
-  {% for grupo in grupos %}
-  <form class="cartao" method="post" action="/painel/configuracao">
-    <input type="hidden" name="campos" value="{{ grupo.campos }}">
-    <h2 class="cartao__titulo">{{ icone(grupo.icone) }}{{ grupo.titulo }}{% if grupo.ajuda %}<p>{{ grupo.ajuda }}</p>{% endif %}</h2>
-    <div class="{{ 'interruptores' if grupo.so_interruptores else 'grade grade--2 grade--campos' }}">
-      {% for v in grupo.valores %}{{ campo(v) }}{% endfor %}
-    </div>
-    <div class="botoes direita"><button class="botao">{{ icone("check") }}Salvar</button></div>
-  </form>
-  {% endfor %}
-</div>
+  </div>
+  <div class="bloco__pe"><button class="botao botao--linha">{{ icone("check") }}Salvar preços</button></div>
+</form>
+{% endif %}
+{% for grupo in grupos %}
+<form class="bloco" method="post" action="/painel/configuracao">
+  <input type="hidden" name="campos" value="{{ grupo.campos }}">
+  <div class="bloco__cabeca">
+    <h2>{{ icone(grupo.icone) }}{{ grupo.titulo }}</h2>
+    {% if grupo.ajuda %}<p>{{ grupo.ajuda }}</p>{% endif %}
+  </div>
+  <div class="{{ 'interruptores' if grupo.so_interruptores else 'bloco__campos' }}">
+    {% for v in grupo.valores %}{{ campo(v) }}{% endfor %}
+  </div>
+  <div class="bloco__pe"><button class="botao botao--linha">{{ icone("check") }}Salvar</button></div>
+</form>
+{% endfor %}
 {% endblock %}

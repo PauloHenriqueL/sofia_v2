@@ -10,8 +10,8 @@
 <link rel="icon" href="/painel/static/icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/static/painel.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/static/painel.css?v=6">
 </head>
 <body>
 {% set secoes = [
@@ -23,44 +23,43 @@
   {% set secoes = secoes + [("configuracao", "/painel/configuracao", "Configuração"), ("textos", "/painel/textos", "Textos"), ("usuarios", "/painel/usuarios", "Usuários"), ("acessos", "/painel/acessos", "Acessos")] %}
 {% endif %}
 {% if simulador or usuario.papel == "administrador" %}{% set secoes = secoes + [("simulador", "/painel/simulador", "Simulador")] %}{% endif %}
+{% set extras = secoes[4:] if secoes | length > 5 else [] %}
+{% macro secao_link(chave, url, rotulo, classe="") %}
+<a href="{{ url }}"{% if classe %} class="{{ classe }}"{% endif %}{% if secao == chave %} aria-current="page"{% endif %}>{{ icone(chave) }}<span>{{ rotulo }}</span>{% if chave == "pendencias" and pendencias_abertas %}<b class="contador"><span class="so-leitor">, abertas: </span>{{ pendencias_abertas }}</b>{% endif %}</a>
+{% endmacro %}
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <div class="painel">
   <aside class="lateral">
-    <a class="marca" href="/painel/conversas">
-      <span class="marca__simbolo">{{ icone("conversas") }}</span>
-      <span><span class="marca__nome">Sofia</span><span class="marca__sub">Painel da equipe</span></span>
-    </a>
+    <a class="marca" href="/painel/conversas">Sofia<span>painel da equipe</span></a>
     <nav class="menu" aria-label="Seções">
-      {% for chave, url, rotulo in secoes %}
-      <a href="{{ url }}"{% if secao == chave %} aria-current="page"{% endif %}>
-        {{ icone(chave) }}<span>{{ rotulo }}</span>
-        {% if chave == "pendencias" and pendencias_abertas %}<span class="contador">{{ pendencias_abertas }}</span>{% endif %}
-      </a>
-      {% endfor %}
+      {% for chave, url, rotulo in secoes %}{{ secao_link(chave, url, rotulo, "menu__extra" if (chave, url, rotulo) in extras else "") }}{% endfor %}
+      {% if extras %}
+      <details class="mais{% if extras | selectattr(0, 'equalto', secao) | list %} mais--atual{% endif %}">
+        <summary>{{ icone("reticencias") }}<span>Mais</span></summary>
+        <div class="mais__lista">{% for chave, url, rotulo in extras %}{{ secao_link(chave, url, rotulo) }}{% endfor %}</div>
+      </details>
+      {% endif %}
     </nav>
-    <button class="botao botao--suave" data-ativar-push hidden>{{ icone("sino") }}Avisar no celular</button>
-    <div class="lateral__pe">
-      <span class="avatar">{{ usuario.nome[:1] }}</span>
-      <span class="lateral__quem"><strong>{{ usuario.nome }}</strong><span>{{ papeis[usuario.papel] }}</span></span>
+    <button class="lateral__aviso" type="button" data-ativar-push hidden>{{ icone("sino") }}Avisar no celular</button>
+    <div class="quem">
+      <span>{{ usuario.nome }}<small>{{ papeis[usuario.papel] }}</small></span>
       <form method="post" action="/painel/sair">
-        <button class="botao botao--contorno botao--pequeno" title="Sair" aria-label="Sair">{{ icone("sair") }}</button>
+        <button class="sair" title="Sair" aria-label="Sair">{{ icone("sair") }}</button>
       </form>
     </div>
   </aside>
   <div>
     <header class="barra-topo">
-      <a class="marca" href="/painel/conversas">
-        <span class="marca__simbolo">{{ icone("conversas") }}</span>
-        <span class="marca__nome">Sofia</span>
-      </a>
-      <div class="botoes">
-        <button class="botao botao--contorno botao--pequeno" data-ativar-push hidden>{{ icone("sino") }}Avisos</button>
+      <a class="marca" href="/painel/conversas">Sofia</a>
+      <div class="acoes">
+        <button class="botao botao--linha" type="button" data-ativar-push hidden>{{ icone("sino") }}Avisar no celular</button>
         <form method="post" action="/painel/sair">
-          <button class="botao botao--contorno botao--pequeno" aria-label="Sair">{{ icone("sair") }}</button>
+          <button class="sair" title="Sair" aria-label="Sair">{{ icone("sair") }}</button>
         </form>
       </div>
     </header>
-    <main class="miolo">
-      {% if aviso %}<div class="aviso aviso--{{ aviso[0] }}">{{ icone("check" if aviso[0] == "ok" else "alerta") }}<span>{{ aviso[1] }}</span></div>{% endif %}
+    <main id="conteudo">
+      {% if aviso %}<p class="aviso aviso--{{ aviso[0] }}" role="status">{{ icone("check" if aviso[0] == "ok" else "alerta") }}<span>{{ aviso[1] }}</span></p>{% endif %}
       {% block conteudo %}{% endblock %}
     </main>
   </div>

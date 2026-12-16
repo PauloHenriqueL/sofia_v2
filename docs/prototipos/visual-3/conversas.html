@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conversas · Sofia</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="painel">
+  <aside class="lateral">
+    <a class="marca" href="conversas.html">Sofia <span>painel da equipe</span></a>
+    <nav class="menu" aria-label="Seções">
+      <a href="conversas.html" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Conversas</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><span>Pendências</span><b>3</b></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span>Funil</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Configuração</span></a>
+      <a href="textos.html"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>Textos</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Usuários</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Acessos</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Simulador</span></a>
+    </nav>
+    <div class="quem"><span>Helena Prado<small>Administração</small></span><button type="button" aria-label="Sair" title="Sair"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+  </aside>
+  <main id="conteudo">
+<header class="cabeca">
+  <h1>Conversas</h1>
+  <p>As conversas com a coordenadora aparecem primeiro; as de crise, antes de todas.</p>
+</header>
+<form class="ferramentas" method="get">
+  <label class="busca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="busca" placeholder="Buscar por nome ou telefone" aria-label="Buscar"></label>
+  <nav class="filtros" aria-label="Filtro">
+<a href="#" aria-current="page">Todas</a><a href="#">Com a coordenadora</a><a href="#">Venda</a><a href="#">Pacientes</a><a href="#">Equipe</a>  </nav>
+</form>
+<div class="registro">
+  <div class="reg reg--cab" aria-hidden="true"><span>Última</span><span>Pessoa</span><span>Situação</span><span>Modo · fluxo · etapa</span><span class="reg__fone">Telefone</span></div>
+  <h2 class="faixa faixa--laranja">Com a coordenadora <span>4</span></h2>
+<a class="reg reg--crise" href="conversa.html">
+  <time>hoje, 19:00</time>
+  <strong>Rafael Nogueira</strong>
+  <span class="reg__situacao"><b>crise</b></span>
+  <span class="reg__etapa">Paciente · terapia · marcado</span>
+  <span class="reg__fone">(31) 90000-0101</span>
+</a>
+<a class="reg reg--coordenadora" href="conversa.html">
+  <time>hoje, 18:52</time>
+  <strong>Marina Duarte</strong>
+  <span class="reg__situacao"><span>Pediu uma pessoa</span><i>@helena</i></span>
+  <span class="reg__etapa">Venda · terapia · decisao</span>
+  <span class="reg__fone">(31) 90000-0102</span>
+</a>
+<a class="reg reg--coordenadora" href="conversa.html">
+  <time>hoje, 17:54</time>
+  <strong>Otávio Reis</strong>
+  <span class="reg__situacao"><span>Pagamento não aparece</span></span>
+  <span class="reg__etapa">Venda · terapia · pagamento</span>
+  <span class="reg__fone">(31) 90000-0103</span>
+</a>
+<a class="reg reg--coordenadora" href="conversa.html">
+  <time>hoje, 16:26</time>
+  <strong>Beatriz Lacerda</strong>
+  <span class="reg__situacao"><span>Troca de terapeuta</span><i>@caio</i></span>
+  <span class="reg__etapa">Paciente · terapia · marcado</span>
+  <span class="reg__fone">(31) 90000-0104</span>
+</a>
+  <h2 class="faixa">Outras conversas <span>12</span></h2>
+<a class="reg" href="conversa.html">
+  <time>hoje, 18:44</time>
+  <strong>Sérgio Antunes</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · objecoes</span>
+  <span class="reg__fone">(31) 90000-0105</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>hoje, 18:19</time>
+  <strong>Dani ☀</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda</span>
+  <span class="reg__fone">(31) 90000-0106</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>hoje, 18:01</time>
+  <strong>Luísa Campos</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · descoberta</span>
+  <span class="reg__fone">(31) 90000-0107</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>hoje, 16:06</time>
+  <strong>Tomás Figueiredo</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · pagamento</span>
+  <span class="reg__fone">(31) 90000-0108</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>hoje, 13:46</time>
+  <strong>Irene Salgado</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Paciente · sessenta</span>
+  <span class="reg__fone">(31) 90000-0109</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>hoje, 12:06</time>
+  <strong>Paulo Vidigal</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Equipe</span>
+  <span class="reg__fone">(31) 90000-0110</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>ontem, 18:06</time>
+  <strong>Camila Arruda</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · apresentacao</span>
+  <span class="reg__fone">(31) 90000-0111</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>ontem, 15:06</time>
+  <strong>Jonas Teixeira</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · dados</span>
+  <span class="reg__fone">(31) 90000-0112</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>ontem, 10:06</time>
+  <strong>Estela Pacheco</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · neuro</span>
+  <span class="reg__fone">(31) 90000-0113</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>14 dez, 17:06</time>
+  <strong>~</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda</span>
+  <span class="reg__fone">(31) 90000-0114</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>13 dez, 19:06</time>
+  <strong>Heitor Bastos</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Paciente · terapia · marcado</span>
+  <span class="reg__fone">(31) 90000-0115</span>
+</a>
+<a class="reg" href="conversa.html">
+  <time>11 dez, 13:06</time>
+  <strong>Noêmia Queiroz</strong>
+  <span class="reg__situacao"></span>
+  <span class="reg__etapa">Venda · terapia · objecoes</span>
+  <span class="reg__fone">(31) 90000-0116</span>
+</a>
+</div>
+  </main>
+</div>
+</body>
+</html>

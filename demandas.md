@@ -52,6 +52,7 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
   respondidas, Fase 5); argumentos `_sem_e` sendo escritos; investigação do webhook sandbox →
   Hamilton em curso.
 
+- 16/12 à noite, redesenho do painel (worktree `sofia-painel-redesign-233cf6`, pedido do Victor; nesta demanda vale aprovação de protótipo, por cima da decisão 28): 5 protótipos estáticos em `docs/prototipos/visual-1` a `visual-5` (conversas, conversa e textos), conferidos em 1440 e 390 com console limpo. O Victor escolheu o **Visual 3, Ficha** (IBM Plex Sans + Plex Mono). Aplicado em `app/painel/static/painel.css` e em todos os templates (sem mexer em rotas, JS nem textos da Sofia); o revisor conferiu o código e todas as telas em 1440 e 390 e deu ok; na `main` em 16/12. Para os prints, o painel sobe sobre o esquema `visual` do banco local (só dados fictícios, sem Hamilton nem OpenAI); pode ser apagado depois.
 **Arquitetura** (`docs/arquitetura.md`): Python 3.12, FastAPI, SQLAlchemy assíncrono + Alembic, Postgres
 próprio, painel em Jinja. `app/nucleo/` (chegada, máquina de etapas, estado, eventos, textos
 fixos, montagem, garantias, envio, relógios, coordenadora, crise, pendências),

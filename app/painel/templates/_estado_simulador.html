@@ -1,8 +1,8 @@
 {% from "_icones.html" import icone %}
-<h2 class="cartao__titulo">{{ icone("robo") }}No banco</h2>
+<h2 class="faixa">No banco</h2>
 {% if conversa %}
-<dl class="dados">{% for rotulo, valor in estado_nucleo %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}</dl>
-<a class="botao botao--contorno botao--pequeno" style="margin-top:16px" href="/painel/conversas/{{ conversa.id }}">{{ icone("conversas") }}Abrir no painel</a>
+<dl class="celulas">{% for rotulo, valor in estado_nucleo %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+<a class="ligacao" href="/painel/conversas/{{ conversa.id }}">Abrir no painel{{ icone("seta") }}</a>
 {% else %}
 <p>A conversa aparece aqui depois da primeira mensagem.</p>
 {% endif %}

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompts e textos fixos · Sofia</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+
+<body class="tela-textos">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="mesa">
+  <aside class="trilho">
+    <a class="marca" href="conversas.html" aria-label="Sofia, painel da equipe">Sofia</a>
+    <nav class="menu" aria-label="Seções">
+      <a href="conversas.html"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Conversas</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg><span>Pendências</span><b>3</b></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span>Funil</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Configuração</span></a>
+      <a href="textos.html" aria-current="page"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>Textos</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Usuários</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Acessos</span></a>
+      <a href="#"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Simulador</span></a>
+    </nav>
+    <button class="sair" type="button" title="Sair (Helena Prado)"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button>
+  </aside>
+<section class="lista" aria-label="Grupos">
+  <header class="lista__topo">
+    <h1>Textos</h1>
+    <label class="busca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="busca" placeholder="Buscar pelo nome" aria-label="Buscar"></label>
+    <nav class="filtros" aria-label="Filtro">
+<a href="#" aria-current="page">Todos</a><a href="#">Editados</a><a href="#">A escrever</a>    </nav>
+  </header>
+  <ul class="indice">
+    <li><a href="#g1" aria-current="true"><span>Textos fixos · Núcleo</span><b>24</b></a></li>
+    <li><a href="#g2"><span>Motivos do chamado · Núcleo</span><b>8</b></a></li>
+    <li><a href="#g3"><span>Textos fixos · Terapia</span><b>149</b></a></li>
+    <li><a href="#g4"><span>Motivos do chamado · Terapia</span><b>10</b></a></li>
+    <li><a href="#g5"><span>Textos fixos · Neuro</span><b>1</b></a></li>
+    <li><a href="#g6"><span>Textos fixos · Parceiros</span><b>8</b></a></li>
+    <li><a href="#g7"><span>Banco de argumentos</span><b>40</b></a></li>
+    <li><a href="#g8"><span>Prompts · Núcleo</span><b>2</b></a></li>
+    <li><a href="#g9"><span>Prompts · sistema</span><b>6</b></a></li>
+    <li><a href="#g10"><span>Prompts · Neuro</span><b>1</b></a></li>
+    <li><a href="#g11"><span>Prompts · Parceiros</span><b>2</b></a></li>
+    <li><a href="#g12"><span>Prompts · Terapia</span><b>10</b></a></li>
+    <li><a href="#g13"><span>Fatos da Allos</span><b>1</b></a></li>
+    <li><a href="#g14"><span>Motivos do chamado · implementacao</span><b>2</b></a></li>
+  </ul>
+</section>
+<main class="detalhe detalhe--textos" id="conteudo">
+  <header class="detalhe__topo">
+    <div>
+      <h1>Prompts e textos fixos</h1>
+      <p>O pacote do Alan é o ponto de partida. O que for salvo aqui vale por cima, com histórico, e pode voltar ao do pacote.</p>
+    </div>
+  </header>
+  <section id="g1">
+    <h2 class="grupo">Textos fixos · Núcleo <span>24</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>retomada.quando</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>retomada.combinado</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>retomada.chamada</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>retomada.agora_nao</code><span class="estado estado--editado">editado</span></a></li>
+      <li><a href="#"><code>identificacao.abertura</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>identificacao.opcoes</code><span class="estado estado--editado">editado</span></a></li>
+      <li><a href="#"><code>crise.pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>coordenadora.chamado</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>coordenadora.chamado_janela_aberta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>lembrete.geral</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>lembrete.geral_sem_nome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>comprovante.em_conferencia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>comprovante.em_conferencia_paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>audio.sem_transcricao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>anexo.recebido</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensagem.sem_texto</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>falha.ia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>falha.ia_equipe</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>conversa.na_coordenadora</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>conversa.sofia_de_volta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>agenda.resposta_botao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>reconhecimento.retomada</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>reconhecimento.retomada_sem_nome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>reconhecimento.qual_atendimento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g2">
+    <h2 class="grupo">Motivos do chamado · Núcleo <span>8</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>motivo.crise</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.pedido_humano</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.nao_e_paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.pagamento_nao_aparece</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.outro</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.audio.sem_transcricao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.anexo.recebido</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.falha.ia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g3">
+    <h2 class="grupo">Textos fixos · Terapia <span>149</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>aviso.ia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>aviso.escolha</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>aviso.escolha_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>aviso.nao_entendi</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>aviso.nao_entendi_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>descoberta.nota_geral</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>descoberta.formulacao</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>descoberta.nota_problema</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>descoberta.ponte</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>preco.na_apresentacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>preco.antes_da_apresentacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>preco.valores</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>preco.valores_faixa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>apresentacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>apresentacao.ver_opcoes</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.escolha</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.escolha_sem_videos</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.retomada_1</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.retomada_2</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.retomada_2_sem_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>decisao.vamos_retomar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>objecoes.lembrete</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>objecoes.lembrete_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>objecoes.lembrete_sem_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>objecoes.lembrete_sem_frase_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_e_instituicao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_e_instituicao_cidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_e_instituicao_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_e_instituicao_cidade_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_cidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_pessoa_cidade_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_instituicao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_instituicao_cidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_instituicao_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_instituicao_cidade_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.item_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_nenhuma_1</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_nenhuma_2</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_nenhuma_1_sem_sede</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.presencial_nenhuma_2_cidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.plano_de_saude</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.motivo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>fora.motivo_sem_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.fechamento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.fechamento_com_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.pergunta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.ate_100_bolha_1</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.ate_100_bolha_1_dois_lugares</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.ate_100_bolha_2</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>faixas.ate_100_bolha_3</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.verificando</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.tem_vaga</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.sem_vaga</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.sem_vaga_fila_desligada</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.fico_na_fila</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.vaga_aberta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.vaga_aberta_agora_nao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>faixas.vaga_aberta_nao_preciso</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.lembrete_motivo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.lembrete_outra_coisa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.lembrete_fechamento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>valor.lembrete_faixas</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.valor</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.reserva_faixa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.forma</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.forma_sem_pix_automatico</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.dados_pagador</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.dados_pagador_sem_nome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.dados_pagador_sobrenome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.link_pix_automatico</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.link_pix_automatico_sem_link</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.link_pix_mes</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.link_cartao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.lembrete_forma</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.lembrete_link</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.lembrete_link_pix_automatico</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pagamento.recebido</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.abertura</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.abertura_nome_e_idade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.abertura_so_nome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.abertura_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.abertura_outra_pessoa_so_nome</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.resumo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.resumo_outra_pessoa_chama_paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.resumo_outra_pessoa_fala_com_quem_marcou</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.quem_chama</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.quem_chama_chamar_direto</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.whatsapp_paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.lembrete</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>dados.lembrete_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.disponibilidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.disponibilidade_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.lista</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.coordenadora</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.reservado</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.reservado_outro_adulto</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.lembrete_disponibilidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.lembrete_disponibilidade_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>horario.lembrete_lista</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.paciente_novo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.paciente_novo_sem_pagamento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.vou_chamar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.nao_posso_atender</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.paciente_novo_sem_resposta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>equipe.vou_ver</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.confirmacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.aconteceu</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.nao_aconteceu</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.remarcada</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.remarcada_data</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.o_que_aconteceu</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.continuar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.fechamento_google</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>pos_sessao.fechamento_problema</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.abertura</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.lembrete</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.topo_ajudar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.prefiro_nao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.nota_geral</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.nota_problema</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.continuou</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.comecou</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.indicacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.mais_importante</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.o_que_foi</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.nota_nova</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.nota_antes</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.motivo_saida</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_avaliacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_indicacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_troca</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_voltar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_voltar_sem_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_agradecimento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_comecar</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sessenta.fechamento_comecar_sem_frase</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensalidade.pix_do_mes</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensalidade.em_aberto</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensalidade.ja_foi_pago</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensalidade.ja_foi_pago_coordenadora</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>mensalidade.to_ciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>paciente.devolucao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>paciente.segunda_via</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>paciente.valor</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>paciente.valor_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>transicao.migracao_asaas</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g4">
+    <h2 class="grupo">Motivos do chamado · Terapia <span>10</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>motivo.menor_11</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.risco</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.devolucao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.problema</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.pagou_e_nao_terminou</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.paciente_novo_sem_resposta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.equipe.nao_posso_atender</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.iniciar_troca</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.confirmar_sessao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.horario.coordenadora</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g5">
+    <h2 class="grupo">Textos fixos · Neuro <span>1</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>neuro.valor</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g6">
+    <h2 class="grupo">Textos fixos · Parceiros <span>8</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>parceiros.vinculo</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.sem_vinculo</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.beneficio</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.valor</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.aviso</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.paciente_novo</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros.pos_sessao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>parceiros.nps</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+    </ul>
+  </section>
+  <section id="g7">
+    <h2 class="grupo">Banco de argumentos <span>40</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>custo_de_nao_fazer</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>custo_de_nao_fazer_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>custo_de_nao_fazer_sem_descoberta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>custo_de_nao_fazer_sem_descoberta_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>quem_paga_valoriza</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>tabela_honorarios</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sem_lucro</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sem_fidelidade</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sem_fidelidade_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>acompanhamento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>acompanhamento_sem_60_dias</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>acompanhamento_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>acompanhamento_sem_60_dias_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>imposto_de_renda</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>imposto_de_renda_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>imposto_de_renda_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>imposto_de_renda_outra_pessoa_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>garantia_sem_prazo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>troca_na_hora</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>troca_na_hora_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>avaliacao_ruim_sai</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>desempenho_nao_diploma</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>supervisao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>treino_simulado</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>clinica_allos_opcao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>clinica_allos_opcao_outra_pessoa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>clinica_allos_opcao_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>clinica_allos_opcao_outra_pessoa_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>garantia_clinica_allos</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>quem_pode_financia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>quem_pode_financia_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>online_funciona</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>online_funciona_sem_videos</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>vinculo</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>vinculo_ja_fez_terapia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>escolha_pelo_que_contou</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>escolha_pelo_que_contou_sem_e</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>inscricao_crp</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>quem_atende_crp</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>instituicao_de_pesquisa</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g8">
+    <h2 class="grupo">Prompts · Núcleo <span>2</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>nucleo/identificacao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>nucleo/voz</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g9">
+    <h2 class="grupo">Prompts · sistema <span>6</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>sistema/refazer_sem_valor</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sistema/resumo_fluxo_nao_pronto</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sistema/como_responder</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sistema/o_que_procura</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sistema/argumentos_na_resposta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>sistema/refazer_com_argumento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g10">
+    <h2 class="grupo">Prompts · Neuro <span>1</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>neuro/neuro</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+    </ul>
+  </section>
+  <section id="g11">
+    <h2 class="grupo">Prompts · Parceiros <span>2</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>parceiros/parceiros</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+      <li><a href="#"><code>parceiros/voz-de-parceiros</code><span class="estado estado--a-escrever">a escrever</span></a></li>
+    </ul>
+  </section>
+  <section id="g12">
+    <h2 class="grupo">Prompts · Terapia <span>10</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>terapia/abordagens</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/acompanhamento</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/aviso</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/descoberta</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/equipe</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/faixas</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/objecoes</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/paciente</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/pagamento-dados-horario</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>terapia/voz-da-terapia</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g13">
+    <h2 class="grupo">Fatos da Allos <span>1</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>fatos</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+  <section id="g14">
+    <h2 class="grupo">Motivos do chamado · implementacao <span>2</span></h2>
+    <ul class="nomes">
+      <li><a href="#"><code>motivo.parou_na_marcacao_com_tudo_pago_pelo_parceiro_parceiros</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+      <li><a href="#"><code>motivo.neuro_reuniao</code><span class="estado estado--do-pacote">do pacote</span></a></li>
+    </ul>
+  </section>
+</main>
+</div>
+</body>
+</html>

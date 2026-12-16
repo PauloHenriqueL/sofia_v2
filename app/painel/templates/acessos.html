@@ -1,32 +1,29 @@
 {% extends "base.html" %}
 {% block titulo %}Registro de acesso{% endblock %}
 {% block conteudo %}
-<div class="topo anima">
+<header class="cabeca">
   <div>
-    <p class="sobretitulo">Administração · LGPD</p>
     <h1>Registro de acesso</h1>
     <p>Cada vez que alguém abre uma conversa no painel, fica registrado aqui. Os últimos {{ limite }} acessos.</p>
   </div>
-</div>
-<section class="cartao anima">
+</header>
+<div class="registro">
   {% if acessos %}
-  <div class="tabela-caixa">
-    <table class="tabela tabela--pilha">
-      <thead><tr><th>Quando</th><th>Quem</th><th>Conversa</th><th>Motivo</th></tr></thead>
-      <tbody>
-        {% for a in acessos %}
-        <tr>
-          <td>{{ a.quando | quando }}</td>
-          <td>{{ a.nome }}</td>
-          <td><a class="link" href="/painel/conversas/{{ a.conversa_id }}">nº {{ a.conversa_id }}</a></td>
-          <td>{{ a.motivo or "—" }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <table class="tabela">
+    <thead><tr><th>Quando</th><th>Quem</th><th>Conversa</th><th>Motivo</th></tr></thead>
+    <tbody>
+      {% for a in acessos %}
+      <tr>
+        <td><time>{{ a.quando | quando }}</time></td>
+        <td>{{ a.nome }}</td>
+        <td><a class="ligacao" href="/painel/conversas/{{ a.conversa_id }}">nº {{ a.conversa_id }}</a></td>
+        <td>{{ a.motivo or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
   {% else %}
-  <div class="vazio">{{ icone("acessos") }}<strong>Nenhum acesso registrado</strong></div>
+  <p class="vazio"><strong>Nenhum acesso registrado</strong>Quando alguém abrir uma conversa, o acesso aparece aqui.</p>
   {% endif %}
-</section>
+</div>
 {% endblock %}
