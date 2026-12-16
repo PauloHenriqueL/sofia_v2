@@ -72,5 +72,25 @@ não versões) e `fora.presencial_nenhuma_1`/`_2`, que já têm nome no cabeçal
 ## Textos escritos pelo Claude a pedido do Victor (16/12)
 
 `pagamento.forma_sem_pix_automatico` (D-001), `dados.abertura_outra_pessoa_so_nome` (D-002) e
-`coordenadora.chamado_janela_aberta` (D-003). As versões de `fora.*` com "olhando o seu DDD"
+`coordenadora.chamado_janela_aberta` (D-003) e `pagamento.link_pix_automatico_sem_link` (D-012). As versões de `fora.*` com "olhando o seu DDD"
 ficam no arquivo, fora de uso (decisão 31).
+
+## Argumentos sem o E do começo (D-011)
+
+Regra do pacote (`regras/fluxos/terapia/especificacao.md`, etapa 7, "O 'E' do começo"): quando o
+argumento não sai logo depois de outro, "o sistema tira o 'E', e a vírgula que vier com ele, e põe
+a primeira letra em maiúscula". Pela D-011, cada argumento que começa com "E" tem a versão
+`_sem_e` escrita por extenso, logo depois do grupo dele em `regras/fluxos/terapia/argumentos.md`.
+
+| Versão | Base | Troca (palavras do pacote) | Onde |
+|---|---|---|---|
+| `sem_fidelidade_sem_e` | `sem_fidelidade` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `acompanhamento_sem_e` | `acompanhamento` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `acompanhamento_sem_60_dias_sem_e` | `acompanhamento_sem_60_dias` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `imposto_de_renda_sem_e` | `imposto_de_renda` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `imposto_de_renda_outra_pessoa_sem_e` | `imposto_de_renda_outra_pessoa` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `troca_na_hora_sem_e` | `troca_na_hora` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `clinica_allos_opcao_sem_e` | `clinica_allos_opcao` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `clinica_allos_opcao_outra_pessoa_sem_e` | `clinica_allos_opcao_outra_pessoa` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `quem_pode_financia_sem_e` | `quem_pode_financia` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |
+| `escolha_pelo_que_contou_sem_e` | `escolha_pelo_que_contou` | tira o "E", e a vírgula que vier com ele, e põe a primeira letra em maiúscula | `regras/fluxos/terapia/argumentos.md` |

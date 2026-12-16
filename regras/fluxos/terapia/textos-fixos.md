@@ -550,6 +550,12 @@ Bolha 2, quando não tem o nome:
 
 > Aqui está o link: {{link}}. Na hora de pagar, o app do banco vai pedir pra você autorizar os próximos meses. O pagamento se confirma sozinho, sem você precisar mandar comprovante.
 
+### `pagamento.link_pix_automatico_sem_link`
+
+**Quando:** no lugar de `pagamento.link_pix_automatico`, depois da imagem do QR e do copia-e-cola numa bolha separada (A19; o Hamilton não devolve link no Pix Automático). O texto base sem "Aqui está o link: {{link}}." (Claude, a pedido do Victor, 16/12, D-012).
+
+> Na hora de pagar, o app do banco vai pedir pra você autorizar os próximos meses. O pagamento se confirma sozinho, sem você precisar mandar comprovante.
+
 ### `pagamento.link_pix_mes`
 
 **Quando:** depois de [Pix todo mês].

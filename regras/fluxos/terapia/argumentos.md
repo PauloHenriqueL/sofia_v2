@@ -28,6 +28,8 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > A Allos é uma associação sem fins lucrativos, e os diretores não são remunerados. O que entra volta pra formação gratuita de terapeutas e pros projetos sociais, como o projeto RAMA, que apoia mães atípicas na favela da Maré.
 - `sem_fidelidade` · preço, medo de se comprometer.
   > E não tem fidelidade: se um dia você quiser parar, é só avisar, e a cobrança para. O mês que você já pagou continua valendo até o fim.
+- `sem_fidelidade_sem_e` · Versão de `sem_fidelidade` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Não tem fidelidade: se um dia você quiser parar, é só avisar, e a cobrança para. O mês que você já pagou continua valendo até o fim.
 - `acompanhamento` · preço, "não sei se funciona".
   > E a gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo e, daqui a dois meses, volto pra saber como você está. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
 
@@ -35,6 +37,10 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
 
 - `acompanhamento_sem_60_dias` · preço, "não sei se funciona". Versão de `acompanhamento` para quem não vai receber o contato dos 60 dias. Versão já escrita no pacote, agora com nome próprio.
   > E a gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
+- `acompanhamento_sem_e` · Versão de `acompanhamento` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > A gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo e, daqui a dois meses, volto pra saber como você está. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
+- `acompanhamento_sem_60_dias_sem_e` · Versão de `acompanhamento_sem_60_dias` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > A gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
 - `imposto_de_renda` · preço.
   > E, se você faz a declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
 
@@ -44,6 +50,10 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > E, se {{paciente}} é seu dependente na declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
 
   **Conferir** antes de entrar no banco: se a nota fiscal sai fácil; com o contador, se a nota da Allos entra como despesa de saúde, inclusive com estagiário atendendo, e se a Allos já entrega a DMED. Se não passar, a nota fica só como fato, dito quando a pessoa perguntar.
+- `imposto_de_renda_sem_e` · Versão de `imposto_de_renda` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Se você faz a declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
+- `imposto_de_renda_outra_pessoa_sem_e` · Versão de `imposto_de_renda_outra_pessoa` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Se {{paciente}} é seu dependente na declaração completa do Imposto de Renda, dá pra lançar a mensalidade como despesa de saúde e pagar menos imposto. É só pedir a nota fiscal da Allos.
 
 ### 2. Pagar antes de conhecer o terapeuta
 
@@ -51,6 +61,8 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > No pior caso, você não gosta, me fala aqui e recebe de volta a primeira mensalidade, sem prazo e sem precisar se explicar.
 - `troca_na_hora`
   > E, se o problema for com o terapeuta, você troca quando quiser, sem custo: é só escolher outro horário, com outra pessoa da equipe.
+- `troca_na_hora_sem_e` · Versão de `troca_na_hora` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Se o problema for com o terapeuta, você troca quando quiser, sem custo: é só escolher outro horário, com outra pessoa da equipe.
 
 ### 3. Quem atende
 
@@ -69,6 +81,10 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
 
 - `clinica_allos_opcao_outra_pessoa` · Versão de `clinica_allos_opcao` quando a terapia é para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
   > E, se você quer a certeza de que {{paciente}} vai cair com alguém que já está entre os mais bem avaliados, essa é a Clínica Allos.
+- `clinica_allos_opcao_sem_e` · Versão de `clinica_allos_opcao` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Se você quer a certeza de cair com alguém que já está entre os mais bem avaliados, essa é a Clínica Allos.
+- `clinica_allos_opcao_outra_pessoa_sem_e` · Versão de `clinica_allos_opcao_outra_pessoa` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Se você quer a certeza de que {{paciente}} vai cair com alguém que já está entre os mais bem avaliados, essa é a Clínica Allos.
 
 ### 4. Por que a Clínica Allos custa o dobro
 
@@ -78,6 +94,8 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > E tem outro lado: é a Clínica Allos que financia as pesquisas e os projetos sociais, como o trabalho com pessoas em situação de rua na Casa Emanuel. Quem pode pagar mais ajuda quem não pode.
 
   Nomeia a Casa Emanuel: só vai ao ar com a autorização dela.
+- `quem_pode_financia_sem_e` · Versão de `quem_pode_financia` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Tem outro lado: é a Clínica Allos que financia as pesquisas e os projetos sociais, como o trabalho com pessoas em situação de rua na Casa Emanuel. Quem pode pagar mais ajuda quem não pode.
 
 ### 5. Online
 
@@ -101,6 +119,8 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   Fonte: Flückiger e colegas (2018), meta-análise com 295 estudos e mais de 30 mil pacientes, em Psychotherapy.
 - `escolha_pelo_que_contou` · só para quem fez a descoberta.
   > E quem vai atender não é sorteio: a escolha parte do que você me contou aqui.
+- `escolha_pelo_que_contou_sem_e` · Versão de `escolha_pelo_que_contou` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
+  > Quem vai atender não é sorteio: a escolha parte do que você me contou aqui.
 - `acompanhamento` também responde a esta objeção (grupo do preço).
 
 ### 8. Confiança e CRP
