@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Novo texto{% endblock %}
+{% block conteudo %}
+<header class="cabeca">
+  <div>
+    <a class="voltar" href="/painel/textos">{{ icone("voltar") }}Prompts e textos fixos</a>
+    <h1>Novo texto</h1>
+    <p>Um texto pronto que a Sofia manda exatamente como está, nas etapas marcadas, quando a situação bate com o “quando usar”.</p>
+  </div>
+</header>
+{% if erros %}
+<p class="aviso aviso--erro" role="alert">{{ icone("alerta") }}<span>Não foi criado. {% for e in erros %}{{ e }}{% if not loop.last %}; {% endif %}{% endfor %}</span></p>
+{% endif %}
+<div class="edicao">
+  <form class="edicao__form" method="post" action="/painel/textos/novo">
+    <h2 class="faixa">Texto</h2>
+    <label class="campo"><span>Nome <small class="nota">(letras minúsculas, números e _)</small></span>
+      <span class="com-prefixo com-prefixo--longo" data-prefixo="novo."><input class="entrada" name="slug" value="{{ slug }}" required pattern="[a-z0-9_]+" autocomplete="off" spellcheck="false"></span>
+    </label>
+    <label class="campo"><span>Texto <small class="nota">(uma mensagem do WhatsApp)</small></span>
+      <textarea class="entrada entrada--codigo" name="parte" spellcheck="false" required>{{ "\n" }}{{ conteudo }}</textarea>
+    </label>
+    <label class="campo"><span>Botões <small class="nota">(opcionais: um por linha, até 3, cada um com até 20 caracteres)</small></span>
+      <textarea class="entrada entrada--codigo" name="botoes" spellcheck="false" rows="3">{{ "\n" }}{{ botoes | join("\n") }}</textarea>
+    </label>
+    {% include "_campos_texto_novo.html" %}
+    <p class="nota">O texto é salvo exatamente como está na caixa. Os marcadores entre chaves duplas, só os da configuração, são trocados pela Sofia na hora de enviar.</p>
+    <div class="acoes"><button class="botao">{{ icone("check") }}Criar texto</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -141,3 +141,17 @@ class TextoEditado(Base):
     botoes: Mapped[list | None] = mapped_column(JSONB)
     usuario: Mapped[str | None] = mapped_column(String(60))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TextoNovo(Base):
+    """Texto criado pela equipe no painel e ligado a etapas da venda (decisão 36). O texto e os
+    botões ficam em `textos_editados`; sem etapa nenhuma, o texto está desligado."""
+
+    __tablename__ = "textos_novos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    nome: Mapped[str] = mapped_column(String(80), unique=True)
+    etapas: Mapped[list] = mapped_column(JSONB, default=list)
+    quando: Mapped[str] = mapped_column(Text)
+    usuario: Mapped[str | None] = mapped_column(String(60))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

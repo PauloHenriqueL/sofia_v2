@@ -176,6 +176,11 @@ está em `docs/revisao-dos-89-itens.md`.
     sem clínica escolhida, dados sem pagamento, horário sem dados). Quem já pagou não volta à
     identificação nem às etapas da venda, para não ser cobrado de novo. O "Devolver à Sofia"
     continua como era: devolve na etapa em que estava, sem falar.
+36. **Textos novos por etapa, criados no painel** (17/12, Victor): a equipe cria um texto novo
+    (`novo.<nome>`), com botões opcionais, e o liga a uma ou mais etapas da venda, com um "quando
+    usar". Nessas etapas a Sofia escolhe o texto pelo nome, quando a situação bate com o "quando
+    usar", e o código manda o texto exato (o caminho dos argumentos, decisão 33). As garantias
+    das decisões 12 e 23 valem igual. Tirar o texto de todas as etapas é como desligá-lo.
 
 ## Em aberto
 

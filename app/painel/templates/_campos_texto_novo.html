@@ -1,0 +1,15 @@
+<label class="campo"><span>Quando usar <small class="nota">(é o que a Sofia lê para decidir se manda este texto)</small></span>
+  <textarea class="entrada" name="quando" rows="3" required>{{ "\n" }}{{ quando }}</textarea>
+</label>
+<fieldset class="etapas">
+  <legend class="campo"><span>Etapas <small class="nota">(a Sofia só vê o texto nas etapas marcadas; sem nenhuma, ele fica desligado)</small></span></legend>
+  {% for grupo, itens in grupos_de_etapas %}
+  <h3 class="faixa">{{ grupo }}</h3>
+  {% for chave, nome, faz in itens %}
+  <label class="destino">
+    <input type="checkbox" name="etapa" value="{{ chave }}"{% if chave in etapas %} checked{% endif %}>
+    <span><strong>{{ nome }}</strong>{% if faz %}<span class="nota">{{ faz }}</span>{% endif %}</span>
+  </label>
+  {% endfor %}
+  {% endfor %}
+</fieldset>

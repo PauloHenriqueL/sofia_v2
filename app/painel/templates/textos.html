@@ -6,13 +6,14 @@
     <h1>Prompts e textos fixos</h1>
     <p>O pacote do Alan é o ponto de partida. O que for salvo aqui vale por cima, com histórico, e pode voltar ao do pacote.</p>
   </div>
+  <div class="acoes"><a class="botao" href="/painel/textos/novo">{{ icone("mais") }}Novo texto</a></div>
 </header>
 <form class="ferramentas" method="get">
   <label class="busca">{{ icone("busca") }}
     <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar pelo nome" aria-label="Buscar">
   </label>
   <nav class="filtros" aria-label="Filtro">
-    {% for chave, rotulo in [("", "Todos"), ("editados", "Editados"), ("a_escrever", "A escrever")] %}
+    {% for chave, rotulo in [("", "Todos"), ("editados", "Editados"), ("a_escrever", "A escrever"), ("novos", "Criados pela equipe")] %}
     <a href="?filtro={{ chave }}{% if busca %}&busca={{ busca | urlencode }}{% endif %}"{% if filtro == chave %} aria-current="page"{% endif %}>{{ rotulo }}</a>
     {% endfor %}
   </nav>
@@ -26,7 +27,7 @@
 <h2 class="faixa">{{ titulo }} <span>{{ itens | length }}</span></h2>
 <ul class="nomes">
   {% for t in itens %}
-  <li><a href="/painel/textos/{{ t.nome | urlencode }}"><code>{{ t.nome }}</code>{% if not t.disponivel %}<span class="estado estado--a-escrever">a escrever</span>{% elif t.editado %}<span class="estado estado--editado">editado</span>{% else %}<span class="estado">do pacote</span>{% endif %}</a></li>
+  <li><a href="/painel/textos/{{ t.nome | urlencode }}"><code>{{ t.nome }}</code>{% if t.tipo == "novo" %}<span class="estado{% if t.etapas %} estado--editado{% endif %}">{% if t.etapas %}em {{ t.etapas | length }} etapa{% if t.etapas | length > 1 %}s{% endif %}{% else %}desligado{% endif %}</span>{% elif not t.disponivel %}<span class="estado estado--a-escrever">a escrever</span>{% elif t.editado %}<span class="estado estado--editado">editado</span>{% else %}<span class="estado">do pacote</span>{% endif %}</a></li>
   {% endfor %}
 </ul>
 {% endfor %}

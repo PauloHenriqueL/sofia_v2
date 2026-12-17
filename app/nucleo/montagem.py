@@ -14,11 +14,12 @@ from app.nucleo import garantias, valores
 from app.nucleo.agenda import programar_retomada
 from app.nucleo.conversas import (fluxo_da, fluxos, marcar_estado, mudar_fluxo, sessao_de)
 from app.nucleo.coordenadora import acionar_crise, chamar_coordenadora
-from app.nucleo.envio import enviar_fala, enviar_texto_fixo
+from app.nucleo.envio import enviar_fala, enviar_texto_fixo, prompts_da_fala
 from app.nucleo.modelos import Conversa, Mensagem
 from app.nucleo.pendencias import registrar_pedido_dados
 from app.nucleo.tempo import agora
 from app.nucleo.textos import NOME_FATOS, TextoIndisponivel, texto, usar_textos
+from app.nucleo.textos_novos import textos_novos_da_etapa
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ REFAZER_COM_ARGUMENTO = "sistema/refazer_com_argumento"
 COMO_RESPONDER = "sistema/como_responder"
 O_QUE_PROCURA = "sistema/o_que_procura"
 ARGUMENTOS_NA_RESPOSTA = "sistema/argumentos_na_resposta"
+TEXTOS_DA_EQUIPE = "sistema/textos_da_equipe"
 ABERTURA = "identificacao.abertura"
 OPCOES = "identificacao.opcoes"
 # `o_que_procura`: o que o modelo lê da pessoa na identificação; sem saber, o texto pronto sai
@@ -42,7 +44,7 @@ VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            ABERTURA, OPCOES)
+            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
 
 
 class SemResposta(Exception):
@@ -190,6 +192,8 @@ async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
     if fixos := _escolhas(conversa)[0]:
         partes.append(_prompt(ARGUMENTOS_NA_RESPOSTA) + "\n"
                       + "\n".join(_argumento(n) for n in fixos))
+    if novos := textos_novos_da_etapa(conversa):
+        partes.append(_prompt(TEXTOS_DA_EQUIPE) + "\n" + "\n".join(_argumento(n) for n in novos))
     return [{"role": "system", "content": "\n\n".join(partes)}] + await _recentes(conversa)
 
 
@@ -268,8 +272,8 @@ def _objeto(propriedades: dict) -> dict:
 @lru_cache
 def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
     """O schema estrito da resposta final: `mensagens`, na ordem, cada uma um texto pelo nome (os
-    que o fluxo dá na etapa) ou uma fala, que pode ir com os botões da escolha; na
-    identificação, `o_que_procura` vem antes."""
+    que o fluxo dá na etapa e os textos novos dela) ou uma fala, que pode ir com os botões da
+    escolha; na identificação, `o_que_procura` vem antes."""
     fala = {"tipo": {"type": "string", "const": "fala"}, "texto": {"type": "string"}}
     if botoes:
         fala["botoes"] = {"type": "boolean"}
@@ -285,7 +289,8 @@ def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
 
 def _formato_da_vez(conversa: Conversa) -> dict:
     fixos, botoes = _escolhas(conversa)
-    return _formato(_classifica(conversa), tuple(fixos), bool(botoes))
+    return _formato(_classifica(conversa), tuple(fixos + textos_novos_da_etapa(conversa)),
+                    bool(botoes))
 
 
 def _molde(fixos: list[str]) -> dict:
@@ -299,7 +304,8 @@ def _molde(fixos: list[str]) -> dict:
 
 def _com_texto_e_escolha(resposta: dict) -> bool:
     mensagens = resposta["mensagens"]
-    return any(m["tipo"] == "fixo" for m in mensagens) and any(m.get("botoes") for m in mensagens)
+    return any(m["tipo"] == "fixo" and texto(m["nome"]).tipo != "novo" for m in mensagens) \
+        and any(m.get("botoes") for m in mensagens)
 
 
 async def _enviadas(conversa: Conversa, antes: int) -> list[str]:
@@ -312,9 +318,10 @@ async def _enviadas(conversa: Conversa, antes: int) -> list[str]:
 async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
     """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
     o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
-    `o_que_procura`. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda, e a
-    fala, pelas garantias. Da fala não sai a frase que repete um texto da mesma resposta (a
-    pergunta com os botões sai inteira), nem a que uma ferramenta já mandou neste turno."""
+    `o_que_procura`. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda (o
+    texto novo, o núcleo), e a fala, pelas garantias. Da fala não sai a frase que repete um texto
+    da mesma resposta (a pergunta com os botões sai inteira), nem a que uma ferramenta já mandou
+    neste turno."""
     procura = resposta.get("o_que_procura")
     if procura == SEM_PROCURA and await saidas(conversa) == antes:
         await enviar_texto_fixo(conversa, OPCOES if antes else ABERTURA)
@@ -323,6 +330,9 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
         for m in resposta["mensagens"]:
+            if m["tipo"] == "fixo" and texto(m["nome"]).tipo == "novo":
+                await enviar_texto_fixo(conversa, m["nome"])
+                continue
             if m["tipo"] == "fixo":
                 await fluxo_da(conversa).executar(conversa, "fixo", {"nome": m["nome"]})
                 continue
@@ -342,6 +352,15 @@ async def saidas(conversa: Conversa) -> int:
 
 
 async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None) -> None:
+    """Um turno (`_turno`); cada fala que sai nele guarda os prompts que o modelo tinha."""
+    marca = prompts_da_fala.set(prompts_da_vez(conversa))
+    try:
+        await _turno(conversa, imagem)
+    finally:
+        prompts_da_fala.reset(marca)
+
+
+async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
     """Um turno: o laço das ferramentas e, no fim, a resposta estruturada (`_formato_da_vez`), que
     sai na ordem. Onde a resposta pode levar texto pelo nome, as ferramentas vão uma por vez: o
     resultado de uma chega antes da decisão seguinte. Se uma ferramenta disse que há textos para

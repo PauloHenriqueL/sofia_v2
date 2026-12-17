@@ -42,6 +42,9 @@ sobre a mesma `Base` de `app/db.py`.
   por cima (decisão 23). Nenhum texto de copy dentro do código, nem em template do painel.
 - Texto fixo: só pelo `enviar_texto_fixo(nome, marcadores)` do núcleo, numa mensagem só, com os
   botões do texto. Fala do modelo: só pelo `enviar_fala`, com as garantias e em bolhas.
+- Textos novos (decisão 36): a equipe cria no painel `novo.<nome>` (tabela `textos_novos`, o texto
+  em `textos_editados`) e o liga a etapas da venda; nelas o modelo o vê com o "quando usar" e o
+  escolhe pelo nome na resposta, e o núcleo o manda pelo `enviar_texto_fixo`.
 - A pessoa nunca fica sem resposta: falha, texto que falta ou parte não pronta → coordenadora.
 - Registros técnicos (`logging`) sem o texto das mensagens, sem telefone inteiro, sem CPF.
 - Nada é commitado pelos construtores: o orquestrador commita depois do ok do revisor.

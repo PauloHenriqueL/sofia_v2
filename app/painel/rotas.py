@@ -40,7 +40,7 @@ modelos.env.filters.update(rotulos.FILTROS)
 modelos.env.globals.update(
     papeis=PAPEIS, modos=rotulos.MODOS, motivos=rotulos.MOTIVOS, quem=rotulos.QUEM,
     tipos=rotulos.TIPOS_MENSAGEM, tipos_texto=rotulos.TIPOS_TEXTO, simulador=DESENVOLVIMENTO,
-    vapid_publica=config.push_vapid_publica,
+    vapid_publica=config.push_vapid_publica, prompt_da_fala=rotulos.prompt_da_fala,
 )
 
 
@@ -171,7 +171,7 @@ async def conversa_mensagens(request: Request, conversa_id: int, usuario: Usuari
     await _liberada_ou_403(conversa_id, usuario)
     conversa, mensagens = await _obter(conversa_id)
     return modelos.TemplateResponse(request, "_mensagens.html",
-                                    {"mensagens": mensagens, "nomes": await _nomes()})
+                                    {"mensagens": mensagens, "nomes": await _nomes(), "usuario": usuario})
 
 
 @router.post("/painel/conversas/{conversa_id}/assumir")
@@ -267,7 +267,8 @@ async def configuracao_salvar(request: Request, usuario: Usuario = Depends(admin
 async def textos(request: Request, busca: str = "", filtro: str = "", usuario: Usuario = Depends(administrador)):
     lista = [t for t in await nucleo.listar_textos()
              if busca.lower() in t.nome.lower()
-             and (filtro != "editados" or t.editado) and (filtro != "a_escrever" or not t.disponivel)]
+             and (filtro != "editados" or t.editado and t.tipo != "novo")
+             and (filtro != "a_escrever" or not t.disponivel) and (filtro != "novos" or t.tipo == "novo")]
     grupos: dict[str, list] = {}
     for t in lista:
         grupos.setdefault(rotulos.grupo_do_texto(t), []).append(t)
@@ -282,22 +283,57 @@ async def _texto(nome: str):
     raise HTTPException(404, "Texto não encontrado.")
 
 
-@router.get("/painel/textos/{nome:path}")
-async def texto(request: Request, nome: str, usuario: Usuario = Depends(administrador)):
-    t = await _texto(nome)
-    return await pagina(request, "texto.html", usuario, "textos", t=t, partes=t.partes or [""],
-                        botoes=t.botoes or [], historico=await nucleo.historico_texto(nome),
-                        aviso=("ok", "Salvo.") if request.query_params.get("salvo") else None)
-
-
 def _sem_cr(campo) -> str:
     """O navegador manda as quebras de linha da caixa como CRLF; o texto guarda LF, como o arquivo."""
     return str(campo or "").replace("\r\n", "\n")
 
 
+def _botoes(formulario) -> list[str]:
+    return [b for b in _sem_cr(formulario.get("botoes")).split("\n") if b]
+
+
+async def _pagina_do_texto(request: Request, usuario: Usuario, t, **digitado) -> HTMLResponse:
+    """A edição; num texto novo, também as etapas e o "quando usar". `digitado` (partes, botões,
+    etapas, quando) vale por cima do texto, para não perder o que foi digitado."""
+    contexto = {"partes": t.partes or [""], "botoes": t.botoes or [], "etapas": t.etapas,
+                "quando": t.quando, **digitado}
+    return await pagina(request, "texto.html", usuario, "textos", t=t,
+                        historico=await nucleo.historico_texto(t.nome),
+                        grupos_de_etapas=rotulos.etapas_de_texto(nucleo.etapas_de_texto_novo()),
+                        **contexto)
+
+
+@router.get("/painel/textos/novo")
+async def texto_novo(request: Request, usuario: Usuario = Depends(administrador)):
+    return await pagina(request, "texto_novo.html", usuario, "textos", slug="", etapas=[], quando="",
+                        conteudo="", botoes=[],
+                        grupos_de_etapas=rotulos.etapas_de_texto(nucleo.etapas_de_texto_novo()))
+
+
+@router.post("/painel/textos/novo")
+async def texto_novo_criar(request: Request, usuario: Usuario = Depends(administrador)):
+    formulario = await request.form()
+    slug, conteudo = str(formulario.get("slug", "")).strip(), _sem_cr(formulario.get("parte"))
+    etapas, quando, botoes = formulario.getlist("etapa"), _sem_cr(formulario.get("quando")), _botoes(formulario)
+    try:
+        await nucleo.criar_texto_novo(f"novo.{slug}", etapas, quando, conteudo, botoes, usuario.login)
+    except nucleo.TextoInvalido as erro:
+        return await pagina(request, "texto_novo.html", usuario, "textos", slug=slug, etapas=etapas,
+                            quando=quando, conteudo=conteudo, botoes=botoes, erros=erro.problemas,
+                            grupos_de_etapas=rotulos.etapas_de_texto(nucleo.etapas_de_texto_novo()))
+    return _ir(f"/painel/textos/novo.{slug}?salvo=1")
+
+
+@router.get("/painel/textos/{nome:path}")
+async def texto(request: Request, nome: str, usuario: Usuario = Depends(administrador)):
+    return await _pagina_do_texto(request, usuario, await _texto(nome),
+                                  aviso=("ok", "Salvo.") if request.query_params.get("salvo") else None)
+
+
 @router.post("/painel/textos/{nome:path}/pacote")
 async def texto_pacote(nome: str, usuario: Usuario = Depends(administrador)):
-    await _texto(nome)
+    if (await _texto(nome)).tipo == "novo":
+        raise HTTPException(404, "Texto criado pela equipe não tem versão do pacote.")
     await nucleo.salvar_texto(nome, None, None, usuario.login)
     return _ir(f"/painel/textos/{nome}?salvo=1")
 
@@ -307,7 +343,18 @@ async def texto_salvar(request: Request, nome: str, usuario: Usuario = Depends(a
     t = await _texto(nome)
     formulario = await request.form()
     partes = [_sem_cr(p) for p in formulario.getlist("parte")]
-    botoes = [b for b in _sem_cr(formulario.get("botoes")).split("\n") if b] if "botoes" in formulario else t.botoes
+    botoes = _botoes(formulario) if "botoes" in formulario else t.botoes
+    if t.tipo == "novo":
+        etapas, quando = formulario.getlist("etapa"), _sem_cr(formulario.get("quando"))
+        try:
+            if partes != t.partes or (botoes or None) != t.botoes:
+                await nucleo.salvar_texto(nome, partes[0], botoes, usuario.login)
+            await nucleo.mudar_texto_novo(nome, etapas, quando)
+        except nucleo.TextoInvalido as erro:
+            return await _pagina_do_texto(request, usuario, await _texto(nome), partes=partes,
+                                          botoes=botoes, etapas=etapas, quando=quando,
+                                          erros=erro.problemas)
+        return _ir(f"/painel/textos/{nome}?salvo=1")
     if partes == t.pacote and (botoes or None) == t.botoes_pacote:
         if t.editado:
             await nucleo.salvar_texto(nome, None, None, usuario.login)
@@ -315,9 +362,8 @@ async def texto_salvar(request: Request, nome: str, usuario: Usuario = Depends(a
     try:
         await nucleo.salvar_texto(nome, partes[0] if len(partes) == 1 else partes, botoes, usuario.login)
     except nucleo.TextoInvalido as erro:
-        return await pagina(request, "texto.html", usuario, "textos", t=t, partes=partes,
-                            botoes=botoes or [], historico=await nucleo.historico_texto(nome),
-                            erros=erro.problemas)
+        return await _pagina_do_texto(request, usuario, t, partes=partes, botoes=botoes or [],
+                                      erros=erro.problemas)
     return _ir(f"/painel/textos/{nome}?salvo=1")
 
 
@@ -463,7 +509,7 @@ async def simulador(request: Request, telefone: str = "", usuario: Usuario = Dep
 async def simulador_mensagens(request: Request, telefone: str, usuario: Usuario = Depends(_pode_simular)):
     conversa, mensagens = await _conversa_do_telefone(_do_simulador(telefone))
     return modelos.TemplateResponse(request, "_mensagens.html", {
-        "mensagens": mensagens, "nomes": await _nomes(), "clicavel": True,
+        "mensagens": mensagens, "nomes": await _nomes(), "clicavel": True, "usuario": usuario,
         "digitando": _digitando(conversa, mensagens)})
 
 

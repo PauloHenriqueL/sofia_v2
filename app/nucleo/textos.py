@@ -3,7 +3,8 @@
 Cada texto fica exatamente como está no arquivo: só sai o "> " do começo de cada linha do bloco
 citado (a linha "> " vazia é linha em branco). O que a equipe salvou no painel vale por cima.
 Na montagem, o código troca os marcadores `{{...}}` e os valores de preço que os textos mostram
-(tabela "Marcadores" dos textos da terapia) pelos do painel, e nada mais."""
+(tabela "Marcadores" dos textos da terapia) pelos do painel, e nada mais. Os textos novos que a
+equipe cria no painel (decisão 36, `textos_novos`) entram no catálogo como tipo "novo"."""
 
 import ast
 import hashlib
@@ -17,7 +18,7 @@ from sqlalchemy import select
 
 from app.db import sessao
 from app.nucleo import valores
-from app.nucleo.modelos import TextoEditado
+from app.nucleo.modelos import TextoEditado, TextoNovo
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ CONTRATOS = "implementacao/contratos.md"
 NOME_FATOS = "fatos"
 SISTEMA = "sistema.md"
 VALOR_NOS_FATOS = "o valor da mensagem de preço"
+NO_PAINEL = "painel"
 
 MAX_BOTOES = 3
 MAX_BOTAO = 20
@@ -72,7 +74,7 @@ class ConferenciaFalhou(Exception):
 @dataclass
 class Texto:
     nome: str
-    tipo: str                       # texto | argumento | motivo | prompt | fatos
+    tipo: str                       # texto | argumento | motivo | prompt | fatos | novo
     arquivo: str
     partes: list[str] | None        # uma citação = uma mensagem; None: não disponível
     botoes: list[str] | None = None
@@ -86,6 +88,7 @@ class Texto:
     editado: bool = False
     versao: str = ""
     marcadores_do_pacote: set[str] = field(default_factory=set)
+    etapas: list[str] = field(default_factory=list)  # textos novos: as etapas em que o modelo o vê
 
     @property
     def disponivel(self) -> bool:
@@ -453,9 +456,11 @@ async def carregar() -> list[str]:
             continue
         novo[t.nome] = t
     async with sessao() as s:
+        for n in (await s.scalars(select(TextoNovo).order_by(TextoNovo.id))).all():
+            novo[n.nome] = texto_novo(n)
         for e in (await s.scalars(select(TextoEditado).order_by(TextoEditado.id))).all():
             if e.nome in novo:
-                novo[e.nome] = _com_edicao(novo[e.nome], e)
+                novo[e.nome] = com_edicao(novo[e.nome], e)
     erros = [p for t in novo.values() for p in problemas(t)]
     faltam = (nomes_usados_no_codigo() | _usados_por_nome) - set(novo)
     erros += [f"o código usa um texto que não existe em regras/: {n}" for n in sorted(faltam)]
@@ -468,7 +473,13 @@ async def carregar() -> list[str]:
     return avisos
 
 
-def _com_edicao(t: Texto, e: TextoEditado) -> Texto:
+def texto_novo(n: TextoNovo) -> Texto:
+    """O texto novo sem o conteúdo, que vem do último salvamento (`com_edicao`)."""
+    return Texto(nome=n.nome, tipo="novo", arquivo=NO_PAINEL, partes=None, quando=n.quando,
+                 etapas=list(n.etapas))
+
+
+def com_edicao(t: Texto, e: TextoEditado) -> Texto:
     if e.partes is None:
         return replace(t, partes=t.pacote, botoes=t.botoes_pacote, editado=False,
                        versao=_versao(t.pacote, t.botoes_pacote))
@@ -487,9 +498,11 @@ async def salvar_texto(nome: str, conteudo: str | list[str] | None, botoes: list
     """Salva o texto como está, sem trocar nada. `conteudo` é o texto, ou a lista das mensagens
     quando o texto tem mais de uma; None volta ao do pacote. Prompts e Fatos não têm botões, e
     botões que o código monta não mudam. Recusa (`TextoInvalido`) o que a conferência ao ligar
-    recusaria."""
+    recusaria; um texto novo não tem o do pacote para onde voltar."""
     atual = _catalogo[nome]
     partes = [conteudo] if isinstance(conteudo, str) else conteudo
+    if partes is None and atual.tipo == "novo":
+        raise TextoInvalido([f"{nome}: um texto criado no painel não tem o do pacote"])
     if partes is not None:
         if atual.tipo in ("prompt", "fatos"):
             botoes = None
@@ -502,7 +515,7 @@ async def salvar_texto(nome: str, conteudo: str | list[str] | None, botoes: list
                          usuario=usuario)
         s.add(e)
         await s.commit()
-    _catalogo[nome] = _com_edicao(atual, e)
+    _catalogo[nome] = com_edicao(atual, e)
     return _catalogo[nome]
 
 

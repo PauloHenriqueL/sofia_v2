@@ -18,7 +18,9 @@
       {% endfor %}
     </p>
     {% endif %}
-    {% if m.texto_fixo %}<p class="ent__fixo">texto fixo <code>{{ m.texto_fixo }}</code></p>{% endif %}
+    {% set admin = usuario and usuario.papel == "administrador" %}
+    {% if m.texto_fixo %}<p class="ent__fixo">texto fixo {% if admin %}<a href="/painel/textos/{{ m.texto_fixo | urlencode }}"><code>{{ m.texto_fixo }}</code></a>{% else %}<code>{{ m.texto_fixo }}</code>{% endif %}</p>
+    {% elif prompt_da_fala(m) %}{% set p = prompt_da_fala(m) %}<p class="ent__fixo">fala da Sofia · prompt {% if admin %}<a href="/painel/textos/{{ p | urlencode }}"><code>{{ p }}</code></a>{% else %}<code>{{ p }}</code>{% endif %}</p>{% endif %}
   </div>
 </article>
 {% else %}

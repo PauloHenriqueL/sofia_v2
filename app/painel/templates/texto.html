@@ -5,9 +5,10 @@
   <div>
     <a class="voltar" href="/painel/textos">{{ icone("voltar") }}Prompts e textos fixos</a>
     <h1><code>{{ t.nome }}</code></h1>
-    <p>{{ tipos_texto.get(t.tipo, t.tipo) }} · <code>regras/{{ t.arquivo }}</code></p>
+    <p>{{ tipos_texto.get(t.tipo, t.tipo) }}{% if t.tipo != "novo" %} · <code>regras/{{ t.arquivo }}</code>{% endif %}</p>
   </div>
-  {% if not t.disponivel %}<span class="estado estado--a-escrever">a escrever</span>
+  {% if t.tipo == "novo" %}<span class="estado{% if t.etapas %} estado--editado{% endif %}">{% if t.etapas %}em {{ t.etapas | length }} etapa{% if t.etapas | length > 1 %}s{% endif %}{% else %}desligado{% endif %}</span>
+  {% elif not t.disponivel %}<span class="estado estado--a-escrever">a escrever</span>
   {% elif t.editado %}<span class="estado estado--editado">editado no painel</span>
   {% else %}<span class="estado">do pacote</span>{% endif %}
 </header>
@@ -17,13 +18,13 @@
 <div class="edicao">
   <form class="edicao__form" method="post" action="/painel/textos/{{ t.nome | urlencode }}">
     <h2 class="faixa">Texto que vale agora</h2>
-    {% if t.quando %}<p class="nota quando">{{ t.quando }}</p>{% endif %}
+    {% if t.quando and t.tipo != "novo" %}<p class="nota quando">{{ t.quando }}</p>{% endif %}
     {% for parte in partes %}
     <label class="campo"><span>{% if t.tipo == "prompt" %}Prompt{% elif partes | length > 1 %}Mensagem {{ loop.index }} de {{ partes | length }}{% else %}Texto{% endif %}</span>
       <textarea class="entrada entrada--codigo" name="parte" spellcheck="false" required>{{ "\n" }}{{ parte }}</textarea>
     </label>
     {% endfor %}
-    {% if t.tipo in ("texto", "argumento") %}
+    {% if t.tipo in ("texto", "argumento", "novo") %}
     {% if t.dinamico %}
     <p class="nota">Os botões ou as opções deste texto vêm do código{% if t.botoes_pacote %} ({{ t.botoes_pacote | join(" · ") }}){% endif %}.</p>
     {% else %}
@@ -32,10 +33,12 @@
     </label>
     {% endif %}
     {% endif %}
+    {% if t.tipo == "novo" %}{% include "_campos_texto_novo.html" %}{% endif %}
     <p class="nota">{% if partes | length > 1 %}Cada caixa é uma mensagem do WhatsApp. {% endif %}O texto é salvo exatamente como está na caixa. Os marcadores entre chaves duplas são trocados pela Sofia na hora de enviar.</p>
     <div class="acoes"><button class="botao">{{ icone("check") }}Salvar texto</button></div>
   </form>
   <div class="edicao__lado">
+    {% if t.tipo != "novo" %}
     <div class="faixa">
       <h2>Do pacote</h2>
       {% if t.editado %}
@@ -50,12 +53,13 @@
     {% else %}
     <p class="nota">O pacote ainda não tem este {% if t.tipo == "prompt" %}prompt{% else %}texto{% endif %}: ele está a escrever.</p>
     {% endif %}
+    {% endif %}
     <h2 class="faixa">Histórico</h2>
     {% if historico %}
     <div class="historico">
       {% for h in historico %}
       <details>
-        <summary><span>{% if h.partes is none %}Voltou ao do pacote{% else %}Editado{% endif %} · {{ nomes.get(h.usuario, h.usuario) }}</span><time>{{ h.quando | quando }}</time></summary>
+        <summary><span>{% if h.partes is none %}Voltou ao do pacote{% elif t.tipo == "novo" and loop.last %}Criado{% else %}Editado{% endif %} · {{ nomes.get(h.usuario, h.usuario) }}</span><time>{{ h.quando | quando }}</time></summary>
         {% if h.partes is not none %}{% for parte in h.partes %}<div class="previa">{{ parte }}</div>{% endfor %}
         {% if h.botoes %}<p class="ent__botoes">{% for b in h.botoes %}<span class="ent__botao">{{ b }}</span>{% endfor %}</p>{% endif %}{% endif %}
       </details>

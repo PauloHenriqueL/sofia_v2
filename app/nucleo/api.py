@@ -34,6 +34,9 @@ Além das assinaturas da arquitetura:
   de outro fluxo ou da identificação, e o fluxo prepara o que `ao_entrar` prepara).
   `Fluxo.prende(conversa) -> str | None`: o motivo pelo qual a conversa não pode voltar à
   identificação (na terapia, o pagamento feito), ou None.
+- Textos novos (decisão 36): `criar_texto_novo`, `mudar_texto_novo` (etapas e "quando usar"),
+  `etapas_de_texto_novo()` (as chaves `identificacao` e `<fluxo>/<etapa>`) e
+  `textos_novos_da_etapa(conversa)`; o texto e os botões mudam pelo `salvar_texto`.
 """
 
 from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendamentos,
@@ -55,6 +58,8 @@ from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
                                usar_textos)
+from app.nucleo.textos_novos import (criar_texto_novo, etapas_de_texto_novo, mudar_texto_novo,
+                                     textos_novos_da_etapa)
 from app.nucleo.valores import ValorInvalido, ler_valores, numero_de_teste, salvar_valor, valor
 
 __all__ = [
@@ -62,6 +67,7 @@ __all__ = [
     "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
     "abrir_pendencia", "acionar_crise", "apagar_conversa", "agendar", "agendar_lembrete_geral", "agora",
     "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
+    "criar_texto_novo", "etapas_de_texto_novo", "mudar_texto_novo", "textos_novos_da_etapa",
     "destinos", "devolver",
     "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
     "enviar_modelo_meta",

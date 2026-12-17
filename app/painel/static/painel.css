@@ -98,6 +98,7 @@ textarea[name="parte"] { min-height: 160px; max-height: 75vh; field-sizing: cont
 .com-prefixo { position: relative; display: block; }
 .com-prefixo::before { content: attr(data-prefixo); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--tinta-3); font: 400 13px var(--mono); }
 .com-prefixo .entrada { padding-left: 36px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.com-prefixo--longo .entrada { padding-left: 56px; }
 
 /* Busca e filtros */
 .ferramentas { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 0 var(--margem) 14px; }
@@ -179,6 +180,8 @@ button.ent__botao { text-decoration: underline; text-decoration-color: var(--lin
 button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .ent__fixo { margin-top: 4px; font: 400 11.5px var(--mono); color: var(--tinta-3); overflow-wrap: anywhere; }
 .ent__fixo code { font-size: 1em; color: var(--tinta-2); }
+.ent__fixo a { text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
+.ent__fixo a:hover { text-decoration-color: var(--laranja); }
 .digitando__pontos { display: flex; gap: 5px; align-self: center; }
 .digitando__pontos span { width: 5px; height: 5px; border-radius: 50%; background: var(--tinta-3); animation: pontinho 1.2s ease-in-out infinite; }
 .digitando__pontos span:nth-child(2) { animation-delay: .15s; }
@@ -219,6 +222,9 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .destino strong { font-weight: 600; }
 .destino__atual { margin-left: 6px; padding: 0 5px; border: 1px solid var(--laranja); border-radius: 2px; font: 500 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--laranja-tinta); vertical-align: 1px; }
 .destino__impedimento { font-size: 13px; color: var(--erro); }
+.etapas { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.etapas > .faixa { margin: 8px calc(-1 * var(--margem)) 0; }
+.etapas .destino { padding-inline: 0; }
 .resumo { display: none; }
 .dialogo__pe { display: flex; justify-content: flex-end; gap: 8px; padding: 12px var(--margem); border-top: 1px solid var(--linha-forte); background: var(--papel-2); }
 

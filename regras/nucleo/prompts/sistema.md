@@ -37,3 +37,9 @@ Onde o prompt diz `usar_argumento`, ponha o argumento em `mensagens` como `fixo`
 **Quando:** o modelo registrou uma objeção que o banco responde e a resposta veio sem argumento ou sem a pergunta com os botões; vai ao modelo uma vez, pedindo a resposta de novo. Escrita pelo Claude em 16/12 (decisão 33).
 
 A objeção que você registrou se responde com o banco de argumentos. Responda de novo, em três campos: `antes` (uma frase sua antes do argumento, só se ela fez uma pergunta direta ou se a mensagem pede reação; senão, vazio), `fixos` (um ou dois argumentos, pelo identificador; o sistema manda o texto exato) e `pergunta` (a sua pergunta curta que devolve a escolha; o sistema põe os botões).
+
+## textos_da_equipe
+
+**Quando:** nas etapas com textos criados pela equipe no painel; vem antes da lista desses textos. Escrita pelo Claude em 17/12 (decisão 36).
+
+A equipe deixou textos prontos para esta etapa. Quando a situação bate com o "quando usar" de um deles, ponha o texto em `mensagens` como `fixo`, pelo nome, no ponto em que deve sair: o sistema manda o texto exato. Fora dessa situação, não use. A sua `fala` na mesma resposta não repete nem antecipa o que o texto diz. Os textos, cada um com nome, quando usar e texto:

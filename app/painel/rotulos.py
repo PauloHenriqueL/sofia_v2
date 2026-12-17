@@ -85,7 +85,7 @@ QUEM = {"coordenadora": "Coordenadora", "coordenacao": "Coordenação", "terapeu
 TIPOS_MENSAGEM = {"audio": "áudio", "imagem": "imagem", "documento": "arquivo", "reacao": "reação",
                   "outro": "mensagem sem texto"}
 
-TIPOS_TEXTO = {"texto": "Texto fixo", "argumento": "Argumento", "motivo": "Motivo do chamado", "prompt": "Prompt", "fatos": "Fatos da Allos"}
+TIPOS_TEXTO = {"texto": "Texto fixo", "argumento": "Argumento", "motivo": "Motivo do chamado", "prompt": "Prompt", "fatos": "Fatos da Allos", "novo": "Texto criado pela equipe"}
 
 GRUPOS_PENDENCIA = {
     "Chamados da coordenadora": ("chamado_coordenadora",),
@@ -248,10 +248,13 @@ def grupo_da_pendencia(p) -> str:
     return "Pendências da Sofia"
 
 
+CRIADOS_PELA_EQUIPE = "Criados pela equipe"
 DONOS = {"nucleo": "Núcleo", "terapia": "Terapia", "neuro": "Neuro", "parceiros": "Parceiros"}
 
 
 def grupo_do_texto(t) -> str:
+    if t.tipo == "novo":
+        return CRIADOS_PELA_EQUIPE
     if t.tipo == "prompt":
         dono = t.nome.split("/")[0]
         return f"Prompts · {DONOS.get(dono, dono)}"
@@ -400,3 +403,20 @@ def funil(linhas: list[dict]) -> dict:
         maior = max((e["conversas"] for e in etapas), default=0) or 1
         blocos.append({"fluxo": _nome_do_campo(nome), "etapas": [{**e, "largura": round(100 * e["conversas"] / maior)} for e in etapas]})
     return {"fluxos": blocos, "periodos": PERIODOS}
+
+
+def etapas_de_texto(chaves: list[str]) -> list[tuple[str, list[tuple[str, str, str | None]]]]:
+    """As etapas de um texto novo agrupadas por fluxo, como os destinos: chave, nome e o que a
+    Sofia faz ali."""
+    grupos: dict[str, list] = {}
+    for chave in chaves:
+        fluxo_, _, nome = chave.rpartition("/")
+        titulo = FLUXOS.get(fluxo_, fluxo_) if fluxo_ else ETAPAS["identificacao"]
+        grupos.setdefault(titulo, []).append((chave, _nome_da_etapa(nome), O_QUE_FAZ.get(nome)))
+    return list(grupos.items())
+
+
+def prompt_da_fala(m) -> str | None:
+    """O prompt mais específico que o modelo tinha quando escreveu a fala (o último da lista)."""
+    return (m.dados or {}).get("prompts", [None])[-1] \
+        if m.autor == "sofia" and not m.texto_fixo else None

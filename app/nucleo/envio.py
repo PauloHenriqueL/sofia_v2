@@ -7,6 +7,7 @@ divididas pela linha em branco."""
 import asyncio
 import logging
 import re
+from contextvars import ContextVar
 from dataclasses import asdict
 
 from sqlalchemy import or_, select
@@ -32,6 +33,9 @@ DO_CHAMADO = {"conversa.na_coordenadora", "crise.pessoa", "coordenadora.chamado_
 MODELOS_DA_EQUIPE = {"alerta_thaina", "paciente_novo", "paciente_novo_sem_pagamento",
                      "confirmacao_primeira_sessao", "mensalidade_em_aberto"}
 TEXTO_DA_EQUIPE = "coordenadora.chamado_janela_aberta"
+# Os prompts do turno do modelo em curso: cada fala guarda os seus em `Mensagem.dados`, e o painel
+# mostra de onde ela veio.
+prompts_da_fala: ContextVar[list[str] | None] = ContextVar("prompts_da_fala", default=None)
 
 
 class JanelaFechada(Exception):
@@ -136,7 +140,8 @@ async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = 
             await asyncio.sleep(PAUSA_ENTRE_BOLHAS)
         wamid = await whatsapp.enviar_texto(conversa.telefone, bolha, botoes if ultima else None)
         await _gravar(conversa, autor="sofia", tipo="texto", texto=bolha, wamid=wamid,
-                      botoes=botoes if ultima else None)
+                      botoes=botoes if ultima else None,
+                      dados={"prompts": prompts} if (prompts := prompts_da_fala.get()) else None)
     conversa.pergunta_pendente = ({"fala": bolhas[-1], "botoes_de": botoes_de}
                                   if _pendente(bolhas, botoes, None) else None)
 
