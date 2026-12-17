@@ -27,15 +27,23 @@ Além das assinaturas da arquitetura:
 - O estado do núcleo fica em `conversa.estado["nucleo"]` (identificação, ficha escolhida).
   `conversa.apagar` não vazio: a pessoa pediu para apagar o que contou; o resumo do fluxo não
   manda isso ao modelo. Depois de mexer em `conversa.estado`, chame `marcar_estado(conversa)`.
+- `Fluxo.etapas(conversa) -> [Etapa(nome, impedimento, fala)]`: as etapas em que a coordenadora
+  pode pôr a conversa (`destinos`, `colocar_na_etapa`); `Fluxo.largar_etapa(conversa)` solta a
+  pergunta pendente que o fluxo guarda da conversa (passo, botões, relógios), e
+  `Fluxo.ir_para(conversa, etapa, entrando)` roda a entrada da etapa (`entrando`: a conversa vem
+  de outro fluxo ou da identificação, e o fluxo prepara o que `ao_entrar` prepara).
+  `Fluxo.prende(conversa) -> str | None`: o motivo pelo qual a conversa não pode voltar à
+  identificação (na terapia, o pagamento feito), ou None.
 """
 
 from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendamentos,
                                hora_do_lembrete, lembrete_pode_sair, programar_retomada,
                                repetir_pergunta)
 from app.nucleo.chegada import MensagemRecebida, receber
-from app.nucleo.conversas import (Fluxo, com_conversa, marcar_estado, mudar_etapa,
+from app.nucleo.conversas import (Etapa, Fluxo, com_conversa, marcar_estado, mudar_etapa,
                                   mudar_fluxo, registrar_evento, registrar_fluxo)
-from app.nucleo.coordenadora import acionar_crise, assumir, chamar_coordenadora, devolver
+from app.nucleo.coordenadora import (Destino, acionar_crise, assumir, chamar_coordenadora,
+                                     colocar_na_etapa, destinos, devolver)
 from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo, enviar_fala,
                               enviar_modelo_meta, enviar_texto_fixo)
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
@@ -50,10 +58,11 @@ from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, Text
 from app.nucleo.valores import ValorInvalido, ler_valores, numero_de_teste, salvar_valor, valor
 
 __all__ = [
-    "Conversa", "ConferenciaFalhou", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
+    "Conversa", "ConferenciaFalhou", "Destino", "Etapa", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
     "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
     "abrir_pendencia", "acionar_crise", "apagar_conversa", "agendar", "agendar_lembrete_geral", "agora",
-    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "com_conversa", "devolver",
+    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
+    "destinos", "devolver",
     "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
     "enviar_modelo_meta",
     "enviar_texto_fixo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",

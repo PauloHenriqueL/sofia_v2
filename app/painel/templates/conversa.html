@@ -20,12 +20,59 @@
     {% endif %}
   </div>
 </header>
+{% macro rotulo(chave, nome) %}
+<dt><button type="button" class="dica" aria-describedby="dica-{{ chave }}">{{ nome }}<span class="dica__sinal" aria-hidden="true">?</span></button><span class="dica__balao" id="dica-{{ chave }}" role="tooltip">{{ caller() }}</span></dt>
+{% endmacro %}
 <dl class="tira">
   <div><dt>Telefone</dt><dd class="mono">{{ conversa.telefone | telefone }}</dd></div>
-  <div><dt>Modo</dt><dd>{{ modos.get(conversa.modo, conversa.modo) }}</dd></div>
-  {% if conversa.fluxo %}<div><dt>Fluxo</dt><dd>{{ conversa.fluxo }}</dd></div>{% endif %}
-  {% if conversa.etapa %}<div><dt>Etapa</dt><dd>{{ conversa.etapa }}</dd></div>{% endif %}
+  <div>
+    {% call rotulo("modo", "Modo") %}Quem a pessoa é para a Sofia.
+      <span><b>Venda:</b> ainda não está em atendimento; a Sofia descobre o que ela procura e conduz até ela começar (na terapia, até o primeiro horário).</span>
+      <span><b>Paciente:</b> o número tem ficha em atendimento no Hamilton; a Sofia cuida de troca de terapeuta, pagamento e acompanhamento.</span>
+      <span><b>Equipe:</b> o número é de terapeuta, supervisão ou coordenação.</span>
+      A Sofia decide sozinha, pelo número, consultando o Hamilton.{% endcall %}
+    <dd>{{ modos.get(conversa.modo, conversa.modo) }}</dd>
+  </div>
+  <div>
+    {% call rotulo("fluxo", "Fluxo") %}O serviço de que a conversa trata: terapia, avaliação neuropsicológica ou parceiros (quem tem o atendimento pago, no todo ou em parte, por uma instituição parceira). Enquanto a Sofia ainda não sabe, fica “A definir” e a conversa está na identificação. Paciente e equipe ficam sempre na terapia.{% endcall %}
+    <dd>{{ conversa | fluxo }}</dd>
+  </div>
+  <div>
+    {% call rotulo("etapa", "Etapa") %}O ponto do roteiro em que a conversa está. É a etapa que define o que a Sofia pergunta, quais textos e botões ela pode mandar e qual lembrete sai se a pessoa sumir.{% endcall %}
+    <dd class="tira__etapa"><span>{{ conversa | etapa }}</span>{% if destinos %}<button type="button" class="botao botao--linha botao--mini" data-abrir="trocar-etapa">Trocar</button>{% endif %}</dd>
+  </div>
 </dl>
+{% if destinos %}
+<dialog class="dialogo" id="trocar-etapa" aria-labelledby="trocar-etapa-titulo">
+  <form method="post" action="/painel/conversas/{{ conversa.id }}/etapa">
+    <div class="dialogo__cabeca">
+      <h2 id="trocar-etapa-titulo">Pôr a Sofia em outra etapa</h2>
+      <p>Ao confirmar, a conversa volta para a Sofia e ela recomeça na hora pela abertura da etapa escolhida, com a mesma mensagem que manda quando chega lá sozinha. Na identificação, ela não manda nada: espera a próxima mensagem da pessoa.</p>
+    </div>
+    <div class="dialogo__corpo">
+      {% for grupo, itens in destinos %}
+      <fieldset>
+        <legend class="faixa">{{ grupo }}</legend>
+        {% for d, nome, faz in itens %}
+        <label class="destino">
+          <input type="radio" name="destino" value="{{ d.chave }}" required{% if d.impedimento %} disabled{% endif %}>
+          <span>
+            <strong>{{ nome }}{% if d.atual %} <small class="destino__atual">atual</small>{% endif %}</strong>
+            {% if faz %}<span class="nota">{{ faz }}</span>{% endif %}
+            {% if d.impedimento %}<span class="destino__impedimento">{{ d.impedimento }}</span>{% endif %}
+          </span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+    </div>
+    <div class="dialogo__pe">
+      <button type="button" class="botao botao--linha" data-fechar>Cancelar</button>
+      <button class="botao">Pôr a Sofia aqui</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
 <div class="conversa">
   <section class="diario" aria-label="Mensagens">
     {% if conversa.com_coordenadora and conversa.motivo_coordenadora == "crise" %}

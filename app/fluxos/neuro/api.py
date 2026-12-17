@@ -68,6 +68,19 @@ class Neuro:
     async def ao_apagar(self, conversa_id: int) -> None:
         return None
 
+    def etapas(self, conversa) -> list[nucleo.Etapa]:
+        return [nucleo.Etapa("neuro", None if self.pronto() else
+                             "a equipe ainda não escreveu o prompt deste fluxo", False)]
+
+    def prende(self, conversa) -> str | None:
+        return None
+
+    async def largar_etapa(self, conversa) -> None:
+        return None
+
+    async def ir_para(self, conversa, etapa: str, entrando: bool) -> None:
+        await nucleo.mudar_etapa(conversa, etapa)
+
     def resumo(self, conversa) -> str:
         convite = (conversa.estado.get("neuro") or {}).get("convite")
         return f"Convite para o encontro: {convite or 'ainda não feito'}"

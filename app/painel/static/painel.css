@@ -141,16 +141,27 @@ a.reg:focus-visible { outline-offset: -2px; }
 
 /* Conversa */
 .tira { display: flex; flex-wrap: wrap; border-top: 1px solid var(--linha-forte); border-bottom: 1px solid var(--linha-forte); }
-.tira > div { flex: 1 1 130px; min-width: 0; padding: 8px var(--margem) 9px; border-right: 1px solid var(--linha); }
+.tira > div { position: relative; flex: 1 1 130px; min-width: 0; padding: 8px var(--margem) 9px; border-right: 1px solid var(--linha); }
 .tira > div:last-child { border-right: 0; }
 .tira dt, .celulas dt { font: 400 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); }
 .tira dd { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.tira__etapa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.botao--mini { min-height: 26px; margin: -3px 0; padding: 0 9px; font-size: 12.5px; }
+.dica { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: help; }
+.dica:hover { color: var(--tinta); }
+.dica__sinal { display: grid; place-items: center; width: 13px; height: 13px; border: 1px solid var(--linha-forte); border-radius: 50%; font: 500 9px/1 var(--mono); color: var(--tinta-3); transition: border-color .15s, color .15s; }
+.dica:hover .dica__sinal, .dica:focus-visible .dica__sinal, .dica[data-aberta] .dica__sinal { border-color: var(--laranja); color: var(--laranja-tinta); }
+.dica__balao { position: absolute; z-index: 10; top: calc(100% - 4px); left: var(--margem); display: grid; gap: 6px; width: min(340px, calc(100vw - 2 * var(--margem))); padding: 10px 12px; border: 1px solid var(--linha-forte); border-top: 2px solid var(--laranja); border-radius: 2px; background: var(--papel); box-shadow: 0 8px 24px rgba(59, 51, 45, .12); font: 400 13px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--tinta); opacity: 0; visibility: hidden; transform: translateY(-3px); transition: opacity .15s, transform .15s, visibility .15s; }
+.dica__balao b { font-weight: 600; }
+.dica__balao > span { display: block; }
+.tira dt:hover .dica:not([data-calada]) + .dica__balao, .dica:focus-visible:not([data-calada]) + .dica__balao, .dica[data-aberta] + .dica__balao { opacity: 1; visibility: visible; transform: none; }
+.tira > div:last-child .dica__balao { left: auto; right: var(--margem); }
 .conversa { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
-.diario { min-width: 0; border-right: 1px solid var(--linha); }
+.diario { display: flex; flex-direction: column; min-width: 0; height: max(620px, calc(100vh - 16px)); height: max(620px, calc(100svh - 16px)); border-right: 1px solid var(--linha); }
 .situacao { display: flex; align-items: flex-start; gap: 8px; padding: 9px var(--margem); border-bottom: 1px solid var(--linha); color: var(--laranja-tinta); font-weight: 500; }
 .situacao .icone { margin-top: 2px; }
 .situacao--crise { background: var(--laranja); color: var(--tinta); font-weight: 600; }
-.mensagens { height: clamp(320px, calc(100vh - 300px), 1100px); overflow-y: auto; overscroll-behavior: contain; }
+.mensagens { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .ent { display: grid; grid-template-columns: 44px 96px minmax(0, 68ch); gap: 12px; align-items: baseline; padding: 9px var(--margem); border-bottom: 1px solid var(--linha); }
 .ent time { color: var(--tinta-3); font-size: 12.5px; }
 .ent b { font-weight: 600; overflow-wrap: anywhere; }
@@ -174,7 +185,7 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .digitando__pontos span:nth-child(3) { animation-delay: .3s; }
 @keyframes pontinho { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
 .escrever { display: flex; gap: 10px; align-items: flex-end; padding: 12px var(--margem); border-top: 1px solid var(--linha-forte); background: var(--papel); }
-.escrever textarea { flex: 1; min-height: 52px; max-height: 200px; font-size: 15px; resize: vertical; }
+.escrever textarea { flex: 1; min-height: 82px; max-height: 30vh; font-size: 15px; resize: vertical; field-sizing: content; }
 .escrever-nota { padding: 12px var(--margem); border-top: 1px solid var(--linha-forte); color: var(--tinta-2); }
 .lado { min-width: 0; }
 .celulas { display: grid; grid-template-columns: 1fr 1fr; }
@@ -186,6 +197,30 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .pendencia strong { display: block; color: var(--tinta); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .lado .ligacao { margin: 10px var(--margem); }
 
+/* Diálogo */
+.dialogo { width: min(600px, calc(100vw - 32px)); max-height: min(760px, calc(100vh - 48px)); padding: 0; overflow: hidden; border: 1px solid var(--linha-forte); border-radius: 4px; background: var(--papel); color: var(--tinta); box-shadow: 0 24px 64px rgba(59, 51, 45, .2); }
+.dialogo[open] { display: flex; animation: abrir .18s ease-out; }
+.dialogo::backdrop { background: rgba(59, 51, 45, .32); }
+@keyframes abrir { from { opacity: 0; transform: translateY(8px); } }
+.dialogo form { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.dialogo__cabeca { padding: 18px var(--margem) 14px; border-bottom: 1px solid var(--linha-forte); }
+.dialogo h2 { font: 600 20px/1.2 var(--cond); }
+.dialogo__cabeca p { margin-top: 6px; color: var(--tinta-2); font-size: 13.5px; }
+.dialogo__corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dialogo fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dialogo legend { width: 100%; padding: 6px var(--margem); }
+.destino { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; padding: 9px var(--margem); border-bottom: 1px solid var(--linha); cursor: pointer; transition: background-color .15s; }
+.destino:hover { background: var(--papel-2); }
+.destino:has(input:checked) { background: var(--laranja-claro); box-shadow: inset 3px 0 0 var(--laranja); }
+.destino:has(input:disabled) { cursor: not-allowed; background: none; }
+.destino:has(input:disabled) strong, .destino:has(input:disabled) .nota { color: var(--tinta-3); }
+.destino input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--laranja-tinta); }
+.destino > span { display: grid; gap: 1px; }
+.destino strong { font-weight: 600; }
+.destino__atual { margin-left: 6px; padding: 0 5px; border: 1px solid var(--laranja); border-radius: 2px; font: 500 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--laranja-tinta); vertical-align: 1px; }
+.destino__impedimento { font-size: 13px; color: var(--erro); }
+.dialogo__pe { display: flex; justify-content: flex-end; gap: 8px; padding: 12px var(--margem); border-top: 1px solid var(--linha-forte); background: var(--papel-2); }
+
 /* Motivo do acesso */
 .formulario { display: grid; gap: 16px; max-width: 560px; padding: 4px var(--margem) 0; }
 
@@ -195,7 +230,6 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .simulador-numero .entrada { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .simulador { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; border-top: 1px solid var(--linha-forte); }
 .simulador .diario { max-width: 900px; border-right: 1px solid var(--linha); }
-.simulador .mensagens { height: clamp(320px, calc(100vh - 280px), 1100px); }
 .simulador__lado { min-width: 0; }
 .simulador__lado > p { padding: 10px var(--margem); color: var(--tinta-2); }
 .simulador__lado .ligacao { margin: 10px var(--margem); }
@@ -382,14 +416,21 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .tira > div:nth-child(even) { border-right: 0; }
   .tira > div:last-child { border-bottom: 0; }
   .tira > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
-  .mensagens, .simulador .mensagens { height: 62vh; height: 62svh; }
+  .diario { height: max(560px, calc(100vh - 64px - env(safe-area-inset-bottom))); height: max(560px, calc(100svh - 64px - env(safe-area-inset-bottom))); }
+  .tira > div:nth-child(even) .dica__balao { left: auto; right: var(--margem); }
+  .tira > div:nth-child(odd) .dica__balao { left: var(--margem); right: auto; }
+  .botao--mini { min-height: 36px; }
+  .dialogo { width: 100%; max-width: 100%; max-height: 92svh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 8px 8px 0 0; }
+  .destino { padding-top: 11px; padding-bottom: 11px; }
+  .dialogo__pe { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .dialogo__pe .botao { flex: 1; }
   .ent { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
   .ent time { grid-column: 2; grid-row: 1; }
   .ent b { grid-column: 1; grid-row: 1; }
   .ent > div, .ent > .digitando__pontos { grid-column: 1 / -1; }
   .ent__botao { min-height: 44px; }
   .escrever { padding-top: 10px; padding-bottom: 10px; }
-  .escrever textarea { min-height: 48px; }
+  .escrever textarea { min-height: 82px; max-height: 25svh; }
   .celulas > div { padding-left: var(--margem); }
   .pend { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .pend__prazo { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 8px; }

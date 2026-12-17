@@ -5,7 +5,7 @@
   <time>{{ c.ultima_mensagem | quando }}</time>
   <strong>{{ c.nome or c.nome_perfil or "Sem nome" }}</strong>
   <span class="reg__situacao">{% if c.com_coordenadora and c.motivo_coordenadora == "crise" %}<b class="crise">Crise</b>{% elif c.com_coordenadora %}<span class="sinal">{{ motivos.get(c.motivo_coordenadora, "Com a coordenadora") }}</span>{% endif %}{% if c.assumida_por %}<i><span class="so-leitor">assumida por </span>@{{ c.assumida_por }}</i>{% endif %}</span>
-  <span class="reg__etapa">{{ modos.get(c.modo, c.modo) }}{% if c.fluxo %} · {{ c.fluxo }}{% endif %}{% if c.etapa %} · {{ c.etapa }}{% endif %}</span>
+  <span class="reg__etapa">{{ modos.get(c.modo, c.modo) }}{% if c.fluxo %} · {{ c | fluxo }}{% endif %}{% if c.etapa %} · {{ c | etapa }}{% endif %}</span>
   <span class="reg__fone">{{ c.telefone | telefone }}</span>
 </a>
 {% endmacro %}

@@ -3,6 +3,8 @@
 import asyncio
 import logging
 import time
+from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import select
 
@@ -10,8 +12,9 @@ from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import limpar_variavel
 from app.db import sessao
 from app.nucleo import valores
-from app.nucleo.conversas import sessao_de, trava
-from app.nucleo.envio import enviar_modelo_meta, enviar_texto_fixo
+from app.nucleo.agenda import cancelar_agendamentos
+from app.nucleo.conversas import entrar_no_fluxo, fluxos, marcar_estado, sessao_de, trava
+from app.nucleo.envio import JanelaFechada, enviar_modelo_meta, enviar_texto_fixo
 from app.nucleo.modelos import Conversa
 from app.nucleo.pendencias import abrir_pendencia
 from app.nucleo.tempo import agora, janela_aberta
@@ -160,21 +163,110 @@ async def assumir(conversa_id: int, usuario: str) -> None:
             await s.commit()
 
 
+def _soltar(conversa: Conversa) -> None:
+    if conversa.com_coordenadora:
+        conversa.sofia_de_volta = True
+    conversa.com_coordenadora = False
+    conversa.assumida_por = None
+    conversa.coordenadora_desde = None
+    conversa.motivo_coordenadora = None
+
+
+async def _fechar_chamados(conversa_id: int, usuario: str, ate: datetime | None = None) -> None:
+    """Os chamados abertos da conversa (os abertos até `ate`, quando dado) fecham."""
+    from app.nucleo.pendencias import fechar_pendencia, listar_pendencias
+
+    for p in await listar_pendencias({"conversa_id": conversa_id, "tipo": "chamado_coordenadora"}):
+        if ate is None or p.aberta_em <= ate:
+            await fechar_pendencia(p.chave, "A conversa voltou para a Sofia.", usuario)
+
+
 async def devolver(conversa_id: int, usuario: str) -> None:
     """A conversa volta para a Sofia: a próxima resposta dela começa por
     `conversa.sofia_de_volta`. Os chamados abertos dela fecham."""
-    from app.nucleo.pendencias import fechar_pendencia, listar_pendencias
-
     async with sessao() as s:
         conversa = await s.get(Conversa, conversa_id)
         async with trava(conversa.telefone):
-            if conversa.com_coordenadora:
-                conversa.sofia_de_volta = True
-            conversa.com_coordenadora = False
-            conversa.assumida_por = None
-            conversa.coordenadora_desde = None
-            conversa.motivo_coordenadora = None
+            _soltar(conversa)
             await s.commit()
-    for p in await listar_pendencias({"conversa_id": conversa_id, "tipo": "chamado_coordenadora"}):
-        await fechar_pendencia(p.chave, "A conversa voltou para a Sofia.", usuario)
+    await _fechar_chamados(conversa_id, usuario)
     log.info("conversa %s devolvida à Sofia", conversa_id)
+
+
+IDENTIFICACAO = "identificacao"
+
+
+@dataclass(frozen=True)
+class Destino:
+    chave: str               # "identificacao" ou "<fluxo>:<etapa>"
+    fluxo: str | None
+    etapa: str | None
+    impedimento: str | None  # o que falta, para a coordenadora ler; None = pode
+    atual: bool              # é onde a conversa está agora
+
+
+def _opcoes(conversa: Conversa) -> list[tuple[Destino, bool]]:
+    """Os destinos, cada um com "a entrada manda mensagem na hora"."""
+    if conversa.modo != "venda":
+        return []
+    preso = next((m for f in fluxos().values() if (m := f.prende(conversa))), None)
+    opcoes = [(Destino(IDENTIFICACAO, None, None, preso,
+                       not conversa.fluxo and not conversa.etapa), False)]
+    for nome, f in fluxos().items():
+        for e in f.etapas(conversa):
+            opcoes.append((Destino(f"{nome}:{e.nome}", nome, e.nome, e.impedimento,
+                                   conversa.fluxo == nome and conversa.etapa == e.nome), e.fala))
+    return opcoes
+
+
+def destinos(conversa: Conversa) -> list[Destino]:
+    """As etapas em que a coordenadora pode pôr a conversa, na ordem do roteiro: a identificação e
+    as que cada fluxo diz. Só na venda."""
+    return [d for d, _ in _opcoes(conversa)]
+
+
+async def colocar_na_etapa(conversa_id: int, usuario: str, chave: str) -> None:
+    """A conversa volta para a Sofia na etapa escolhida, e a Sofia retoma pela abertura dela (a
+    mesma entrada de quando chega à etapa sozinha). Solta a pergunta pendente da etapa antiga; o
+    que a pessoa já disse e fez fica, menos na identificação, que recomeça do zero (o estado dos
+    fluxos fica). Na identificação nada sai agora: a Sofia retoma na próxima
+    mensagem da pessoa. `JanelaFechada` antes de mudar qualquer coisa, se a entrada fala e a janela
+    fechou; `ValueError` se o destino não existe ou está impedido. Um chamado que a própria entrada
+    abre (criança com menos de 11 anos no aviso) fica aberto, e a conversa volta à coordenadora."""
+    async with sessao() as s:
+        conversa = await s.get(Conversa, conversa_id)
+        async with trava(conversa.telefone):
+            await s.refresh(conversa)
+            momento = agora()
+            destino, fala = next(((d, f) for d, f in _opcoes(conversa) if d.chave == chave),
+                                 (None, False))
+            if destino is None:
+                raise ValueError("Essa etapa não existe para esta conversa.")
+            if destino.impedimento:
+                raise ValueError(destino.impedimento)
+            if fala and not janela_aberta(conversa.ultima_mensagem_pessoa):
+                raise JanelaFechada(f"conversa {conversa.id}")
+            _soltar(conversa)
+            conversa.pergunta_pendente = None
+            conversa.lembrete_enviado = False
+            nucleo = conversa.estado.setdefault("nucleo", {})
+            nucleo.pop("retomada_chamada", None)
+            await cancelar_agendamentos(conversa, "lembrete_geral")
+            for f in fluxos().values():
+                await f.largar_etapa(conversa)
+            if fala and conversa.sofia_de_volta:
+                await enviar_texto_fixo(conversa, "conversa.sofia_de_volta")
+                conversa.sofia_de_volta = False
+            if destino.fluxo is None:
+                nucleo.pop("procura", None)
+                nucleo.pop("identificacao", None)
+                await entrar_no_fluxo(conversa, None, "coordenadora")
+            else:
+                entrando = conversa.fluxo != destino.fluxo
+                if entrando:
+                    await entrar_no_fluxo(conversa, destino.fluxo, "coordenadora")
+                await fluxos()[destino.fluxo].ir_para(conversa, destino.etapa, entrando)
+            marcar_estado(conversa)
+            await s.commit()
+    await _fechar_chamados(conversa_id, usuario, momento)
+    log.info("conversa %s posta em %s por %s", conversa_id, chave, usuario)

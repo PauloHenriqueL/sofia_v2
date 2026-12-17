@@ -1,7 +1,7 @@
 """O fluxo de terapia, pela porta do núcleo (`docs/arquitetura.md`): venda, modo paciente e
 modo equipe (`regras/fluxos/terapia/`)."""
 
-from datetime import date, time
+from datetime import date, datetime, time
 
 from app.fluxos import ficha
 from app.fluxos.terapia import (acompanhamento, avisos, equipe, estado, faixas, fora, horario, mensalidades, paciente,
@@ -26,6 +26,15 @@ BOTOES_DO_PASSO = {
     "pagamento.forma": list(pagamento.FORMAS), "paciente.forma": list(pagamento.FORMAS),
     "dados.resumo": ["Tudo certo", "Corrigir"], "dados.quem_chama": ["Falar comigo"],
     "pagamento.recebido": ["Vamos lá"],
+}
+# A abertura de cada etapa: a mesma entrada de quando a conversa chega a ela sozinha.
+ENTRADAS = {
+    "aviso": venda.comecar, "descoberta": venda.comecar_descoberta,
+    "apresentacao": venda.apresentar, "decisao": venda.mostrar_decisao,
+    "objecoes": lambda conversa: nucleo.mudar_etapa(conversa, "objecoes"),
+    "fora": venda.opcoes_fora, "faixas": venda.perguntar_faixas,
+    "pagamento": pagamento.comecar, "dados": pagamento.pedir_dados,
+    "horario": horario.perguntar_disponibilidade,
 }
 
 # Os textos cujo nome o código escolhe na hora (versões e expressões condicionais): assim eles
@@ -61,6 +70,14 @@ nucleo.usar_textos(
 )
 
 
+def _da_identificacao(conversa) -> dict:
+    ident = (conversa.estado.get("nucleo") or {}).get("identificacao") or {}
+    dados = {"para_quem": ident.get("para_quem", "si")}
+    if ident.get("paciente") or ident.get("idade") is not None:
+        dados["paciente"] = {"como_chamar": ident.get("paciente"), "idade": ident.get("idade")}
+    return dados
+
+
 class Terapia:
     nome = "terapia"
 
@@ -71,15 +88,80 @@ class Terapia:
         return nucleo.texto(VOZ).disponivel
 
     async def ao_entrar(self, conversa, origem: str) -> None:
-        """Os dados da identificação passam ao estado da terapia, e a venda começa pelo aviso."""
-        t = estado.de(conversa)
-        ident = (conversa.estado.get("nucleo") or {}).get("identificacao") or {}
-        t["para_quem"] = ident.get("para_quem", "si")
-        if ident.get("paciente") or ident.get("idade") is not None:
-            t["paciente"] = {"como_chamar": ident.get("paciente"), "idade": ident.get("idade")}
-        estado.salvar(conversa)
+        """A venda começa pelo aviso."""
+        self.preparar(conversa)
         if conversa.modo == "venda":
             await venda.comecar(conversa)
+
+    def preparar(self, conversa) -> None:
+        """Os dados da identificação passam ao estado da terapia."""
+        estado.de(conversa).update(_da_identificacao(conversa))
+        estado.salvar(conversa)
+
+    # ------------------------------------------------------------ a coordenadora escolhe a etapa
+
+    def etapas(self, conversa) -> list[nucleo.Etapa]:
+        """As etapas do roteiro da venda. Impedida só a que cobraria o que a pessoa não escolheu,
+        cobraria de novo (inclusive as da venda, cujos botões de clínica e faixa levam ao
+        pagamento), marcaria sem pagamento ou sem os dados, ou marcaria de novo. Vindo de
+        fora da terapia, como ficará depois do `preparar` de `ir_para`."""
+        t = conversa.estado.get("terapia") or {}
+        if conversa.fluxo != self.nome:
+            t = {**t, **_da_identificacao(conversa)}
+        idade = estado.idade_paciente(t)
+        crianca = idade is not None and idade < 11
+        ja_pagou = self.prende(conversa)
+        reserva = t.get("reserva_ate")
+        sem_pagamento = None if ja_pagou else "o pagamento ainda não foi confirmado"
+        marcado = "o horário já foi marcado" if t.get("horario") else None
+        sem_dados = None if (t.get("dados") or {}).get("nome_completo") and idade is not None \
+            else "faltam o nome completo e a idade de quem vai ser atendido"
+        if ja_pagou:
+            cobranca = ja_pagou
+        elif not t.get("clinica"):
+            cobranca = "a pessoa ainda não escolheu a clínica"
+        elif t.get("faixa") in estado.FAIXAS and not (
+                reserva and datetime.fromisoformat(reserva) > nucleo.agora()):
+            cobranca = "a faixa escolhida não tem vaga reservada"
+        else:
+            cobranca = None
+        espera = estado.comeca_mais_adiante(t) and not t.get("desvio_feito")
+        return [
+            nucleo.Etapa("aviso", ja_pagou, not crianca),
+            nucleo.Etapa("descoberta", ja_pagou, estado.para_si(t)),
+            nucleo.Etapa("apresentacao", ja_pagou, True),
+            nucleo.Etapa("decisao", ja_pagou, True),
+            nucleo.Etapa("objecoes", ja_pagou, False),
+            nucleo.Etapa("fora", ja_pagou, True),
+            nucleo.Etapa("faixas", ja_pagou, True),
+            nucleo.Etapa("pagamento", cobranca, not crianca and not espera),
+            nucleo.Etapa("dados", sem_pagamento or marcado, True),
+            nucleo.Etapa("horario", sem_pagamento or sem_dados or marcado, True),
+        ]
+
+    def prende(self, conversa) -> str | None:
+        """Quem já pagou não volta à venda nem à identificação (decisão do Victor)."""
+        t = conversa.estado.get("terapia") or {}
+        if (t.get("pagamento") or {}).get("confirmado"):
+            return "o pagamento já foi confirmado"
+        if t.get("comprovante_em_conferencia"):
+            return "o comprovante do pagamento está em conferência"
+        return None
+
+    async def largar_etapa(self, conversa) -> None:
+        """A pergunta pendente da etapa sai: o passo, as opções e os botões dela, a formulação
+        à espera do [É isso] e os relógios da etapa. A escolha, a reserva e o pagamento ficam."""
+        t = estado.de(conversa)
+        for campo in ("passo", "opcoes", "botoes_de", "formulacao_proposta"):
+            t.pop(campo, None)
+        estado.salvar(conversa)
+        for tipo in ("retomada_venda", "verificar_faixa", "lembrete_pagamento", "pagou_e_parou"):
+            await nucleo.cancelar_agendamentos(conversa, tipo)
+
+    async def ir_para(self, conversa, etapa: str, entrando: bool) -> None:
+        if entrando:
+            self.preparar(conversa)
+        await ENTRADAS[etapa](conversa)
 
     # ------------------------------------------------------------ o que o modelo recebe
 

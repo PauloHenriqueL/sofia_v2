@@ -34,14 +34,16 @@ def clinica_e_faixa(t: dict) -> tuple[str, str]:
 
 
 async def agendar_lembrete(conversa) -> None:
-    """Um só, pela regra das 23 horas; nas faixas, no máximo às 18h do dia em que a reserva vence."""
+    """Um só, pela regra das 23 horas; nas faixas, no máximo às 18h do dia em que a reserva vence.
+    O que já passou (a última mensagem da pessoa é antiga) não sai."""
     t = estado.de(conversa)
     await nucleo.cancelar_agendamentos(conversa, "lembrete_pagamento")
     quando = nucleo.regra_das_23_horas(conversa.ultima_mensagem_pessoa or nucleo.agora())
     if t.get("reserva_ate"):
         limite = nucleo.no_dia(datetime.fromisoformat(t["reserva_ate"]).date(), time(18))
         quando = min(quando, limite)
-    await nucleo.agendar(conversa, quando, "lembrete_pagamento", {"passo": t.get("passo")})
+    if quando > nucleo.agora():
+        await nucleo.agendar(conversa, quando, "lembrete_pagamento", {"passo": t.get("passo")})
 
 
 async def comecar(conversa) -> bool:
@@ -151,11 +153,13 @@ async def pago(conversa) -> bool:
 
 
 async def olhar_pagamento(conversa, seguir) -> None:
-    """Enquanto a conversa espera o pagamento, o código confere de minuto em minuto na primeira
-    hora e depois a cada 15 minutos, até a reserva vencer ou passar um dia."""
+    """Enquanto há mensalidade gerada e não paga (nem em conferência, que tem a sua), o código
+    confere de minuto em minuto na primeira hora e depois a cada 15 minutos, até passar um dia,
+    em qualquer etapa da terapia; fora dela (a conversa foi para outro fluxo), para."""
     t = estado.de(conversa)
-    if t.get("passo") not in ("pagamento.link", "pagamento.dados_pagador") or \
-            (t.get("pagamento") or {}).get("confirmado"):
+    cobranca = t.get("pagamento") or {}
+    if conversa.fluxo != "terapia" or not cobranca.get("mensalidade") or \
+            cobranca.get("confirmado") or t.get("comprovante_em_conferencia"):
         return
     if await pago(conversa):
         await confirmar(conversa, seguir)
@@ -317,16 +321,17 @@ async def mandar_resumo(conversa) -> None:
 
 async def agendar_sem_resposta(conversa) -> None:
     """Pagou e não terminou: um lembrete pela regra das 23 horas; 24 horas depois dele (ou do
-    `pagamento_recebido`), pendência da coordenadora."""
+    `pagamento_recebido`, ou de agora, quando a hora do lembrete já passou), pendência da
+    coordenadora."""
     t = estado.de(conversa)
     await nucleo.cancelar_agendamentos(conversa, "pagou_e_parou")
-    if t.get("passo") == "pagamento.recebido":
+    lembrete = nucleo.regra_das_23_horas(conversa.ultima_mensagem_pessoa or nucleo.agora())
+    if t.get("passo") == "pagamento.recebido" or lembrete <= nucleo.agora():
         await nucleo.agendar(conversa, nucleo.agora() + timedelta(hours=24), "pagou_e_parou",
-                             {"passo": t["passo"], "fase": "coordenadora"})
+                             {"passo": t.get("passo"), "fase": "coordenadora"})
         return
-    await nucleo.agendar(conversa, nucleo.regra_das_23_horas(
-        conversa.ultima_mensagem_pessoa or nucleo.agora()), "pagou_e_parou",
-        {"passo": t.get("passo"), "fase": "lembrete"})
+    await nucleo.agendar(conversa, lembrete, "pagou_e_parou",
+                         {"passo": t.get("passo"), "fase": "lembrete"})
 
 
 async def pagou_e_parou(conversa, dados: dict) -> None:

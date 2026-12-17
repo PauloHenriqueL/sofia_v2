@@ -33,14 +33,18 @@ def outra(t: dict, nome: str) -> str:
 
 async def agendar_retomadas(conversa) -> None:
     """Contadas da última mensagem da pessoa: a primeira 40 min depois; a segunda (ou o lembrete
-    das objeções e do caminho do valor) pela regra das 23 horas."""
+    das objeções e do caminho do valor) pela regra das 23 horas. A que já passou (a
+    coordenadora pôs a conversa na etapa bem depois da última mensagem) não sai."""
     base = conversa.ultima_mensagem_pessoa or nucleo.agora()
     await nucleo.cancelar_agendamentos(conversa, "retomada_venda")
     dados = {"etapa": conversa.etapa, "base": base.isoformat()}
-    if conversa.etapa == "decisao" and not estado.de(conversa).get("retomada_1_feita"):
-        await nucleo.agendar(conversa, base + timedelta(minutes=nucleo.valor("retomada_1_minutos")),
-                             "retomada_venda", {**dados, "qual": 1})
-    await nucleo.agendar(conversa, nucleo.regra_das_23_horas(base), "retomada_venda", {**dados, "qual": 2})
+    primeira = base + timedelta(minutes=nucleo.valor("retomada_1_minutos"))
+    if conversa.etapa == "decisao" and not estado.de(conversa).get("retomada_1_feita") \
+            and primeira > nucleo.agora():
+        await nucleo.agendar(conversa, primeira, "retomada_venda", {**dados, "qual": 1})
+    segunda = nucleo.regra_das_23_horas(base)
+    if segunda > nucleo.agora():
+        await nucleo.agendar(conversa, segunda, "retomada_venda", {**dados, "qual": 2})
 
 
 async def retomada(conversa, dados: dict) -> None:
@@ -102,13 +106,18 @@ async def escolha_do_aviso(conversa, botao: str, escrito: str | None = None) -> 
     await nucleo.registrar_evento(conversa, "aviso", {"botao": botao, "versao": versao,
                                                       "escrito": bool(escrito)})
     if botao == "Pode perguntar":
-        await nucleo.mudar_etapa(conversa, "descoberta")
-        t["data_descoberta"] = nucleo.agora().date().isoformat()
-        estado.salvar(conversa)
-        if estado.para_si(t):
-            await enviar_texto_fixo(conversa, "descoberta.nota_geral")
+        await comecar_descoberta(conversa)
     else:
         await apresentar(conversa)
+
+
+async def comecar_descoberta(conversa) -> None:
+    t = estado.de(conversa)
+    await nucleo.mudar_etapa(conversa, "descoberta")
+    t["data_descoberta"] = nucleo.agora().date().isoformat()
+    estado.salvar(conversa)
+    if estado.para_si(t):
+        await enviar_texto_fixo(conversa, "descoberta.nota_geral")
 
 
 async def registrar_nota(conversa, nota: int, qual: str) -> None:

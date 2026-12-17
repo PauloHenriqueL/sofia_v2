@@ -166,6 +166,16 @@ está em `docs/revisao-dos-89-itens.md`.
 34. **Nome completo nos dados, com a idade já dita** (16/12, Paulo): o pedido fica só com o
     nome, em texto próprio: "Me passa o seu nome completo?" (`dados.abertura_so_nome`, para si)
     e "Me passa o nome completo de {{paciente}}?" (`dados.abertura_outra_pessoa_so_nome`).
+35. **A coordenadora põe a Sofia em qualquer etapa da venda** (17/12, Victor): na tela da
+    conversa, o "Trocar" da célula Etapa devolve a conversa à Sofia na etapa escolhida, e ela
+    retoma na hora pela abertura da etapa (os mesmos textos fixos de quando chega lá sozinha;
+    antes, `conversa.sofia_de_volta`, se a conversa estava com a coordenadora). Na identificação
+    nada sai: o que a pessoa já tinha dito é apagado e a Sofia pergunta do zero na próxima
+    mensagem. Só no modo venda; modo e fluxo não se trocam à mão (o fluxo vai junto com a
+    etapa). Uma etapa só fica impedida quando a Sofia quebraria ou diria algo falso (pagamento
+    sem clínica escolhida, dados sem pagamento, horário sem dados). Quem já pagou não volta à
+    identificação nem às etapas da venda, para não ser cobrado de novo. O "Devolver à Sofia"
+    continua como era: devolve na etapa em que estava, sem falar.
 
 ## Em aberto
 

@@ -63,7 +63,27 @@ document.addEventListener("submit", (evento) => {
   if (pergunta && !confirm(pergunta)) evento.preventDefault();
 });
 
+document.addEventListener("click", (evento) => {
+  const dica = evento.target.closest(".dica");
+  document.querySelectorAll(".dica[data-aberta]").forEach((d) => d !== dica && delete d.dataset.aberta);
+  if (dica) dica.toggleAttribute("data-aberta");
+
+  const abrir = evento.target.closest("[data-abrir]");
+  if (abrir) {
+    const dialogo = document.getElementById(abrir.dataset.abrir);
+    dialogo.addEventListener("close", () => abrir.focus(), { once: true });
+    dialogo.showModal();
+  }
+  if (evento.target.matches("dialog") || evento.target.closest("[data-fechar]")) evento.target.closest("dialog").close();
+});
+
+document.addEventListener("focusout", (evento) => evento.target.closest(".dica")?.removeAttribute("data-calada"));
+
 document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") {
+    document.querySelectorAll(".dica[data-aberta]").forEach((d) => delete d.dataset.aberta);
+    document.activeElement.closest(".dica")?.toggleAttribute("data-calada", true);
+  }
   const caixa = evento.target.closest(".escrever textarea");
   if (caixa && evento.key === "Enter" && !evento.shiftKey && caixa.value.trim()) {
     evento.preventDefault();

@@ -147,10 +147,12 @@ async def _abrir(request: Request, conversa_id: int, usuario: Usuario, motivo: s
         s.add(Acesso(usuario_id=usuario.id, conversa_id=conversa_id, motivo=motivo))
         await s.commit()
     pendencias = await nucleo.listar_pendencias({"aberta": True, "conversa_id": conversa_id})
-    aviso = ("erro", "Não foi enviada: a pessoa não escreve há mais de 24 horas, e o WhatsApp só deixa "
-                     "responder dentro dessa janela.") if request.query_params.get("janela_fechada") else None
-    return await pagina(request, "conversa.html", usuario, "conversas", conversa=conversa, aviso=aviso,
-                        mensagens=mensagens, pendencias=pendencias, **rotulos.estado(conversa))
+    janela = rotulos.JANELA_FECHADA.get(request.query_params.get("janela_fechada", ""))
+    trocada = rotulos.etapa_trocada(conversa) if request.query_params.get("etapa_trocada") else None
+    aviso = ("erro", janela) if janela else ("ok", trocada) if trocada else None
+    return await pagina(request, "conversa.html", usuario, "conversas", conversa=conversa,
+                        aviso=aviso, mensagens=mensagens, pendencias=pendencias,
+                        destinos=rotulos.destinos(nucleo.destinos(conversa)), **rotulos.estado(conversa))
 
 
 @router.get("/painel/conversas/{conversa_id}")
@@ -192,8 +194,20 @@ async def escrever(conversa_id: int, texto: str = Form(), usuario: Usuario = Dep
     try:
         await nucleo.enviar_como_coordenadora(conversa_id, usuario.login, texto.replace("\r\n", "\n"))
     except nucleo.JanelaFechada:
-        return _ir(f"/painel/conversas/{conversa_id}?janela_fechada=1")
+        return _ir(f"/painel/conversas/{conversa_id}?janela_fechada=mensagem")
     return _ir(f"/painel/conversas/{conversa_id}")
+
+
+@router.post("/painel/conversas/{conversa_id}/etapa")
+async def por_na_etapa(conversa_id: int, destino: str = Form(), usuario: Usuario = Depends(usuario_atual)):
+    await _liberada_ou_403(conversa_id, usuario)
+    try:
+        await nucleo.colocar_na_etapa(conversa_id, usuario.login, destino)
+    except nucleo.JanelaFechada:
+        return _ir(f"/painel/conversas/{conversa_id}?janela_fechada=etapa")
+    except ValueError as erro:
+        raise HTTPException(400, str(erro))
+    return _ir(f"/painel/conversas/{conversa_id}?etapa_trocada=1")
 
 
 # ---------------------------------------------------------------- pendências

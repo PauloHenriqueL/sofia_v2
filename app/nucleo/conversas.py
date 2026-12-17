@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import time
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_object_session
@@ -23,6 +23,13 @@ log = logging.getLogger(__name__)
 RESUMO_FLUXO_NAO_PRONTO = "sistema/resumo_fluxo_nao_pronto"
 ESPERA_DA_TRAVA = 30
 usar_textos(RESUMO_FLUXO_NAO_PRONTO)
+
+
+class Etapa(NamedTuple):
+    """Uma etapa em que a coordenadora pode pôr a conversa."""
+    nome: str
+    impedimento: str | None  # o que falta, para a coordenadora ler; None = pode
+    fala: bool               # a entrada manda mensagem na hora
 
 
 class Fluxo(Protocol):
@@ -41,6 +48,10 @@ class Fluxo(Protocol):
     def resumo(self, conversa: Conversa) -> str: ...
     def pronto(self) -> bool: ...
     async def ao_apagar(self, conversa_id: int) -> None: ...
+    def etapas(self, conversa: Conversa) -> list[Etapa]: ...
+    def prende(self, conversa: Conversa) -> str | None: ...
+    async def largar_etapa(self, conversa: Conversa) -> None: ...
+    async def ir_para(self, conversa: Conversa, etapa: str, entrando: bool) -> None: ...
 
 
 _fluxos: dict[str, Fluxo] = {}
@@ -129,9 +140,7 @@ async def mudar_fluxo(conversa: Conversa, fluxo: str, origem: str) -> None:
     até a equipe escrever, decisão 24) vai para a coordenadora."""
     from app.nucleo.coordenadora import chamar_coordenadora
 
-    conversa.fluxo = fluxo
-    conversa.etapa = None
-    await registrar_evento(conversa, "fluxo", {"origem": origem})
+    await entrar_no_fluxo(conversa, fluxo, origem)
     destino = _fluxos.get(fluxo)
     if destino is None or not destino.pronto():
         log.info("conversa %s: fluxo %s não está pronto; vai para a coordenadora",
@@ -140,3 +149,10 @@ async def mudar_fluxo(conversa: Conversa, fluxo: str, origem: str) -> None:
         await chamar_coordenadora(conversa, "outro", resumo)
         return
     await destino.ao_entrar(conversa, origem)
+
+
+async def entrar_no_fluxo(conversa: Conversa, fluxo: str | None, origem: str) -> None:
+    """A conversa passa ao fluxo (None: a identificação), ainda sem etapa."""
+    conversa.fluxo = fluxo
+    conversa.etapa = None
+    await registrar_evento(conversa, "fluxo", {"origem": origem})

@@ -10,6 +10,53 @@ FUSO = ZoneInfo("America/Sao_Paulo")
 
 MODOS = {"venda": "Venda", "paciente": "Paciente", "equipe": "Equipe"}
 
+FLUXOS = {"terapia": "Terapia", "neuro": "Avaliação neuropsicológica", "parceiros": "Parceiros"}
+
+ETAPAS = {
+    "identificacao": "Identificação",
+    "qual_atendimento": "Qual atendimento",
+    "aviso": "Aviso",
+    "descoberta": "Descoberta",
+    "apresentacao": "Apresentação",
+    "decisao": "Decisão",
+    "objecoes": "Objeções",
+    "fora": "Fora da Allos",
+    "faixas": "Faixas de valor",
+    "fila": "Fila da faixa",
+    "pagamento": "Pagamento",
+    "dados": "Dados",
+    "horario": "Horário",
+    "marcado": "Horário marcado",
+    "pos_sessao": "Depois da primeira sessão",
+    "sessenta": "Contato dos 60 dias",
+    "em_terapia": "Em terapia",
+    "neuro": "Avaliação neuropsicológica",
+    "parceiros": "Parceiros",
+}
+
+O_QUE_FAZ = {
+    "identificacao": "Pergunta o nome, o que a pessoa procura e para quem.",
+    "aviso": "Avisa que é uma IA e pergunta se a pessoa topa algumas perguntas ou prefere ir direto ao horário.",
+    "descoberta": "Entende o que trouxe a pessoa, com as notas e a formulação do problema.",
+    "apresentacao": "Apresenta a Allos e a nota do Google e pergunta se a pessoa quer ver as opções.",
+    "decisao": "Mostra as duas clínicas, com os valores, para a pessoa escolher.",
+    "objecoes": "Responde dúvidas e resistências com os Fatos da Allos e os argumentos.",
+    "fora": "Diz que ajuda a achar a melhor opção, mesmo fora da Allos, e pergunta o motivo.",
+    "faixas": "Pergunta qual valor cabe, entre as faixas, e confere se há vaga.",
+    "pagamento": "Diz o valor, pergunta a forma de pagamento e manda o link.",
+    "dados": "Pede os dados que faltam para o cadastro e confirma num resumo.",
+    "horario": "Pergunta a disponibilidade e oferece até três horários livres.",
+    "neuro": "Explica a avaliação, tira dúvidas e convida para o encontro de apresentação com a diretora.",
+    "parceiros": "Confirma o vínculo com a instituição parceira e apresenta o benefício.",
+}
+
+JANELA_FECHADA = {
+    "mensagem": "Não foi enviada: a pessoa não escreve há mais de 24 horas, e o WhatsApp só deixa "
+                "responder dentro dessa janela.",
+    "etapa": "A Sofia não foi posta na etapa: a pessoa não escreve há mais de 24 horas, e o WhatsApp só "
+             "deixa a Sofia escrever dentro dessa janela. Nada mudou na conversa.",
+}
+
 MOTIVOS = {
     "crise": "Crise",
     "pedido_humano": "Pediu uma pessoa",
@@ -129,10 +176,47 @@ def legivel(dados: dict | None, sem: tuple | list = ()) -> list[tuple[str, str]]
             if k not in sem and v not in (None, "", [], {})]
 
 
-FILTROS = {"telefone": telefone, "quando": quando, "dia": dia, "hora": hora, "legivel": legivel}
+def fluxo(conversa) -> str:
+    return FLUXOS.get(conversa.fluxo, conversa.fluxo) if conversa.fluxo else "A definir"
+
+
+def _nome_da_etapa(etapa: str | None) -> str:
+    return ETAPAS.get(etapa, _nome_do_campo(etapa)) if etapa else ETAPAS["identificacao"]
+
+
+def etapa(conversa) -> str:
+    """Sem fluxo, a conversa está na identificação; com fluxo e sem etapa (paciente, equipe), não há
+    etapa do roteiro."""
+    if not conversa.etapa and conversa.fluxo:
+        return "—"
+    return _nome_da_etapa(conversa.etapa)
+
+
+def etapa_trocada(conversa) -> str | None:
+    """O aviso depois de pôr a Sofia numa etapa, pelo estado em que a conversa ficou: se a abertura
+    da etapa devolveu a conversa à coordenadora, não há aviso (a faixa de situação explica)."""
+    if conversa.com_coordenadora or conversa.assumida_por:
+        return None
+    if not conversa.fluxo:
+        return "A Sofia volta pela identificação quando a pessoa escrever."
+    return f"A Sofia retomou em {etapa(conversa)}."
+
+
+FILTROS = {"telefone": telefone, "quando": quando, "dia": dia, "hora": hora, "legivel": legivel,
+           "fluxo": fluxo, "etapa": etapa}
 
 
 # ---------------------------------------------------------------- conversa
+
+def destinos(lista) -> list[tuple[str, list[tuple]]]:
+    """Os destinos do núcleo agrupados por fluxo, cada um com o nome e o que a Sofia faz ali."""
+    grupos: dict[str, list] = {}
+    for d in lista:
+        titulo = FLUXOS.get(d.fluxo, d.fluxo) if d.fluxo else ETAPAS["identificacao"]
+        chave = d.etapa or "identificacao"
+        grupos.setdefault(titulo, []).append((d, _nome_da_etapa(d.etapa), O_QUE_FAZ.get(chave)))
+    return list(grupos.items())
+
 
 def estado(conversa) -> dict:
     """O card do estado: as colunas do núcleo e os campos de cada fluxo."""
@@ -140,8 +224,8 @@ def estado(conversa) -> dict:
         ("Nome", valor_legivel(conversa.nome)),
         ("Nome no WhatsApp", valor_legivel(conversa.nome_perfil)),
         ("Modo", MODOS.get(conversa.modo, conversa.modo)),
-        ("Fluxo", valor_legivel(conversa.fluxo)),
-        ("Etapa", valor_legivel(conversa.etapa)),
+        ("Fluxo", fluxo(conversa)),
+        ("Etapa", etapa(conversa)),
         ("Origem", valor_legivel(conversa.origem)),
         ("Última mensagem da pessoa", quando(conversa.ultima_mensagem_pessoa)),
         ("Com a coordenadora", MOTIVOS.get(conversa.motivo_coordenadora, conversa.motivo_coordenadora or "sim")
