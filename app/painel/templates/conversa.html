@@ -1,32 +1,14 @@
 {% extends "base.html" %}
 {% block titulo %}{{ conversa.nome or conversa.nome_perfil or "Conversa" }}{% endblock %}
-{% block conteudo %}
-{% set minha = conversa.assumida_por == usuario.login %}
-<header class="cabeca">
-  <div>
-    <a class="voltar" href="/painel/conversas">{{ icone("voltar") }}Conversas</a>
-    <h1>{{ conversa.nome or conversa.nome_perfil or "Sem nome" }}</h1>
-  </div>
-  <div class="acoes">
-    {% if not minha %}
-    <form method="post" action="/painel/conversas/{{ conversa.id }}/assumir"{% if conversa.assumida_por %} data-confirmar="A conversa está com {{ nomes.get(conversa.assumida_por, conversa.assumida_por) }}. Assumir mesmo assim?"{% endif %}>
-      <button class="botao">{{ icone("assumir") }}Assumir</button>
-    </form>
-    {% endif %}
-    {% if conversa.com_coordenadora or conversa.assumida_por %}
-    <form method="post" action="/painel/conversas/{{ conversa.id }}/devolver" data-confirmar="Devolver a conversa à Sofia? Ela volta a responder a pessoa.">
-      <button class="botao botao--linha">{{ icone("devolver") }}Devolver à Sofia</button>
-    </form>
-    {% endif %}
-  </div>
-</header>
-{% macro rotulo(chave, nome) %}
-<dt><button type="button" class="dica" aria-describedby="dica-{{ chave }}">{{ nome }}<span class="dica__sinal" aria-hidden="true">?</span></button><span class="dica__balao" id="dica-{{ chave }}" role="tooltip">{{ caller() }}</span></dt>
+{% block classe_corpo %}tela-conversa sem-navegacao{% endblock %}
+{% macro rotulo(prefixo, chave, nome) %}
+<dt><button type="button" class="dica" aria-describedby="{{ prefixo }}dica-{{ chave }}">{{ nome }}<span class="dica__sinal" aria-hidden="true">?</span></button><span class="dica__balao" id="{{ prefixo }}dica-{{ chave }}" role="tooltip">{{ caller() }}</span></dt>
 {% endmacro %}
+{% macro tira(prefixo="") %}
 <dl class="tira">
   <div><dt>Telefone</dt><dd class="mono">{{ conversa.telefone | telefone }}</dd></div>
   <div>
-    {% call rotulo("modo", "Modo") %}Quem a pessoa é para a Sofia.
+    {% call rotulo(prefixo, "modo", "Modo") %}Quem a pessoa é para a Sofia.
       <span><b>Venda:</b> ainda não está em atendimento; a Sofia descobre o que ela procura e conduz até ela começar (na terapia, até o primeiro horário).</span>
       <span><b>Paciente:</b> o número tem ficha em atendimento no Hamilton; a Sofia cuida de troca de terapeuta, pagamento e acompanhamento.</span>
       <span><b>Equipe:</b> o número é de terapeuta, supervisão ou coordenação.</span>
@@ -34,14 +16,59 @@
     <dd>{{ modos.get(conversa.modo, conversa.modo) }}</dd>
   </div>
   <div>
-    {% call rotulo("fluxo", "Fluxo") %}O serviço de que a conversa trata: terapia, avaliação neuropsicológica ou parceiros (quem tem o atendimento pago, no todo ou em parte, por uma instituição parceira). Enquanto a Sofia ainda não sabe, fica “A definir” e a conversa está na identificação. Paciente e equipe ficam sempre na terapia.{% endcall %}
+    {% call rotulo(prefixo, "fluxo", "Fluxo") %}O serviço de que a conversa trata: terapia, avaliação neuropsicológica ou parceiros (quem tem o atendimento pago, no todo ou em parte, por uma instituição parceira). Enquanto a Sofia ainda não sabe, fica “A definir” e a conversa está na identificação. Paciente e equipe ficam sempre na terapia.{% endcall %}
     <dd>{{ conversa | fluxo }}</dd>
   </div>
   <div>
-    {% call rotulo("etapa", "Etapa") %}O ponto do roteiro em que a conversa está. É a etapa que define o que a Sofia pergunta, quais textos e botões ela pode mandar e qual lembrete sai se a pessoa sumir.{% endcall %}
+    {% call rotulo(prefixo, "etapa", "Etapa") %}O ponto do roteiro em que a conversa está. É a etapa que define o que a Sofia pergunta, quais textos e botões ela pode mandar e qual lembrete sai se a pessoa sumir.{% endcall %}
     <dd class="tira__etapa"><span>{{ conversa | etapa }}</span>{% if destinos %}<button type="button" class="botao botao--linha botao--mini" data-abrir="trocar-etapa">Trocar</button>{% endif %}</dd>
   </div>
 </dl>
+{% endmacro %}
+{% macro estado() %}
+<h2 class="faixa">Estado da conversa</h2>
+<dl class="celulas">
+  {% for rotulo, valor in estado_nucleo %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+</dl>
+{% for fluxo, campos in estado_fluxos %}
+<h3 class="faixa">{{ fluxo }}</h3>
+{% if campos %}
+<dl class="celulas">{% for rotulo, valor in campos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
+{% else %}
+<p class="nota">Nada registrado.</p>
+{% endif %}
+{% endfor %}
+{% if pendencias %}
+<h2 class="faixa">Pendências abertas <span>{{ pendencias | length }}</span></h2>
+{% for p in pendencias %}<p class="pendencia"><strong>{{ p.descricao }}</strong>{{ quem.get(p.quem, p.quem) }}{% if p.prazo %} · prazo <time>{{ p.prazo | quando }}</time>{% endif %}</p>{% endfor %}
+<a class="ligacao" href="/painel/pendencias">Ver pendências{{ icone("seta") }}</a>
+{% endif %}
+{% endmacro %}
+{% block conteudo %}
+{% set minha = conversa.assumida_por == usuario.login %}
+<header class="cabeca">
+  <div>
+    <a class="voltar" href="/painel/conversas">{{ icone("voltar") }}<span>Conversas</span></a>
+    <h1>{{ conversa.nome or conversa.nome_perfil or "Sem nome" }}</h1>
+  </div>
+  <div class="acoes">
+    {% if not minha %}
+    <form method="post" action="/painel/conversas/{{ conversa.id }}/assumir"{% if conversa.assumida_por %} data-confirmar="A conversa está com {{ nomes.get(conversa.assumida_por, conversa.assumida_por) }}. Assumir mesmo assim?"{% endif %}>
+      <button class="botao">{{ icone("assumir") }}<span>Assumir</span></button>
+    </form>
+    {% endif %}
+    {% if conversa.com_coordenadora or conversa.assumida_por %}
+    <form method="post" action="/painel/conversas/{{ conversa.id }}/devolver" data-confirmar="Devolver a conversa à Sofia? Ela volta a responder a pessoa.">
+      <button class="botao botao--linha">{{ icone("devolver") }}<span>Devolver à Sofia</span></button>
+    </form>
+    {% endif %}
+  </div>
+  <button type="button" class="resumo" data-abrir="detalhes">
+    <span>{{ [modos.get(conversa.modo, conversa.modo), conversa | fluxo, conversa | etapa] | reject("equalto", "—") | join(" · ") }}</span>
+    <span class="resumo__acao">Detalhes{{ icone("seta") }}</span>
+  </button>
+</header>
+{{ tira() }}
 {% if destinos %}
 <dialog class="dialogo" id="trocar-etapa" aria-labelledby="trocar-etapa-titulo">
   <form method="post" action="/painel/conversas/{{ conversa.id }}/etapa">
@@ -73,6 +100,13 @@
   </form>
 </dialog>
 {% endif %}
+<dialog class="dialogo" id="detalhes" aria-labelledby="detalhes-titulo">
+  <form method="dialog">
+    <div class="dialogo__cabeca"><h2 id="detalhes-titulo">Detalhes da conversa</h2></div>
+    <div class="dialogo__corpo">{{ tira("detalhes-") }}{{ estado() }}</div>
+    <div class="dialogo__pe"><button class="botao botao--linha">Fechar</button></div>
+  </form>
+</dialog>
 <div class="conversa">
   <section class="diario" aria-label="Mensagens">
     {% if conversa.com_coordenadora and conversa.motivo_coordenadora == "crise" %}
@@ -86,30 +120,12 @@
     {% if minha %}
     <form class="escrever" method="post" action="/painel/conversas/{{ conversa.id }}/escrever">
       <textarea class="entrada" name="texto" rows="2" placeholder="Escreva para a pessoa" aria-label="Mensagem" required></textarea>
-      <button class="botao">{{ icone("enviar") }}Responder</button>
+      <button class="botao">{{ icone("enviar") }}<span>Responder</span></button>
     </form>
     {% elif not conversa.assumida_por %}
     <p class="escrever-nota">Para escrever à pessoa, assuma a conversa.</p>
     {% endif %}
   </section>
-  <aside class="lado">
-    <h2 class="faixa">Estado da conversa</h2>
-    <dl class="celulas">
-      {% for rotulo, valor in estado_nucleo %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
-    </dl>
-    {% for fluxo, campos in estado_fluxos %}
-    <h3 class="faixa">{{ fluxo }}</h3>
-    {% if campos %}
-    <dl class="celulas">{% for rotulo, valor in campos %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>
-    {% else %}
-    <p class="nota">Nada registrado.</p>
-    {% endif %}
-    {% endfor %}
-    {% if pendencias %}
-    <h2 class="faixa">Pendências abertas <span>{{ pendencias | length }}</span></h2>
-    {% for p in pendencias %}<p class="pendencia"><strong>{{ p.descricao }}</strong>{{ quem.get(p.quem, p.quem) }}{% if p.prazo %} · prazo <time>{{ p.prazo | quando }}</time>{% endif %}</p>{% endfor %}
-    <a class="ligacao" href="/painel/pendencias">Ver pendências{{ icone("seta") }}</a>
-    {% endif %}
-  </aside>
+  <aside class="lado">{{ estado() }}</aside>
 </div>
 {% endblock %}

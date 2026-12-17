@@ -202,9 +202,9 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .dialogo[open] { display: flex; animation: abrir .18s ease-out; }
 .dialogo::backdrop { background: rgba(59, 51, 45, .32); }
 @keyframes abrir { from { opacity: 0; transform: translateY(8px); } }
-.dialogo form { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.dialogo > * { display: flex; flex-direction: column; width: 100%; min-height: 0; }
 .dialogo__cabeca { padding: 18px var(--margem) 14px; border-bottom: 1px solid var(--linha-forte); }
-.dialogo h2 { font: 600 20px/1.2 var(--cond); }
+.dialogo__cabeca h2 { font: 600 20px/1.2 var(--cond); }
 .dialogo__cabeca p { margin-top: 6px; color: var(--tinta-2); font-size: 13.5px; }
 .dialogo__corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dialogo fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -219,6 +219,7 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .destino strong { font-weight: 600; }
 .destino__atual { margin-left: 6px; padding: 0 5px; border: 1px solid var(--laranja); border-radius: 2px; font: 500 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--laranja-tinta); vertical-align: 1px; }
 .destino__impedimento { font-size: 13px; color: var(--erro); }
+.resumo { display: none; }
 .dialogo__pe { display: flex; justify-content: flex-end; gap: 8px; padding: 12px var(--margem); border-top: 1px solid var(--linha-forte); background: var(--papel-2); }
 
 /* Motivo do acesso */
@@ -392,9 +393,11 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .mais__lista a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 var(--margem); border-top: 0; border-left: 3px solid transparent; border-bottom: 1px solid var(--linha); font: 400 15px var(--sans); text-align: left; }
   .mais__lista a[aria-current="page"] { border-left-color: var(--laranja); }
   .barra-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px var(--margem); border-bottom: 1px solid var(--linha); background: var(--papel-2); }
-  .barra-topo .marca { padding: 0; border: 0; }
+  .barra-topo .marca { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; }
   .barra-topo .acoes { flex-wrap: nowrap; }
-  .barra-topo .botao { padding: 0 10px; font-weight: 500; }
+  .barra-topo .botao { width: 44px; padding: 0; }
+  .barra-topo .botao span, .tela-conversa .voltar span, .escrever .botao span,
+  .tela-conversa .cabeca .acoes:has(form + form) .botao span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .barra-topo .sair { width: 44px; }
   main { padding-bottom: 96px; }
   h1 { font-size: 24px; }
@@ -402,7 +405,9 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .historico summary { align-items: center; }
   .cabeca { padding-top: 16px; }
   .cabeca .acoes, .cabeca .filtros { width: 100%; }
+  .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .filtros a { flex: 1 0 auto; justify-content: center; min-height: 44px; }
+  .entrada, .busca input { font-size: 16px; }
   .busca { max-width: none; }
   .reg--cab { display: none; }
   .reg { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-top: 10px; padding-bottom: 10px; }
@@ -419,18 +424,32 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .diario { height: max(560px, calc(100vh - 64px - env(safe-area-inset-bottom))); height: max(560px, calc(100svh - 64px - env(safe-area-inset-bottom))); }
   .tira > div:nth-child(even) .dica__balao { left: auto; right: var(--margem); }
   .tira > div:nth-child(odd) .dica__balao { left: var(--margem); right: auto; }
-  .botao--mini { min-height: 36px; }
+  .botao--mini { min-height: 44px; margin: 0; }
+  .dica { position: relative; }
+  .dica::after { content: ""; position: absolute; inset: -15px -8px; }
   .dialogo { width: 100%; max-width: 100%; max-height: 92svh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 8px 8px 0 0; }
   .destino { padding-top: 11px; padding-bottom: 11px; }
   .dialogo__pe { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .dialogo__pe .botao { flex: 1; }
-  .ent { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
-  .ent time { grid-column: 2; grid-row: 1; }
-  .ent b { grid-column: 1; grid-row: 1; }
+  .ent { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 8px var(--margem) 10px; }
+  .ent time { grid-column: 2; grid-row: 1; font-size: 11px; }
+  .ent b { grid-column: 1; grid-row: 1; font: 500 11px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .ent > div, .ent > .digitando__pontos { grid-column: 1 / -1; }
-  .ent__botao { min-height: 44px; }
-  .escrever { padding-top: 10px; padding-bottom: 10px; }
-  .escrever textarea { min-height: 82px; max-height: 25svh; }
+  .ent__texto { font-size: 16px; }
+  .ent--sofia, .ent--coordenadora { margin-left: 32px; border-left: 1px solid var(--linha); }
+  .ent--sofia { background: var(--papel-2); }
+  .ent--sofia b { color: var(--tinta-3); }
+  .ent--sofia .ent__texto { color: var(--tinta); }
+  .ent--coordenadora { background: var(--laranja-claro); border-left-color: var(--laranja); box-shadow: inset 2px 0 0 var(--laranja); }
+  .ent__botoes { gap: 6px; margin-top: 8px; }
+  .ent__botao { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--linha-forte); border-radius: 2px; background: var(--papel); font: 500 14px var(--sans); }
+  .ent__botao::before, .ent__botao::after { content: none; }
+  button.ent__botao { border-color: var(--laranja); text-decoration: none; }
+  button.ent__botao:active { background: var(--laranja-claro); }
+  .escrever { gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .escrever textarea { min-height: 44px; max-height: calc(var(--altura-visivel, 100dvh) * .3); padding: 10px 12px; font-size: 16px; line-height: 1.4; resize: none; }
+  .escrever .botao { width: 44px; height: 44px; padding: 0; }
+  .escrever .botao .icone { width: 20px; height: 20px; }
   .celulas > div { padding-left: var(--margem); }
   .pend { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .pend__prazo { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 8px; }
@@ -454,5 +473,44 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .tabela td, .tabela td:first-child, .tabela td:last-child { width: auto; padding: 0; border: 0; }
   .tabela td:first-child { grid-column: 1 / -1; font-size: 12.5px; }
   .tabela td:last-child { grid-column: 1 / -1; color: var(--tinta-2); }
+  .tabela td:nth-child(n) { width: auto; }
+  .tabela td:nth-child(2), .tabela td:nth-child(3) { align-self: center; }
+  .tabela td:nth-child(3) { text-align: right; }
+  .tabela .ligacao { justify-content: center; min-width: 44px; }
+  .tabela .sem-motivo { display: none; }
   .entrar main { margin: 0; padding: 12vh var(--margem) 48px; }
+
+  /* Conversa e simulador: como um app de mensagens; a página não rola, só a lista */
+  .tela-conversa { overflow: hidden; overscroll-behavior: none; }
+  .tela-conversa .painel { min-height: 0; }
+  .tela-conversa .barra-topo, .sem-navegacao .lateral, .tela-conversa main > .tira, .tela-conversa .lado, .tela-conversa .simulador__lado,
+  .tela-conversa .cabeca p, .tela-conversa .cabeca .simulador-numero { display: none; }
+  .tela-conversa main { position: fixed; top: var(--topo-visivel, 0); left: 0; right: 0; display: flex; flex-direction: column; height: calc(var(--altura-visivel, 100dvh) - 57px - env(safe-area-inset-bottom)); padding-bottom: 0; }
+  .sem-navegacao main, .tela-conversa:has(.escrever textarea:focus) main { height: var(--altura-visivel, 100dvh); }
+  .tela-conversa:has(.escrever textarea:focus) .lateral { display: none; }
+  .tela-conversa .cabeca { order: -1; flex-wrap: wrap; flex: none; align-items: center; gap: 0; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+  .tela-conversa .cabeca > div:first-child { display: contents; }
+  .tela-conversa .voltar { justify-content: center; width: 44px; height: 52px; margin: 0; }
+  .tela-conversa .voltar .icone { width: 22px; height: 22px; }
+  .tela-conversa h1 { flex: 1; min-width: 0; padding: 0 8px 0 var(--margem); font-size: 19px; line-height: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .tela-conversa .voltar + h1 { padding-left: 0; }
+  .tela-conversa .cabeca .acoes { width: auto; flex-wrap: nowrap; gap: 6px; padding-right: 12px; }
+  .tela-conversa .cabeca .acoes .botao { padding: 0 12px; }
+  .tela-conversa .cabeca .acoes:has(form + form) .botao { width: 44px; padding: 0; }
+  .resumo { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px 0 var(--margem); border: 0; border-top: 1px solid var(--linha); background: var(--papel-2); font: 500 12px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-2); text-align: left; }
+  .resumo > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .resumo .mono { font-size: 1em; }
+  .resumo__acao { display: inline-flex; align-items: center; flex: none; gap: 2px; color: var(--laranja-tinta); text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 13px; }
+  .tela-conversa .aviso { flex: none; padding: 6px 12px; font-size: 13px; line-height: 1.35; }
+  .tela-conversa .conversa, .tela-conversa .simulador { display: flex; flex-direction: column; align-items: stretch; flex: 1; min-height: 0; border-top: 0; }
+  .tela-conversa .diario { flex: 1; min-height: 0; height: auto; }
+  .tela-conversa .mensagens { display: flex; flex-direction: column; }
+  .tela-conversa .mensagens > :first-child { margin-top: auto; }
+  .tela-conversa .situacao { padding: 6px 12px; font-size: 13px; line-height: 1.35; }
+  .tela-conversa .situacao .icone { margin-top: 1px; }
+  .tela-conversa .situacao--crise { padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
+  .tela-conversa .escrever-nota { padding: 10px var(--margem) calc(10px + env(safe-area-inset-bottom)); font-size: 14px; }
+  .dialogo__corpo > .simulador-numero { padding: 14px var(--margem); }
+  .dialogo__corpo > .simulador-numero .botao { flex: 1 1 auto; }
+  .dialogo__corpo > p, .dialogo__corpo > .ligacao { margin: 10px var(--margem); }
 }

@@ -46,6 +46,7 @@ function rolarParaOFim(caixa) {
 
 function acompanhar(caixa) {
   rolarParaOFim(caixa);
+  document.fonts.ready.then(() => rolarParaOFim(caixa));
   setInterval(async () => {
     const resposta = await fetch(caixa.dataset.atualizar);
     if (!resposta.ok) return;
@@ -63,6 +64,27 @@ document.addEventListener("submit", (evento) => {
   if (pergunta && !confirm(pergunta)) evento.preventDefault();
 });
 
+const toque = matchMedia("(pointer: coarse)");
+
+function acompanharTeclado() {
+  const vista = window.visualViewport;
+  const caixa = document.querySelector(".tela-conversa .mensagens");
+  if (!vista || !caixa) return;
+  const ajustar = () => {
+    const noFim = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 60;
+    document.documentElement.style.setProperty("--altura-visivel", `${vista.height}px`);
+    document.documentElement.style.setProperty("--topo-visivel", `${vista.offsetTop}px`);
+    if (noFim) rolarParaOFim(caixa);
+  };
+  vista.addEventListener("resize", ajustar);
+  vista.addEventListener("scroll", ajustar);
+  ajustar();
+}
+
+document.addEventListener("mousedown", (evento) => {
+  if (evento.target.closest(".escrever .botao")) evento.preventDefault();
+});
+
 document.addEventListener("click", (evento) => {
   const dica = evento.target.closest(".dica");
   document.querySelectorAll(".dica[data-aberta]").forEach((d) => d !== dica && delete d.dataset.aberta);
@@ -70,8 +92,11 @@ document.addEventListener("click", (evento) => {
 
   const abrir = evento.target.closest("[data-abrir]");
   if (abrir) {
+    const atual = abrir.closest("dialog");
+    const volta = atual ? document.querySelector(`[data-abrir="${atual.id}"]`) : abrir;
+    atual?.close();
     const dialogo = document.getElementById(abrir.dataset.abrir);
-    dialogo.addEventListener("close", () => abrir.focus(), { once: true });
+    dialogo.addEventListener("close", () => volta.focus(), { once: true });
     dialogo.showModal();
   }
   if (evento.target.matches("dialog") || evento.target.closest("[data-fechar]")) evento.target.closest("dialog").close();
@@ -85,7 +110,7 @@ document.addEventListener("keydown", (evento) => {
     document.activeElement.closest(".dica")?.toggleAttribute("data-calada", true);
   }
   const caixa = evento.target.closest(".escrever textarea");
-  if (caixa && evento.key === "Enter" && !evento.shiftKey && caixa.value.trim()) {
+  if (caixa && evento.key === "Enter" && !evento.shiftKey && caixa.value.trim() && !toque.matches) {
     evento.preventDefault();
     caixa.form.requestSubmit();
   }
@@ -93,4 +118,5 @@ document.addEventListener("keydown", (evento) => {
 
 prepararPush();
 document.querySelectorAll("[data-atualizar]").forEach(acompanhar);
+acompanharTeclado();
 if (matchMedia("(min-width: 861px)").matches) document.querySelector("[data-foco]")?.focus();

@@ -17,7 +17,7 @@
         <td><time>{{ a.quando | quando }}</time></td>
         <td>{{ a.nome }}</td>
         <td><a class="ligacao" href="/painel/conversas/{{ a.conversa_id }}">nº {{ a.conversa_id }}</a></td>
-        <td>{{ a.motivo or "—" }}</td>
+        <td{% if not a.motivo %} class="sem-motivo"{% endif %}>{{ a.motivo or "—" }}</td>
       </tr>
       {% endfor %}
     </tbody>
