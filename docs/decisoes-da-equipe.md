@@ -181,6 +181,20 @@ está em `docs/revisao-dos-89-itens.md`.
     usar". Nessas etapas a Sofia escolhe o texto pelo nome, quando a situação bate com o "quando
     usar", e o código manda o texto exato (o caminho dos argumentos, decisão 33). As garantias
     das decisões 12 e 23 valem igual. Tirar o texto de todas as etapas é como desligá-lo.
+37. **Três ajustes na venda da terapia** (18/12, Victor, pelas conversas de teste no painel):
+    - **Pedido de nome e idade:** sai o "Que bom! Qual o seu nome e a sua idade?" escrito pelo
+      modelo; entra o texto fixo `identificacao.nome_e_idade` ("Com certeza, posso te ajudar com
+      isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?"), que o
+      modelo escolhe pelo nome na identificação, como os textos novos da decisão 36. Quando a
+      pessoa já disse um dos dois, o modelo pergunta só o outro, com palavras dele.
+    - **CPF no resumo dos dados:** quem procura para si e pagou a própria mensalidade confere
+      nome, idade e CPF (`dados.resumo_com_cpf`). O CPF sai mascarado, com os seis dígitos do
+      meio (•••.456.789-••): o CPF inteiro continua só no Hamilton e no Asaas (A18), e a Sofia
+      guarda só a versão mascarada. CPF errado depois do pagamento não se corrige na conversa:
+      vai para a coordenadora (`outro`). Quando outra pessoa pagou, o resumo fica sem CPF.
+    - **A garantia em negrito:** na `decisao.escolha` e na `_sem_videos`, "Nas duas, você troca
+      de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira
+      mensalidade." vai em negrito, sem mudar as palavras.
 
 ## Em aberto
 

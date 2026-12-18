@@ -35,6 +35,10 @@ ARGUMENTOS_NA_RESPOSTA = "sistema/argumentos_na_resposta"
 TEXTOS_DA_EQUIPE = "sistema/textos_da_equipe"
 ABERTURA = "identificacao.abertura"
 OPCOES = "identificacao.opcoes"
+# Textos do pacote que o modelo escolhe pelo nome na identificação, como os textos novos dela: o
+# código manda o texto exato (decisão 37).
+NOME_E_IDADE = "identificacao.nome_e_idade"
+TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE]
 # `o_que_procura`: o que o modelo lê da pessoa na identificação; sem saber, o texto pronto sai
 # pelo código.
 PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimento"]
@@ -44,7 +48,7 @@ VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
+            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE)
 
 
 class SemResposta(Exception):
@@ -176,6 +180,17 @@ def _escolhas(conversa: Conversa) -> tuple[list[str], str | None]:
     return f.escolhas(conversa) if f else ([], None)
 
 
+def _na_identificacao(conversa: Conversa) -> bool:
+    return not conversa.fluxo and conversa.modo == "venda"
+
+
+def _textos_da_etapa(conversa: Conversa) -> list[str]:
+    """Os textos que o modelo escolhe pelo nome fora os do fluxo: na identificação, os do pacote
+    (`TEXTOS_DA_IDENTIFICACAO`); e os textos novos da equipe (decisão 36)."""
+    pacote = TEXTOS_DA_IDENTIFICACAO if _na_identificacao(conversa) else []
+    return pacote + textos_novos_da_etapa(conversa)
+
+
 def _argumento(nome: str) -> str:
     """Como o modelo vê um texto que escolhe pelo nome: identificador, objeção e texto."""
     t = texto(nome)
@@ -192,7 +207,7 @@ async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
     if fixos := _escolhas(conversa)[0]:
         partes.append(_prompt(ARGUMENTOS_NA_RESPOSTA) + "\n"
                       + "\n".join(_argumento(n) for n in fixos))
-    if novos := textos_novos_da_etapa(conversa):
+    if novos := _textos_da_etapa(conversa):
         partes.append(_prompt(TEXTOS_DA_EQUIPE) + "\n" + "\n".join(_argumento(n) for n in novos))
     return [{"role": "system", "content": "\n\n".join(partes)}] + await _recentes(conversa)
 
@@ -289,7 +304,7 @@ def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
 
 def _formato_da_vez(conversa: Conversa) -> dict:
     fixos, botoes = _escolhas(conversa)
-    return _formato(_classifica(conversa), tuple(fixos + textos_novos_da_etapa(conversa)),
+    return _formato(_classifica(conversa), tuple(fixos + _textos_da_etapa(conversa)),
                     bool(botoes))
 
 
@@ -330,7 +345,8 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
         for m in resposta["mensagens"]:
-            if m["tipo"] == "fixo" and texto(m["nome"]).tipo == "novo":
+            if m["tipo"] == "fixo" and (texto(m["nome"]).tipo == "novo"
+                                        or m["nome"] in TEXTOS_DA_IDENTIFICACAO):
                 await enviar_texto_fixo(conversa, m["nome"])
                 continue
             if m["tipo"] == "fixo":

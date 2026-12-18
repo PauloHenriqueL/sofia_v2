@@ -51,6 +51,14 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 > Posso te ajudar com terapia ou com avaliação neuropsicológica. O que você procura?
 
+### `identificacao.nome_e_idade`
+
+**Quando:** a pessoa acabou de dizer que procura terapia, ainda não disse o nome nem a idade, e não disse que a terapia é para outra pessoa.
+
+O modelo escolhe pelo nome, e o código manda o texto exato (decisão 37); quando ela já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Na primeira mensagem, a apresentação sai antes, como fala do modelo. Texto do Victor (18/12), no lugar do exemplo "Que bom! Qual o seu nome e a sua idade?" do prompt.
+
+> Com certeza, posso te ajudar com isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
+
 ## 3. Crise
 
 ### `crise.pessoa` · a revisar na implementação
