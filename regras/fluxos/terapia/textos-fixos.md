@@ -152,7 +152,7 @@ O que o texto faz, para quem for mexer nele: diz o que a Allos é e por que ela 
 
 ### `decisao.escolha`
 
-**Quando:** logo depois da apresentação. Até a playlist existir, vai a versão sem a frase dos vídeos ("Dá pra ver como eles atendem..."); quando ela existir, a equipe liga o interruptor dos vídeos no painel e a frase volta (fato 37). A garantia ("Nas duas, você troca...") vai em negrito, sem mudar as palavras (pedido do Victor, 18/12): é o que tira o risco da escolha e se perdia no meio da mensagem; os nomes das clínicas já estavam em negrito, e ela fica como o terceiro ponto de leitura.
+**Quando:** logo depois da apresentação. Até a playlist existir, vai a versão sem a frase dos vídeos ("Dá pra ver como eles atendem..."); quando ela existir, a equipe liga o interruptor dos vídeos no painel e a frase volta (fato 37). A garantia ("Nas duas, você troca...") vai em negrito, sem mudar as palavras (pedido do Victor, 18/12): é o que tira o risco da escolha e se perdia no meio da mensagem; os nomes das clínicas já estavam em negrito, e ela fica como o terceiro ponto de leitura. Logo antes dela, sem negrito, a frase das sessões por chamada de vídeo (Victor, 18/12): nos testes, ninguém dizia que a terapia é online até o horário marcado, e a apresentação fala da sede em BH; é a mesma frase do benefício de parcerias.
 **Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
 
 > Você pode escolher entre duas clínicas:
@@ -163,6 +163,7 @@ O que o texto faz, para quem for mexer nele: diz o que a Allos é e por que ela 
 > *Clínica-escola* · R$ 250 por mês, uns R$ 60 por sessão
 > Toda a equipe da Clínica Allos também atende aqui, junto com os estagiários e os alunos da pós que passaram há pouco pelo processo seletivo. Por isso, eles ainda não acumularam avaliações suficientes pra entrar lá.
 >
+> As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário.
 > *Nas duas, você troca de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira mensalidade.*
 >
 > Pra começar, qual faz mais sentido pra você?
@@ -180,6 +181,7 @@ O que o texto faz, para quem for mexer nele: diz o que a Allos é e por que ela 
 > *Clínica-escola* · R$ 250 por mês, uns R$ 60 por sessão
 > Toda a equipe da Clínica Allos também atende aqui, junto com os estagiários e os alunos da pós que passaram há pouco pelo processo seletivo. Por isso, eles ainda não acumularam avaliações suficientes pra entrar lá.
 >
+> As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário.
 > *Nas duas, você troca de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira mensalidade.*
 >
 > Pra começar, qual faz mais sentido pra você?

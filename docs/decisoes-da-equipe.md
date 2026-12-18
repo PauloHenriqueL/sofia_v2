@@ -181,7 +181,7 @@ está em `docs/revisao-dos-89-itens.md`.
     usar". Nessas etapas a Sofia escolhe o texto pelo nome, quando a situação bate com o "quando
     usar", e o código manda o texto exato (o caminho dos argumentos, decisão 33). As garantias
     das decisões 12 e 23 valem igual. Tirar o texto de todas as etapas é como desligá-lo.
-37. **Três ajustes na venda da terapia** (18/12, Victor, pelas conversas de teste no painel):
+37. **Ajustes na venda da terapia** (18/12, Victor, pelas conversas de teste no painel):
     - **Pedido de nome e idade:** sai o "Que bom! Qual o seu nome e a sua idade?" escrito pelo
       modelo; entra o texto fixo `identificacao.nome_e_idade` ("Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?"),
       que o modelo escolhe pelo nome na identificação, como os textos novos da decisão 36, com a
@@ -198,6 +198,10 @@ está em `docs/revisao-dos-89-itens.md`.
     - **A garantia em negrito:** na `decisao.escolha` e na `_sem_videos`, "Nas duas, você troca
       de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira
       mensalidade." vai em negrito, sem mudar as palavras.
+    - **O online na escolha das clínicas** (pelos testes do laboratório): na `decisao.escolha` e na
+      `_sem_videos`, logo antes da garantia, "As sessões são semanais, de 50 minutos, por chamada
+      de vídeo, sempre no mesmo dia e horário." Até ali, nenhum texto dizia que a terapia é
+      online. Dúvida sobre o online fica com o `online_funciona` e o fato 17.
 
 ## Em aberto
 
