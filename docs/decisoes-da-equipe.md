@@ -186,7 +186,14 @@ está em `docs/revisao-dos-89-itens.md`.
       modelo; entra o texto fixo `identificacao.nome_e_idade` ("Com certeza, posso te ajudar com
       isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?"), que o
       modelo escolhe pelo nome na identificação, como os textos novos da decisão 36. Quando a
-      pessoa já disse um dos dois, o modelo pergunta só o outro, com palavras dele.
+      pessoa já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Pelos testes
+      do laboratório (18/12), o texto ganhou uma versão sem a primeira frase
+      (`identificacao.nome_e_idade_direto`: "Pra gente começar, me conta qual é o seu nome e a sua
+      idade, por favor?"), para quando a pessoa contou o que está vivendo, fez uma pergunta ou
+      voltou de outro caminho: ali o "Com certeza, posso te ajudar com isso!" ficava sem objeto,
+      alegre demais depois de um sofrimento, ou confirmava o que a fala tinha acabado de negar. E
+      o pedido pronto sai uma vez por conversa: no teste do preço, ele saiu duas vezes seguidas,
+      palavra por palavra.
     - **CPF no resumo dos dados:** quem procura para si e pagou a própria mensalidade confere
       nome, idade e CPF (`dados.resumo_com_cpf`). O CPF sai mascarado, com os seis dígitos do
       meio (•••.456.789-••): o CPF inteiro continua só no Hamilton e no Asaas (A18), e a Sofia

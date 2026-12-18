@@ -322,7 +322,8 @@ async def escolher_quem_chama(conversa, botao: str) -> None:
 async def mandar_resumo(conversa) -> None:
     t = estado.de(conversa)
     d = t["dados"]
-    marc = {"nome completo": d["nome_completo"], "idade": d["idade"]}
+    # A idade pode ter vindo na identificação (fica em `paciente`) e não ser repetida nos dados.
+    marc = {"nome completo": d["nome_completo"], "idade": estado.idade_paciente(t)}
     if estado.para_si(t) and t.get("cpf_mascarado"):
         nome = "dados.resumo_com_cpf"
         marc["cpf"] = t["cpf_mascarado"]

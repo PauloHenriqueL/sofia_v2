@@ -23,7 +23,7 @@ playlist, `online_funciona` sai como `online_funciona_sem_videos` (decisão 26) 
 - `avaliacao_ruim_sai`, `clinica_allos_opcao`, `garantia_clinica_allos`, `quem_pode_financia`: falam da Clínica Allos ou da clínica-escola.
 - `sem_fidelidade`: fala de cobrança que para; a confirmar como fica no desconto em folha.
 
-## 9. Parcerias (grupo novo, só para quem vem por parceiro)
+### 9. Parcerias (grupo novo, só para quem vem por parceiro)
 
 - `sigilo_parceiro` · sigilo com o parceiro.
   > Da Allos, a {{parceiro}} recebe só números de todo mundo junto, uma vez por mês, sem o nome de ninguém. E o que você conversa na terapia fica só entre você e quem te atende.

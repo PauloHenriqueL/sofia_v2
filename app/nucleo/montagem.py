@@ -38,7 +38,11 @@ OPCOES = "identificacao.opcoes"
 # Textos do pacote que o modelo escolhe pelo nome na identificação, como os textos novos dela: o
 # código manda o texto exato (decisão 37).
 NOME_E_IDADE = "identificacao.nome_e_idade"
-TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE]
+NOME_E_IDADE_DIRETO = "identificacao.nome_e_idade_direto"
+TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE, NOME_E_IDADE_DIRETO]
+# O pedido pronto de nome e idade sai uma vez por conversa: depois, se for preciso perguntar de
+# novo, o modelo pergunta com palavras dele (o texto repetido soa como robô).
+PEDIDO_FEITO = "pedido_nome_e_idade"
 # `o_que_procura`: o que o modelo lê da pessoa na identificação; sem saber, o texto pronto sai
 # pelo código.
 PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimento"]
@@ -48,7 +52,7 @@ VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE)
+            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE, NOME_E_IDADE_DIRETO)
 
 
 class SemResposta(Exception):
@@ -184,10 +188,15 @@ def _na_identificacao(conversa: Conversa) -> bool:
     return not conversa.fluxo and conversa.modo == "venda"
 
 
+def _pedido_feito(conversa: Conversa) -> bool:
+    return bool((conversa.estado or {}).get("nucleo", {}).get(PEDIDO_FEITO))
+
+
 def _textos_da_etapa(conversa: Conversa) -> list[str]:
     """Os textos que o modelo escolhe pelo nome fora os do fluxo: na identificação, os do pacote
-    (`TEXTOS_DA_IDENTIFICACAO`); e os textos novos da equipe (decisão 36)."""
-    pacote = TEXTOS_DA_IDENTIFICACAO if _na_identificacao(conversa) else []
+    (`TEXTOS_DA_IDENTIFICACAO`), até um deles sair; e os textos novos da equipe (decisão 36)."""
+    pacote = TEXTOS_DA_IDENTIFICACAO if _na_identificacao(conversa) \
+        and not _pedido_feito(conversa) else []
     return pacote + textos_novos_da_etapa(conversa)
 
 
@@ -345,8 +354,13 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
         for m in resposta["mensagens"]:
-            if m["tipo"] == "fixo" and (texto(m["nome"]).tipo == "novo"
-                                        or m["nome"] in TEXTOS_DA_IDENTIFICACAO):
+            if m["tipo"] == "fixo" and m["nome"] in TEXTOS_DA_IDENTIFICACAO:
+                if not _pedido_feito(conversa):
+                    await enviar_texto_fixo(conversa, m["nome"])
+                    conversa.estado.setdefault("nucleo", {})[PEDIDO_FEITO] = True
+                    marcar_estado(conversa)
+                continue
+            if m["tipo"] == "fixo" and texto(m["nome"]).tipo == "novo":
                 await enviar_texto_fixo(conversa, m["nome"])
                 continue
             if m["tipo"] == "fixo":

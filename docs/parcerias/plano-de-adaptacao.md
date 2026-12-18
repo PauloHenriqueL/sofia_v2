@@ -344,6 +344,8 @@ texto com botões até 1024). Três detalhes de formato que o leitor ignorava se
 corrigidos na versão sugerida:
 
 - `parceiros.nps` saía sem a lista de 1 a 10 (o leitor só liga a lista com "Com a lista");
+- o grupo 9 do `argumentos.md` estava com `##`: o leitor só reconhece grupo com `###`, e os
+  argumentos ficariam sem grupo (o `registrar_objecao` quebraria no `grupo.startswith`);
 - a pendência do dia 22 não tinha nome e não era lida: agora é `parceiros.pendencia_relatorio`;
 - a linha do motivo da coordenação ganhou o nome que o código já usa
   (`parou_na_marcacao_com_tudo_pago_pelo_parceiro_parceiros`, em `app/nucleo/coordenadora.py`);
@@ -360,7 +362,79 @@ O que só o código resolve, na implementação:
 - o motivo tem o mesmo nome de uma linha de `implementacao/contratos.md`; vale o da versão
   sugerida, com um aviso na subida, até a frase do contrato mudar junto (seção 6);
 - o fluxo de parceiros de hoje tem 67 linhas, sem ferramenta e sem botão: tudo da 5.2 é código
-  novo.
+  novo;
+- na terapia, o tipo da objeção vira o número do grupo pela posição em `TIPOS_DE_OBJECAO`
+  (`venda.registrar_objecao`). As três objeções de parceiros (sigilo com o parceiro, outra opção,
+  sair do parceiro) estão todas no grupo 9: o fluxo de parceiros precisa de um mapa próprio, que
+  leve as três para o 9.
+
+### 5.7 O que o laboratório mostrou (18/12)
+
+Duas conversas simuladas por agentes independentes, com os prompts montados pelo código e os
+textos fixos exatos (Profectum, desconto em folha, pelo link; Materlândia, paga tudo, sem link,
+e o marido de uma servidora, sem direito). O modelo simulado não é o de produção: o que vale aqui
+é onde a estrutura tropeça, não o tom de cada fala. O meio da venda saiu como devia: descoberta,
+ponte, apresentação, dados e horário iguais aos da terapia, sem o pagamento (8 a 10 ações até o
+horário, contra 12 a 14 na terapia). Os tropeços estão nas costuras, e o código precisa decidir:
+
+1. **A apresentação se perde na troca de fluxo.** Quando uma ferramenta muda o fluxo, o turno
+   acaba ali (`montagem._turno`), e a fala do modelo não sai. Na terapia isso não aparece, porque
+   a identificação pergunta nome e idade antes de registrar; em parceiros, ela registra já na
+   primeira mensagem, e a primeira coisa que a pessoa lê é "Antes de seguir: eu sou uma
+   inteligência artificial". O "Oi! Aqui é a Sofia" das conversas 7.2 e 7.3 não sai com o código
+   de hoje. Saídas: um texto fixo de entrada em parceiros, ou o turno deixar a fala sair antes de
+   trocar de fluxo.
+2. **A A7 contra a identificação de hoje.** Quem vem pelo link manda uma mensagem que bate com o
+   `identificacao.nome_e_idade`, a ferramenta `registrar_identificacao` exige `nome`, e o prompt
+   pede o nome de todo mundo: a identificação pergunta nome e idade, ao contrário da 7.1.
+   Recomendação: manter a pergunta (é igual à da terapia, adianta a idade e resolve o jovem
+   aprendiz da A18) e ajustar a A7 e a 7.1. Se a A7 ficar, `nome` deixa de ser obrigatório para
+   `parceiros`.
+3. **"Convênio da prefeitura" passou por pouco (A16).** O prompt diz que "vocês aceitam
+   convênio?" é terapia. A servidora que pergunta pelo "convênio da prefeitura de Materlândia" foi
+   reconhecida pelo nome da prefeitura; com "plano dos servidores", cairia na terapia, ouviria que
+   a Allos não atende por convênio, e não haveria volta (`mudar_caminho` só aceita `terapia` e
+   `neuro`). Falta a identificação receber a lista de parceiros ativos, ou um exemplo no prompt:
+   convênio, plano ou benefício de uma prefeitura ou empresa vai para parceiros, que confere.
+4. **Sem link, o código não sabe qual é o parceiro.** A única ferramenta que leva o parceiro é
+   `registrar_vinculo`, que também grava a declaração. Para quem não tem vínculo (o marido), não
+   há como dizer o parceiro ao código, e o `{{parceiro}}` do `sem_vinculo` fica vazio. E a ficha
+   ("Confirma o vínculo: Sempre") manda perguntar de novo a quem abriu dizendo "sou servidora":
+   melhor "sempre, a não ser que a pessoa já tenha dito".
+5. **O sigilo no desconto em folha diz duas coisas.** O `parceiros.sigilo`, que todos recebem,
+   diz "sem o nome de ninguém"; só quem pergunta ouve, pelo argumento, que "quem faz o desconto lá
+   sabe que você usa o benefício". Pela voz (nunca levar a concluir o que não é verdade), o
+   desconto em folha precisa de uma versão do `parceiros.sigilo` com essa frase. Junto vem a D1:
+   nada na conversa diz como a Profectum fica sabendo de quem descontar. E, para o jurídico: o
+   `parceiros.aviso_escolha` promete usar o que a pessoa conta "exclusivamente" para escolher quem
+   atende, mas as notas entram, em média, no relatório ao parceiro.
+6. **Os pacotes de parceiros carregam a terapia.** Os Fatos 24, 25 ("Não há sessão gratuita"),
+   29 e 32, a frase do trabalho, a abertura do prompt de objeções ("A pessoa já viu as duas
+   clínicas") e a seção de pagamento do prompt de dados e horário vão inteiros; e as ferramentas
+   `enviar_mensagem_preco`, `registrar_pagador` e `conferir_pagamento` continuam disponíveis. Uma
+   pergunta sobre "sessão gratuita" acharia no contexto uma frase que desmente o benefício. A
+   montagem precisa de um filtro para parceiros, como o banco de argumentos já tem.
+7. **As retomadas da decisão não servem.** O mapa 5.2 diz "igual: as retomadas", mas o
+   `decisao.retomada_1` fala das "duas clínicas" e o `decisao.retomada_2` e o `objecoes.lembrete`
+   têm os botões das clínicas. Parceiros precisa de textos próprios ou de não ter retomada.
+8. **Textos para a equipe decidir.**
+   - "a partir do mês da primeira sessão": com a primeira sessão em 28/12, ela paga dezembro
+     inteiro por uma sessão, e a folha de dezembro já fechou (D4);
+   - `saida_do_parceiro` e `sem_vinculo` dizem "do jeito de sempre" a quem nunca viu o jeito de
+     sempre, sem dizer que fora da parceria a pessoa paga;
+   - o `sem_vinculo` termina em "Quer que eu te explique como funciona?", e quem toca [Quero, sim]
+     recebe o pedido de nome e idade; a explicação só vem três trocas depois. Melhor terminar numa
+     pergunta que combine com o passo seguinte ("Quer ser atendido fora da parceria?");
+   - `parceiros.valor_paga_tudo` não cobre "taxa" nem "desconto no salário", as duas dúvidas mais
+     prováveis de quem não paga nada;
+   - o texto do link da Profectum está no masculino ("Sou colaborador"); sugestão: "Trabalho na
+     Profectum e quero começar…";
+   - sem CPF, o `dados.resumo` repete o que a pessoa acabou de digitar: em parceiros, dá para
+     pular o resumo;
+   - depois da primeira sessão são dois pedidos seguidos (nota de 1 a 10 e convite aos colegas),
+     e o NPS e o `pos_sessao.continuar` começam os dois com "E"; no desconto em folha, pedir que a
+     pessoa encaminhe o convite aos colegas logo depois de ela perguntar se a empresa ia saber é
+     delicado.
 
 ---
 
@@ -643,8 +717,11 @@ Mostra A7: quem não tem direito e quer ser atendido volta à identificação.
 
 **Luciana:** *toca em [Quero, sim]*
 
-**Sofia:** Com certeza, posso te ajudar com isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
-*[texto fixo `identificacao.nome_e_idade`, novo neste PR · identificação, de volta para o que falta: nome, idade e, depois, para quem (A7)]*
+**Sofia:** Te explico, sim.
+*[fala do modelo · identificação, de volta para o que falta: nome, idade e, depois, para quem (A7)]*
+
+**Sofia:** Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
+*[texto fixo `identificacao.nome_e_idade_direto`, novo neste PR: a versão sem o "Com certeza…", para a conversa que volta de outro caminho]*
 
 **Luciana:** Luciana, 29. É pra mim mesmo.
 
