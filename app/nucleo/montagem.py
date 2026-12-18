@@ -38,8 +38,7 @@ OPCOES = "identificacao.opcoes"
 # Textos do pacote que o modelo escolhe pelo nome na identificação, como os textos novos dela: o
 # código manda o texto exato (decisão 37).
 NOME_E_IDADE = "identificacao.nome_e_idade"
-NOME_E_IDADE_DIRETO = "identificacao.nome_e_idade_direto"
-TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE, NOME_E_IDADE_DIRETO]
+TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE]
 # O pedido pronto de nome e idade sai uma vez por conversa: depois, se for preciso perguntar de
 # novo, o modelo pergunta com palavras dele (o texto repetido soa como robô).
 PEDIDO_FEITO = "pedido_nome_e_idade"
@@ -52,7 +51,7 @@ VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE, NOME_E_IDADE_DIRETO)
+            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE)
 
 
 class SemResposta(Exception):

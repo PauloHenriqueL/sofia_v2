@@ -26,7 +26,7 @@ Parceiros é um fluxo próprio, e não um modo da terapia, mas a venda é a mesm
 4. **Descoberta:** a da terapia, como está, com `descoberta.ponte`.
 5. **Apresentação e benefício:** `parceiros.apresentacao`, sem `apresentacao.ver_opcoes` (A14), e `parceiros.beneficio_<modelo>`, com a garantia em negrito, como a da `decisao.escolha` (A19).
 6. **Objeções:** prompt das objeções da terapia + `prompts/objecoes-bloco-de-parceiros.md`, com o banco filtrado (`argumentos.md`).
-7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_nome_e_idade` (ou `_so_nome`), `dados.resumo` (A1), sem CPF, porque não houve pagamento.
+7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_nome_e_idade` (ou `_so_nome`), sem o `dados.resumo` (A1): sem CPF, ele repetiria o que a pessoa acabou de digitar (Victor, 18/12). Com o nome e a idade, segue direto para o horário.
 8. **Horário:** os textos de horário da terapia; `parceiros.paciente_novo` ao terapeuta (A2).
 9. **Depois da primeira sessão:** `parceiros.pos_sessao`, `parceiros.nps`, `pos_sessao.continuar`, `parceiros.convite` + `parceiros.convite_colegas_<modelo>`.
 10. **60 dias:** os da terapia, com o `parceiros.convite` nos dois fechamentos de quem melhorou e as versões "sem frase" nos outros.

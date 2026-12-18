@@ -53,17 +53,9 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 ### `identificacao.nome_e_idade`
 
-**Quando:** a pessoa acabou de pedir terapia e não há mais nada a responder (não contou o que está vivendo nem fez pergunta), ainda não disse o nome nem a idade, e não disse que a terapia é para outra pessoa.
+**Quando:** a pessoa procura terapia, ainda não disse o nome nem a idade, e não disse que a terapia é para outra pessoa. A fala do modelo vem antes, com o que a mensagem dela pede: a apresentação, na primeira mensagem; a resposta curta a uma pergunta; meia frase de acolhimento.
 
-O modelo escolhe pelo nome, e o código manda o texto exato (decisão 37); quando ela já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Na primeira mensagem, a apresentação sai antes, como fala do modelo. Texto do Victor (18/12), no lugar do exemplo "Que bom! Qual o seu nome e a sua idade?" do prompt. Este ou o `_direto` sai uma vez por conversa: depois, o código os tira da lista, e o modelo pergunta de novo com palavras dele.
-
-> Com certeza, posso te ajudar com isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
-
-### `identificacao.nome_e_idade_direto`
-
-**Quando:** ainda faltam o nome e a idade, e a pessoa não disse que a terapia é para outra pessoa, mas a mensagem dela pede outra coisa antes: ela contou o que está vivendo, fez uma pergunta (preço, convênio, online, se a Allos atende), ou a conversa voltou de outro caminho. A fala do modelo vem antes, com a resposta curta ou meia frase de acolhimento.
-
-A segunda frase do `identificacao.nome_e_idade`, sem o "Com certeza, posso te ajudar com isso!", que nesses casos fica sem objeto, alegre demais depois de um sofrimento, ou confirma o que a fala acabou de negar ("não atendemos por convênio"). Pelos testes do laboratório de 18/12 (decisão 37).
+O modelo escolhe pelo nome, e o código manda o texto exato (decisão 37); quando ela já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Sai uma vez por conversa: depois, o código o tira da lista, e o modelo pergunta de novo com palavras dele. Texto do Victor (18/12). A primeira versão começava com "Com certeza, posso te ajudar com isso!", que nos testes do laboratório só encaixava no pedido simples: depois de um sofrimento, de uma pergunta de preço ou de um "não" ficava sem objeto ou no tom errado.
 
 > Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
 

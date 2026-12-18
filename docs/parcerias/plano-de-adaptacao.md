@@ -292,7 +292,7 @@ Etapas da especificação da terapia (`regras/fluxos/terapia/especificacao.md`, 
 | 7 · Objeções | igual, com o bloco de parceiros | prompt, banco e Fatos | filtro Valem/Não valem e grupo 9 (A5, A15); `enviar_valores` manda `parceiros.valor_<modelo>`; saem `pitch_do_valor` e `indicar_fora`; entra `seguir_sem_beneficio` |
 | 8 · Opções fora e faixas | não existe | | quem pede outra opção segue sem o benefício (`parceiros.sem_beneficio` e `decisao.escolha_sem_videos`) |
 | 9 · Pagamento | não existe | | o vínculo confirmado faz o papel do pagamento (A10, A11) |
-| 10 · Dados | igual | `dados.abertura_nome_e_idade`, `dados.resumo`, [Corrigir] | entra a 1ª bolha `parceiros.dados_abertura` (A1); o resumo sai sem CPF, porque não houve pagamento; menor de 18 segue a regra da terapia (A18) |
+| 10 · Dados | igual | `dados.abertura_nome_e_idade`, `dados.resumo`, [Corrigir] | entra a 1ª bolha `parceiros.dados_abertura` (A1); o `dados.resumo` não sai: sem CPF, repetiria o que a pessoa acabou de digitar (Victor, 18/12), e um erro ela corrige escrevendo; menor de 18 segue a regra da terapia (A18) |
 | 11 · Horário | igual | `horario.disponibilidade`, `horario.lista`, `horario.reservado` | terapeutas de toda a equipe; `equipe.paciente_novo` → `parceiros.paciente_novo` (A2) |
 | 12 · Depois da 1ª sessão | igual, com NPS | `pos_sessao.continuar` e a troca | `pos_sessao.paciente` → `parceiros.pos_sessao`; entra `parceiros.nps`; Google → `parceiros.convite` + `parceiros.convite_colegas_<modelo>` |
 | 13 · 60 dias | igual | as perguntas e as notas | avaliação e indicação → `parceiros.convite`; fechamentos sem a frase de ajudar fora |
@@ -429,8 +429,6 @@ horário, contra 12 a 14 na terapia). Os tropeços estão nas costuras, e o cód
      prováveis de quem não paga nada;
    - o texto do link da Profectum está no masculino ("Sou colaborador"); sugestão: "Trabalho na
      Profectum e quero começar…";
-   - sem CPF, o `dados.resumo` repete o que a pessoa acabou de digitar: em parceiros, dá para
-     pular o resumo;
    - depois da primeira sessão são dois pedidos seguidos (nota de 1 a 10 e convite aos colegas),
      e o NPS e o `pos_sessao.continuar` começam os dois com "E"; no desconto em folha, pedir que a
      pessoa encaminhe o convite aos colegas logo depois de ela perguntar se a empresa ia saber é
@@ -547,11 +545,7 @@ Quer começar?
 
 **Mariana:** Mariana Souza Lima, 34
 
-**Sofia:** Pra confirmar: Mariana Souza Lima, 34 anos. Está tudo certo?
-[Tudo certo] [Corrigir]
-*[texto fixo `dados.resumo`, sem CPF: não houve pagamento]*
-
-**Mariana:** *toca em [Tudo certo]*
+*(sem o resumo dos dados: sem CPF, ele repetiria o que ela acabou de digitar)*
 
 **Sofia:** Agora vamos achar o seu horário. Em que dias e períodos costuma ficar melhor pra você? Por exemplo: "terça ou quinta, à noite".
 *[texto fixo `horario.disponibilidade`; o vínculo faz o papel do pagamento (A11)]*
@@ -671,7 +665,7 @@ Quer começar?
 
 **Rodrigo:** Rodrigo Alves Pereira, 41
 
-*(resumo, horário e reserva como na 7.1: `dados.resumo`, `horario.disponibilidade`, `horario.lista`, `horario.reservado`. O terapeuta recebe o mesmo `parceiros.paciente_novo`: "O pagamento é resolvido pela parceria" vale para os dois modelos.)*
+*(horário e reserva como na 7.1, sem o resumo dos dados: `horario.disponibilidade`, `horario.lista`, `horario.reservado`. O terapeuta recebe o mesmo `parceiros.paciente_novo`: "O pagamento é resolvido pela parceria" vale para os dois modelos.)*
 
 **Depois da primeira sessão:** `parceiros.pos_sessao`, `parceiros.nps` e `pos_sessao.continuar`,
 como na 7.1. Se ele quiser continuar e tiver respondido [Tudo certo]:
@@ -721,7 +715,7 @@ Mostra A7: quem não tem direito e quer ser atendido volta à identificação.
 *[fala do modelo · identificação, de volta para o que falta: nome, idade e, depois, para quem (A7)]*
 
 **Sofia:** Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
-*[texto fixo `identificacao.nome_e_idade_direto`, novo neste PR: a versão sem o "Com certeza…", para a conversa que volta de outro caminho]*
+*[texto fixo `identificacao.nome_e_idade`, novo neste PR]*
 
 **Luciana:** Luciana, 29. É pra mim mesmo.
 

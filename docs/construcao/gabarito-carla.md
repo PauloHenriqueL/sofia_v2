@@ -19,7 +19,7 @@ Sofia 📄: Posso te ajudar com terapia ou com avaliação neuropsicológica. O 
 
 Carla: (toca em Terapia)
 
-Sofia 📄: Com certeza, posso te ajudar com isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
+Sofia 📄: Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
 
 Carla: Carla, 31
 

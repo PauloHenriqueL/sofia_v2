@@ -183,17 +183,13 @@ está em `docs/revisao-dos-89-itens.md`.
     das decisões 12 e 23 valem igual. Tirar o texto de todas as etapas é como desligá-lo.
 37. **Três ajustes na venda da terapia** (18/12, Victor, pelas conversas de teste no painel):
     - **Pedido de nome e idade:** sai o "Que bom! Qual o seu nome e a sua idade?" escrito pelo
-      modelo; entra o texto fixo `identificacao.nome_e_idade` ("Com certeza, posso te ajudar com
-      isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?"), que o
-      modelo escolhe pelo nome na identificação, como os textos novos da decisão 36. Quando a
-      pessoa já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Pelos testes
-      do laboratório (18/12), o texto ganhou uma versão sem a primeira frase
-      (`identificacao.nome_e_idade_direto`: "Pra gente começar, me conta qual é o seu nome e a sua
-      idade, por favor?"), para quando a pessoa contou o que está vivendo, fez uma pergunta ou
-      voltou de outro caminho: ali o "Com certeza, posso te ajudar com isso!" ficava sem objeto,
-      alegre demais depois de um sofrimento, ou confirmava o que a fala tinha acabado de negar. E
-      o pedido pronto sai uma vez por conversa: no teste do preço, ele saiu duas vezes seguidas,
-      palavra por palavra.
+      modelo; entra o texto fixo `identificacao.nome_e_idade` ("Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?"),
+      que o modelo escolhe pelo nome na identificação, como os textos novos da decisão 36, com a
+      apresentação, a resposta curta ou o acolhimento na fala antes dele. Quando a pessoa já disse
+      um dos dois, o modelo pergunta só o outro, com palavras dele. O pedido pronto sai uma vez
+      por conversa. A primeira versão começava com "Com certeza, posso te ajudar com isso!"; nos
+      testes do laboratório (18/12), essa frase só encaixava no pedido simples, e o Victor ficou
+      com a segunda.
     - **CPF no resumo dos dados:** quem procura para si e pagou a própria mensalidade confere
       nome, idade e CPF (`dados.resumo_com_cpf`). O CPF sai mascarado, com os seis dígitos do
       meio (•••.456.789-••): o CPF inteiro continua só no Hamilton e no Asaas (A18), e a Sofia
