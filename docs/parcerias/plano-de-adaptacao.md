@@ -221,9 +221,10 @@ Profectum, pela coordenação.
 
 **D2 · Desconto em folha: quem devolve o primeiro mês.** A promessa está no benefício, no convite e
 no `garantia_sem_prazo`. O protocolo da terapia (estorno no Asaas) não existe aqui.
-**Recomendação:** a Allos não cobra a Profectum por essa pessoa naquele mês e a Profectum devolve
-ou não desconta os R$ 100; nenhum dinheiro passa pela Allos e nada de Pix da pessoa. Depende da
-Profectum topar.
+**Decidido (Victor, 18/12):** a promessa fica na conversa com a pessoa (benefício e objeções) e
+sai do convite aos colegas. Se a pessoa pedir, a Allos devolve o valor por Pix: melhor devolver o
+dinheiro do que ter uma pessoa insatisfeita. Falta combinar com a Profectum como isso aparece na
+cobrança do mês.
 
 **D3 · Desconto em folha: quem para.** Quem pede para parar vai para a coordenadora, como na
 terapia. A cobrança da Allos para na quebra de vínculo no Hamilton; o desconto no salário, só se o
@@ -594,13 +595,13 @@ Se nenhum der, é só me falar, que eu busco outras opções.
 **Sofia:** Que bom! Se você conhece algum colega da Profectum pra quem terapia faria bem, é só encaminhar a próxima mensagem: toca e segura nela e escolhe "Encaminhar". Ela fala só do benefício, nada sobre você.
 *[texto fixo `parceiros.convite`, abertura "Que bom!", no lugar do `pos_sessao.fechamento_google`]*
 
-**Sofia:** *Terapia pela Profectum*
+**Sofia:** *Terapia na Allos, pela parceria com a Profectum*
 
 Quem trabalha na Profectum pode fazer terapia na Allos por R$ 100 por mês, descontados direto no salário, pela parceria entre as duas.
 
 As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Quem atende passou por uma seleção com mais de 300 candidatos por vaga, tem supervisão e é avaliado pelos próprios pacientes. E o que se conversa na terapia fica só entre o paciente e quem atende.
 
-Se não gostar, a Allos devolve o primeiro mês. Pra começar, é só chamar a Sofia, a assistente da Allos, por este link: {{link_captacao}}
+Pra começar, é só chamar a Sofia, a assistente da Allos, por este link: {{link_captacao}}
 *[texto fixo `parceiros.convite_colegas` (desconto em folha)]*
 
 **Rotina do mês** (sem a Mariana ver):
@@ -673,7 +674,7 @@ como na 7.1. Se ele quiser continuar e tiver respondido [Tudo certo]:
 **Sofia:** Que bom! Se você conhece algum colega da Prefeitura de Materlândia pra quem terapia faria bem, é só encaminhar a próxima mensagem: toca e segura nela e escolhe "Encaminhar". Ela fala só do benefício, nada sobre você.
 *[texto fixo `parceiros.convite`]*
 
-**Sofia:** *Terapia pela Prefeitura de Materlândia*
+**Sofia:** *Terapia na Allos, pela parceria com a Prefeitura de Materlândia*
 
 Quem trabalha na Prefeitura de Materlândia pode fazer terapia na Allos sem pagar nada, pela parceria entre as duas.
 

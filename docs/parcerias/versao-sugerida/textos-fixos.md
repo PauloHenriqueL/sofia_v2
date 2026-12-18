@@ -147,7 +147,7 @@ O parceiro paga a terapia inteira. A Sofia nunca fala de valor, nem do que o par
 
 **Quando:** logo depois do `parceiros.convite`, numa bolha só, escrita pra ser encaminhada: fala com quem vai receber e não diz nada sobre quem encaminha. {{link_captacao}} é o link de captação da ficha, que já leva o texto que identifica o parceiro.
 
-> *Terapia pela {{parceiro}}*
+> *Terapia na Allos, pela parceria com a {{parceiro}}*
 >
 > Quem trabalha na {{parceiro}} pode fazer terapia na Allos sem pagar nada, pela parceria entre as duas.
 >
@@ -178,12 +178,12 @@ A pessoa paga a parte dela descontada no salário, e o parceiro paga o resto à 
 
 ### `parceiros.convite_colegas_desconto_em_folha`
 
-**Quando:** logo depois do `parceiros.convite`, numa bolha só, escrita pra ser encaminhada: fala com quem vai receber e não diz nada sobre quem encaminha. {{link_captacao}} é o link de captação da ficha, que já leva o texto que identifica o parceiro.
+**Quando:** logo depois do `parceiros.convite`, numa bolha só, escrita pra ser encaminhada: fala com quem vai receber e não diz nada sobre quem encaminha. {{link_captacao}} é o link de captação da ficha, que já leva o texto que identifica o parceiro. Sem a devolução do primeiro mês: ela vale na conversa com a pessoa (benefício e objeções), mas não vai na mensagem que circula entre colegas (Victor, 18/12).
 
-> *Terapia pela {{parceiro}}*
+> *Terapia na Allos, pela parceria com a {{parceiro}}*
 >
 > Quem trabalha na {{parceiro}} pode fazer terapia na Allos por R$ {{valor}} por mês, descontados direto no salário, pela parceria entre as duas.
 >
 > As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Quem atende passou por uma seleção com mais de 300 candidatos por vaga, tem supervisão e é avaliado pelos próprios pacientes. E o que se conversa na terapia fica só entre o paciente e quem atende.
 >
-> Se não gostar, a Allos devolve o primeiro mês. Pra começar, é só chamar a Sofia, a assistente da Allos, por este link: {{link_captacao}}
+> Pra começar, é só chamar a Sofia, a assistente da Allos, por este link: {{link_captacao}}

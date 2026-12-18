@@ -53,7 +53,7 @@ A pessoa paga a parte dela descontada no salário, e o parceiro paga o resto à 
 - **Convite a colegas:** o valor da pessoa e a devolução do primeiro mês.
 - **Medo de o parceiro saber:** a versão do argumento que diz que quem faz o desconto sabe que a pessoa usa o benefício, e nada além disso.
 
-Em aberto, só neste modelo: D1 (como o RH sabe de quem descontar), D2 (quem devolve o primeiro mês), D3 (quem para), D4 (quem conta como em atendimento), D7 (`sem_fidelidade`).
+Em aberto, só neste modelo: D1 (como o RH sabe de quem descontar), D2 (a devolução por Pix decidida em 18/12; falta combinar a cobrança com a Profectum), D3 (quem para), D4 (quem conta como em atendimento), D7 (`sem_fidelidade`).
 
 ## 3. Onde fica cada regra
 
