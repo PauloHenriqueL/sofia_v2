@@ -2,7 +2,7 @@
 
 Do doc de 15/12 (Victor, validado com a Thainá), aba Como funciona e "O que muda" das abas Parceiro paga tudo e Desconto em folha, adaptado ao fluxo de hoje (`../plano-de-adaptacao.md`). Substitui `regras/fluxos/parceiros/especificacao.md`, o desenho anterior. Onde uma regra vem do repositório e não do doc, ela diz.
 
-Quem vem por parceiro faz o plano da clínica-escola, nas mesmas etapas da venda da terapia. O que muda entre o parceiro que paga tudo e o desconto em folha está na seção 2; o que muda de um parceiro para outro está na ficha dele (`fichas/`). Os prompts estão em `prompts/`, e o que vale do banco de argumentos, em `argumentos.md`.
+Parceiros é um fluxo próprio, e não um modo da terapia, mas a venda é a mesma: quem vem por parceiro faz o plano da clínica-escola, nas mesmas etapas da venda da terapia, com as mesmas pontes e falas, e só o que a parceria obriga muda (o mapa etapa por etapa está no plano, seção 5.2). O que muda entre o parceiro que paga tudo e o desconto em folha está na seção 2; o que muda de um parceiro para outro está na ficha dele (`fichas/`). Os prompts estão em `prompts/`, e o que vale do banco de argumentos, em `argumentos.md`.
 
 ---
 
@@ -24,9 +24,9 @@ Quem vem por parceiro faz o plano da clínica-escola, nas mesmas etapas da venda
 2. **Reconhecimento e vínculo** (`prompts/reconhecimento-e-vinculo.md`): `parceiros.vinculo` quando a ficha pede; sem direito, `parceiros.sem_vinculo`, e [Quero, sim] volta à identificação para o que falta (A7).
 3. **Aviso:** `aviso.ia` (da terapia, com o link da página de parceiros, A4), `parceiros.sigilo`, `parceiros.aviso_escolha` (A3).
 4. **Descoberta:** a da terapia, como está, com `descoberta.ponte`.
-5. **Apresentação e benefício:** `parceiros.apresentacao`, sem `apresentacao.ver_opcoes` (A14), e `parceiros.beneficio_<modelo>`.
+5. **Apresentação e benefício:** `parceiros.apresentacao`, sem `apresentacao.ver_opcoes` (A14), e `parceiros.beneficio_<modelo>`, com a garantia em negrito, como a da `decisao.escolha` (A19).
 6. **Objeções:** prompt das objeções da terapia + `prompts/objecoes-bloco-de-parceiros.md`, com o banco filtrado (`argumentos.md`).
-7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_nome_e_idade` (ou `_so_nome`), `dados.resumo` (A1).
+7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_nome_e_idade` (ou `_so_nome`), `dados.resumo` (A1), sem CPF, porque não houve pagamento.
 8. **Horário:** os textos de horário da terapia; `parceiros.paciente_novo` ao terapeuta (A2).
 9. **Depois da primeira sessão:** `parceiros.pos_sessao`, `parceiros.nps`, `pos_sessao.continuar`, `parceiros.convite` + `parceiros.convite_colegas_<modelo>`.
 10. **60 dias:** os da terapia, com o `parceiros.convite` nos dois fechamentos de quem melhorou e as versões "sem frase" nos outros.
@@ -93,7 +93,7 @@ A coordenadora pode pôr a Sofia em qualquer uma (decisão 35), e a equipe pode 
 ## 6. Sistemas
 
 - **Hamilton.** Uma captação por parceiro, marcada `is_parceria`, com o link reconhecido pelo código. Cadastro sem CPF e sem pagador (A10, a conferir). As sessões registradas, com "Conta como sessão", alimentam o relatório e o lembrete do dia 17.
-- **Painel da Sofia.** As fichas dos parceiros ativos (até lá, arquivos `fichas/`); a pendência do relatório do dia 22 (A13); as etapas da seção 5.
+- **Painel da Sofia.** As fichas dos parceiros ativos (até lá, arquivos `fichas/`); a pendência do relatório do dia 22 (A13); as etapas da seção 5.4 do plano.
 - **Meta.** `paciente_novo_parceiro`, `pos_primeira_sessao_parceiro` e `lembrete_registro_parceiro` (A12), além dos da terapia que o fluxo usa.
 - **Asaas.** Nada: nenhum dos dois modelos passa por ele.
 

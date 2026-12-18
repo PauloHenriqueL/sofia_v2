@@ -26,6 +26,6 @@ Nota fiscal: 17 pessoas × R$ 200 = R$ 3.400
 - Entra quem tem a captação do parceiro no Hamilton. "Contam" são as sessões marcadas como "Conta como sessão".
 - A nota fiscal sai da regra de cobrança da ficha.
 
-No dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Enviado" (texto em `textos-fixos.md`, "Pendência do dia 22").
+No dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Enviado" (texto `parceiros.pendencia_relatorio`, em `textos-fixos.md`).
 
 A conferir: quem conta como "em atendimento" no desconto em folha (D4); se "sessão realizada" inclui as que contam, no paga tudo (D5); por onde sai a nota fiscal ao parceiro (D6).

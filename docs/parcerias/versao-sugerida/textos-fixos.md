@@ -94,7 +94,7 @@ Bolha 2:
 
 ### `parceiros.nps`
 
-**Quando:** depois da resposta ao `parceiros.pos_sessao`, antes do `pos_sessao.continuar`. Lista de 1 a 10.
+**Quando:** depois da resposta ao `parceiros.pos_sessao`, antes do `pos_sessao.continuar`. Com a lista de 1 a 10.
 
 > E, de 1 a 10, o quanto você indicaria a Allos pra alguém que está procurando terapia? 1 é de jeito nenhum, e 10 é com certeza.
 
@@ -110,9 +110,9 @@ Bolha 2:
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos. No dia 22 sai o relatório da {{parceiro}}. Confere se todas as sessões de {{pacientes}} estão registradas no Hamilton, inclusive as que não aconteceram e contam?
 
-### Pendência do dia 22
+### `parceiros.pendencia_relatorio`
 
-No dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Enviado" (onde ela abre, no Hamilton ou no painel da Sofia, é o A13):
+**Quando:** no dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Enviado" (onde ela abre, no Hamilton ou no painel da Sofia, é o A13). Não vai para a pessoa nem para o parceiro.
 
 > Relatório da {{parceiro}} pronto: {{n}} pessoas em atendimento, {{sessões}} sessões realizadas. Confira e envie. Nota fiscal do mês: R$ {{valor}}.
 
@@ -120,7 +120,7 @@ No dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Envia
 
 | Quando | {{motivo}} |
 |---|---|
-| Quem tem o vínculo confirmado e parou nos dados ou no horário, depois do lembrete (adaptado: A17) | veio pela parceria com {{parceiro}} e parou antes de terminar a marcação |
+| `parou_na_marcacao_com_tudo_pago_pelo_parceiro_parceiros` · quem tem o vínculo confirmado e parou nos dados ou no horário, depois do lembrete; o nome é o que o código já usa (adaptado: A17) | veio pela parceria com {{parceiro}} e parou antes de terminar a marcação |
 
 ---
 
@@ -130,10 +130,10 @@ O parceiro paga a terapia inteira. A Sofia nunca fala de valor, nem do que o par
 
 ### `parceiros.beneficio_paga_tudo`
 
-**Quando:** logo depois da `parceiros.apresentacao`, no lugar da `decisao.escolha`. Uma bolha.
+**Quando:** logo depois da `parceiros.apresentacao`, no lugar da `decisao.escolha`. Uma bolha. A garantia vai em negrito, sem mudar as palavras, como a da `decisao.escolha` (adaptado: A19).
 **Botões:** [Quero começar]. Se a pessoa escrever em vez de tocar, responde o prompt das objeções, na versão de parceiros.
 
-> Pela parceria com a {{parceiro}}, a sua terapia na Allos é paga por ela: você não paga nada. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Se você não se sentir bem com quem te atender, dá pra trocar.
+> Pela parceria com a {{parceiro}}, a sua terapia na Allos é paga por ela: você não paga nada. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. *Se você não se sentir bem com quem te atender, dá pra trocar.*
 >
 > Quer começar?
 
@@ -163,10 +163,10 @@ A pessoa paga a parte dela descontada no salário, e o parceiro paga o resto à 
 
 ### `parceiros.beneficio_desconto_em_folha`
 
-**Quando:** logo depois da `parceiros.apresentacao`, no lugar da `decisao.escolha`. Uma bolha.
+**Quando:** logo depois da `parceiros.apresentacao`, no lugar da `decisao.escolha`. Uma bolha. A garantia vai em negrito, sem mudar as palavras, como a da `decisao.escolha` (adaptado: A19).
 **Botões:** [Quero começar]. Se a pessoa escrever em vez de tocar, responde o prompt das objeções, na versão de parceiros.
 
-> Pela parceria com a {{parceiro}}, você faz terapia na Allos por R$ {{valor}} por mês, descontados direto no seu salário a partir do mês da primeira sessão. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Se você não se sentir bem com quem te atender, dá pra trocar sem custo. E, se não gostar, a gente devolve o primeiro mês.
+> Pela parceria com a {{parceiro}}, você faz terapia na Allos por R$ {{valor}} por mês, descontados direto no seu salário a partir do mês da primeira sessão. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. *Se você não se sentir bem com quem te atender, dá pra trocar sem custo. E, se não gostar, a gente devolve o primeiro mês.*
 >
 > Quer começar?
 

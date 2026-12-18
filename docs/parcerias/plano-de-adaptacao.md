@@ -2,10 +2,10 @@
 
 **Base:** o doc "Sofia · parceria Profectum: validação com a Thainá" (Victor, 15/12/2026), com as
 abas Como funciona, Parceiro paga tudo, Desconto em folha, Fichas e Prompts.
-**Conferido contra:** este repositório em 18/12/2026 (commit `7dacea4`) e o Hamilton
-(`associacao-allos/hamilton-api`, `main`).
-**Situação:** proposta para o Paulo revisar. Nada aqui está no ar, e nada em `regras/` muda neste
-PR (ver 0.2).
+**Conferido contra:** este repositório em 18/12/2026 (commit `7dacea4`, mais as três mudanças da
+Sofia atual que vão no mesmo PR: a pergunta de nome e idade, o CPF no resumo dos dados e a garantia
+em negrito) e o Hamilton (`associacao-allos/hamilton-api`, `main`).
+**Situação:** proposta para o Paulo revisar. Nada de parcerias está no ar.
 
 ---
 
@@ -25,23 +25,11 @@ PR (ver 0.2).
   recomendação, e não é escrito (`CLAUDE.md`, regra 2: "Faltou texto para um caso: pergunte, não
   escreva").
 
-### 0.2 Por que a versão sugerida está em `docs/parcerias/` e não em `regras/`
+### 0.2 Onde está a versão sugerida
 
-O plano de 15/12 pedia para reescrever `regras/fluxos/parceiros/` já nesta fase. Não dá, por dois
-motivos que estão no código:
-
-1. **`regras/` é carregado pela Sofia no ar** (`app/nucleo/textos.py`). Pela decisão 24, o fluxo de
-   parceiros passa a funcionar sozinho quando o prompt `parceiros/parceiros` deixa de ser "a
-   escrever" (`app/fluxos/parceiros/api.py`, `pronto()`). Os prompts do doc estão completos: se
-   entrassem em `regras/`, quem chega por parceiro sairia da coordenadora e cairia num fluxo que
-   tem uma etapa só, sem ferramenta, sem benefício e sem marcação. E apagar o `prompts/parceiros.md`
-   derruba o `pronto()`, que pede esse nome.
-2. **"Fluxos independentes"** (`nucleo/especificacao.md`): um fluxo novo não muda os que já
-   existem sem aprovação explícita. O doc acrescenta um grupo ao banco de argumentos da terapia
-   (ver A15).
-
-Então: `docs/parcerias/versao-sugerida/` tem a mesma estrutura de `regras/fluxos/parceiros/`, e
-os arquivos vão para lá **junto com a implementação** (seção 5), não antes.
+Em `docs/parcerias/versao-sugerida/`, com a mesma estrutura de `regras/fluxos/parceiros/`. Ela vai
+para `regras/` junto com o código (5.3, passo 7), porque `regras/` é lido pela Sofia no ar. A 5.6
+mostra que ela já passa na conferência do carregador.
 
 ---
 
@@ -91,7 +79,7 @@ e vai para a seção 3.
 | A5 | O banco ganhou versões com nome próprio (`_sem_e`, `_outra_pessoa`, `_sem_descoberta`, `_sem_60_dias`, `online_funciona_sem_videos`, `vinculo_ja_fez_terapia`); sem playlist, a frase dos vídeos fica desligada (decisão 26). | O filtro "Valem / Não valem" do doc cita só os nomes base; `sigilo_parceiro` tem duas versões sem nome. | O filtro vale para todas as versões de cada argumento. A versão do desconto em folha ganha nome: `sigilo_parceiro_desconto_em_folha`. Os dois argumentos novos começam sem "E", então não precisam de `_sem_e`. | Informe |
 | A6 | O modelo responde em JSON estrito e escolhe texto e argumento pelo nome (decisão 33); a identificação já classifica `o_que_procura = parceiro` (`nucleo/prompts/sistema.md`). | Os 4 prompts do doc foram escritos antes. | Nenhuma mudança no conteúdo: a forma JSON vem de `sistema.md`, que vai em toda chamada. O reconhecimento do parceiro já tem a porta pronta. | Informe |
 | A7 | A identificação pergunta nome, para quem e idade antes de levar à terapia (decisão 33), mas **leva ao fluxo de parceiros sem perguntar nada disso** (`nucleo/prompts/identificacao.md`, "Para onde a conversa vai"). | `parceiros.sem_vinculo`: [Quero, sim] segue "pelo serviço que a identificação registrou: terapia, a partir do aviso de IA". | [Quero, sim] volta à identificação para o que falta (nome, para quem, idade) e só então segue para o aviso de IA. Sem isso, a pessoa entraria na terapia sem idade, e as travas de menor de 11 anos e de menor procurando para si não rodariam. | Informe |
-| A8 | A coordenadora põe a Sofia em qualquer etapa, com etapas impedidas quando a Sofia quebraria (decisão 35). | O fluxo de parceiros tem hoje uma etapa só. | Etapas de parceiros (seção 5.3) com os impedimentos: dados sem vínculo confirmado; horário sem dados; quem já tem horário não volta à venda. | Informe |
+| A8 | A coordenadora põe a Sofia em qualquer etapa, com etapas impedidas quando a Sofia quebraria (decisão 35). | O fluxo de parceiros tem hoje uma etapa só. | Etapas de parceiros (seção 5.4) com os impedimentos: dados sem vínculo confirmado; horário sem dados; quem já tem horário não volta à venda. | Informe |
 | A9 | Textos novos por etapa, criados no painel (decisão 36). | Etapas novas de parceiros. | As etapas de parceiros entram na lista de etapas onde se liga texto novo. | Informe |
 | A10 | Pagamento pelo Hamilton/Asaas, CPF na conversa, nota fiscal pela WebmaniaBR (A6, A7, A12 das decisões anteriores). | Os dois modelos não passam por pagamento. | A etapa de pagamento não existe para parceiros. O cadastro no Hamilton sai sem CPF e sem pagador; a nota fiscal ao parceiro é D6. | Discutir |
 | A11 | A marcação depende de pagamento confirmado ou em conferência; o lembrete de quem parou nos dados ou no horário também. | O doc não diz. | Vem da especificação antiga (3.2), que continua valendo: o vínculo confirmado faz o papel do pagamento. | Informe |
@@ -102,11 +90,12 @@ e vai para a seção 3.
 | A16 | A identificação reconhece como parceiro quem "diz que tem o atendimento pago por uma prefeitura ou empresa parceira". | No desconto em folha a empresa paga só uma parte. | Proposta, no prompt do núcleo: "pago, todo ou em parte, por uma prefeitura ou empresa parceira". | Discutir |
 | A17 | O motivo da coordenadora para quem parou na marcação, já no código, chama-se `parou_na_marcacao_com_tudo_pago_pelo_parceiro` (`app/nucleo/coordenadora.py`), e a frase da especificação antiga diz "tem o atendimento pago pelo parceiro". | No desconto em folha é falso. | Frase neutra no chamado: "veio pela parceria com {{parceiro}} e parou antes de terminar a marcação". O nome interno do motivo pode ficar. | Informe |
 | A18 | Para terapia, a idade é perguntada antes de tudo, por causa das travas de menor. Para parceiros, só nos dados. | O doc não trata de menor de idade com vínculo (jovem aprendiz, estagiário de ensino médio). | Ver seção 3, A18. | Discutir |
+| A19 | A garantia da `decisao.escolha` ("Nas duas, você troca de terapeuta quando quiser. E, se não gostar…") vai em negrito, sem mudar as palavras (18/12, neste PR). | O `parceiros.beneficio` fica no lugar da `decisao.escolha` e tem a mesma garantia, no fim do parágrafo. | A garantia do benefício em negrito, sem mudar as palavras, nos dois modelos. | Discutir |
 
 ### 2.1 Do doc que substitui a especificação antiga (`regras/fluxos/parceiros/especificacao.md`)
 
 A especificação de hoje é o desenho anterior (Claude, a partir do Alan, "para a equipe revisar").
-Nestes pontos vale o doc, e cada um vira parte da decisão 37 (proposta na seção 6):
+Nestes pontos vale o doc, e cada um vira parte da decisão 38 (proposta na seção 6):
 
 1. **Descoberta:** igual à da terapia, com [Pode perguntar] e [Só pelo horário], mais o
    `parceiros.sigilo`. Sai o `parceiros.aviso` obrigatório.
@@ -195,6 +184,13 @@ pago por uma prefeitura ou empresa parceira". Depois: "pago, todo ou em parte, p
 de três palavras e no núcleo. Alternativa: deixar e contar com o link de captação, que já entra
 pelo código.
 
+**A19 · A garantia em negrito.** Antes (doc): o benefício sem negrito. Depois: "*Se você não se
+sentir bem com quem te atender, dá pra trocar sem custo. E, se não gostar, a gente devolve o
+primeiro mês.*" (no paga tudo, só a primeira frase, que é a garantia que ele tem). O que obriga: a
+`decisao.escolha` da terapia passou a destacar a garantia, e o benefício ocupa o lugar dela.
+**Recomendação:** o negrito, para a venda de parceiros ter o mesmo ponto de leitura da terapia.
+Alternativa: sem negrito, como no doc.
+
 **A18 · Menor de idade com vínculo.** Uma empresa pode ter jovem aprendiz de 16 anos; a
 prefeitura, estagiário de ensino médio. Na terapia, menor procurando para si é parado na
 identificação ("um responsável entra em contato"). Em parceiros, a idade só chega nos dados.
@@ -252,28 +248,60 @@ coordenação no começo, com o valor da pendência do dia 22, e automação dep
 
 ## 5. Implementação (só depois da aprovação)
 
-### 5.1 A direção
+### 5.1 A direção: fluxo próprio, a mesma venda
 
-O plano de 15/12 sugeria parceiros como um modo dentro do fluxo da terapia. Isso bate de frente
-com "Fluxos independentes" (`nucleo/especificacao.md`: "as diferenças entram pelo fluxo que usa, e
-não como caso especial dentro do dono"). **Recomendação:** o fluxo de parceiros usa as etapas da
-terapia como estão, e a terapia ganha poucos pontos de extensão, sem nenhum `if parceiro` dentro
-dela:
+**Parceria é um fluxo próprio, e não um modo dentro da terapia, mas a venda é a mesma.** Quem
+vem por parceiro passa pelas mesmas etapas, na mesma ordem, com as mesmas pontes e as mesmas falas
+da terapia. Muda só o que a parceria obriga (o benefício no lugar das duas clínicas, o sigilo
+diante do parceiro, nada de pagamento) e entra só o que ela acrescenta (vínculo, NPS, convite a
+colegas, rotina do mês). A 5.2 mostra isso etapa por etapa.
+
+Para caber na regra "Fluxos independentes" (`nucleo/especificacao.md`: "as diferenças entram pelo
+fluxo que usa, e não como caso especial dentro do dono"), o fluxo de parceiros chama as etapas da
+terapia como elas estão, e a terapia ganha poucos pontos de extensão genéricos, sem nenhum
+`if parceiro` dentro dela:
 
 - **qual texto sai:** a etapa pede o texto por um nome lógico, e o fluxo que a usa pode trocar a
   versão (`aviso.escolha` → `parceiros.aviso_escolha`; `decisao.escolha` → `parceiros.beneficio`;
   `equipe.paciente_novo` → `parceiros.paciente_novo`; `pos_sessao.paciente` →
   `parceiros.pos_sessao`; fechamentos → `parceiros.convite`);
 - **quais ferramentas e argumentos:** o fluxo filtra a lista (sem `pitch_do_valor`,
-  `indicar_fora`…; os argumentos de `argumentos.md` de parceiros);
+  `indicar_fora`…; com os argumentos de `argumentos.md` de parceiros);
 - **o que conta como pago:** a terapia pergunta "pode marcar?" e o fluxo responde (vínculo
   confirmado, A11);
-- **passos a mais:** o NPS depois do `pos_sessao`, o sigilo depois do `aviso.ia`.
+- **passos a mais:** o sigilo depois do `aviso.ia`, o NPS depois do `pos_sessao`.
+
+Assim, quando a terapia muda uma ponte ou uma fala, parceiros recebe a mudança sem ninguém precisar
+lembrar de copiar, e as duas vendas não se separam com o tempo. Copiar as etapas para dentro de
+parceiros seria mais rápido agora e daria duas vendas diferentes em poucos meses.
 
 A promessa da decisão 24 (bastaria pôr o prompt no painel) deixa de valer para parceiros, e a
-decisão 37 diz isso.
+decisão 38 diz isso.
 
-### 5.2 Ordem
+### 5.2 O mapa: o que fica igual e o que muda
+
+Etapas da especificação da terapia (`regras/fluxos/terapia/especificacao.md`, seção 2).
+
+| Etapa da terapia | Em parceiros | Igual | Muda ou entra |
+|---|---|---|---|
+| 2 · Identificação | reconhece o parceiro e vai para o fluxo | a primeira mensagem | não pergunta nome, idade nem para quem (A7); reconhece "pago, todo ou em parte" (A16); entram `parceiros.vinculo`, `parceiros.sem_vinculo` e `parceiros.so_terapia` |
+| 3 · Aviso e escolha | igual, com o sigilo | `aviso.ia`; os botões [Pode perguntar], [Só pelo horário] e [Não entendi] e o que cada um faz | entra `parceiros.sigilo` (A4); `aviso.escolha` → `parceiros.aviso_escolha` (A3) |
+| 4 · Descoberta | igual | prompt, notas, formulação e `descoberta.ponte` | voz de parceiros; só para quem procura para si |
+| 5 · Apresentação | igual, sem a Clínica Allos | a apresentação da Allos e a bolha do Google | `parceiros.apresentacao` sem a frase da Clínica Allos; sem `apresentacao.ver_opcoes` (A14) |
+| 6 · Decisão | o benefício no lugar das duas clínicas | as retomadas | `decisao.escolha` → `parceiros.beneficio_<modelo>`, com um botão, [Quero começar], e a garantia em negrito (A19) |
+| 7 · Objeções | igual, com o bloco de parceiros | prompt, banco e Fatos | filtro Valem/Não valem e grupo 9 (A5, A15); `enviar_valores` manda `parceiros.valor_<modelo>`; saem `pitch_do_valor` e `indicar_fora`; entra `seguir_sem_beneficio` |
+| 8 · Opções fora e faixas | não existe | | quem pede outra opção segue sem o benefício (`parceiros.sem_beneficio` e `decisao.escolha_sem_videos`) |
+| 9 · Pagamento | não existe | | o vínculo confirmado faz o papel do pagamento (A10, A11) |
+| 10 · Dados | igual | `dados.abertura_nome_e_idade`, `dados.resumo`, [Corrigir] | entra a 1ª bolha `parceiros.dados_abertura` (A1); o resumo sai sem CPF, porque não houve pagamento; menor de 18 segue a regra da terapia (A18) |
+| 11 · Horário | igual | `horario.disponibilidade`, `horario.lista`, `horario.reservado` | terapeutas de toda a equipe; `equipe.paciente_novo` → `parceiros.paciente_novo` (A2) |
+| 12 · Depois da 1ª sessão | igual, com NPS | `pos_sessao.continuar` e a troca | `pos_sessao.paciente` → `parceiros.pos_sessao`; entra `parceiros.nps`; Google → `parceiros.convite` + `parceiros.convite_colegas_<modelo>` |
+| 13 · 60 dias | igual | as perguntas e as notas | avaliação e indicação → `parceiros.convite`; fechamentos sem a frase de ajudar fora |
+| Fora da conversa | só em parceiros | | lembrete do dia 17, `parceiros.pendencia_relatorio` no dia 22, relatório (A13) |
+
+Na conta: 10 das 12 etapas existem em parceiros, na mesma ordem e com as mesmas pontes; 2 não
+existem (faixas e pagamento). Tudo o que muda está na última coluna; o resto é o texto da terapia.
+
+### 5.3 Ordem
 
 1. Pontos de extensão na terapia, sem mudar nada para quem vem pela terapia.
 2. Fluxo de parceiros: reconhecimento, vínculo, sigilo, benefício, sem benefício, só terapia;
@@ -287,7 +315,7 @@ decisão 37 diz isso.
 
 Nada disso antes da troca de 19–20/12.
 
-### 5.3 Etapas de parceiros no painel (A8, A9)
+### 5.4 Etapas de parceiros no painel (A8, A9)
 
 | Etapa | Impedida quando |
 |---|---|
@@ -299,7 +327,7 @@ Nada disso antes da troca de 19–20/12.
 | Dados | vínculo não confirmado; já tem horário |
 | Horário | sem dados; já tem horário |
 
-### 5.4 Laboratório
+### 5.5 Laboratório
 
 As personas da especificação antiga que ainda valem, mais as do doc e as desta análise: quem pede
 outra opção e segue sem o benefício; quem tem direito e quer a neuro; quem pergunta se a empresa
@@ -307,15 +335,43 @@ fica sabendo; quem mora na cidade e não trabalha na prefeitura; quem quer o ben
 jovem aprendiz de 16 anos (A18); quem diz "a empresa dá um desconto" sem o link (A16); quem pede a
 devolução no desconto em folha (D2) e no paga tudo.
 
+### 5.6 Conferência da estrutura (18/12)
+
+O leitor de textos da Sofia (`app/nucleo/textos.py`, o mesmo da subida, sem o banco) rodou numa
+cópia do repositório com a versão sugerida em `regras/fluxos/parceiros/`. Resultado: 20 textos, 3
+prompts e 1 motivo de parceiros lidos, sem erro (marcadores conhecidos, botões até 20 caracteres,
+texto com botões até 1024). Três detalhes de formato que o leitor ignorava sem avisar foram
+corrigidos na versão sugerida:
+
+- `parceiros.nps` saía sem a lista de 1 a 10 (o leitor só liga a lista com "Com a lista");
+- a pendência do dia 22 não tinha nome e não era lida: agora é `parceiros.pendencia_relatorio`;
+- a linha do motivo da coordenação ganhou o nome que o código já usa
+  (`parou_na_marcacao_com_tudo_pago_pelo_parceiro_parceiros`, em `app/nucleo/coordenadora.py`);
+  sem ele, o leitor criaria outro nome, e o chamado continuaria com a frase antiga.
+
+O que só o código resolve, na implementação:
+
+- o leitor lê só `fluxos/terapia/argumentos.md`: o `argumentos.md` de parceiros (A15) entra na
+  lista dele (uma linha em `app/nucleo/textos.py`);
+- `app/fluxos/parceiros/api.py` pede o prompt `parceiros/parceiros`, que a versão sugerida não tem
+  (os prompts do doc são `reconhecimento-e-vinculo` e `objecoes-bloco-de-parceiros`). Enquanto o
+  código não apontar para eles, `pronto()` fica falso e quem chega por parceiro continua indo para
+  a coordenadora: a falha é segura;
+- o motivo tem o mesmo nome de uma linha de `implementacao/contratos.md`; vale o da versão
+  sugerida, com um aviso na subida, até a frase do contrato mudar junto (seção 6);
+- o fluxo de parceiros de hoje tem 67 linhas, sem ferramenta e sem botão: tudo da 5.2 é código
+  novo.
+
 ---
 
 ## 6. O que muda nos documentos do repositório, quando aprovado
 
-- `docs/decisoes-da-equipe.md`, **decisão 37 (proposta):** "O doc de 15/12 (Victor, validado com a
+- `docs/decisoes-da-equipe.md`, **decisão 38 (proposta):** "O doc de 15/12 (Victor, validado com a
   Thainá) substitui a especificação de parceiros. Vale o que está em
   `docs/parcerias/plano-de-adaptacao.md`, seções 2.1 e 3, com as respostas do Paulo. A promessa da
   decisão 24 não vale para parceiros: o fluxo precisa de código (seção 5)."
 - A tabela de modelos da Meta: três de parceiros (A12).
+- `regras/implementacao/contratos.md`: a frase do motivo de parceiros vira a da A17.
 - `regras/o-que-falta.md`: sai da seção 1 e da seção 3 o que o doc resolveu; entram as pendências
   de 1.3 do plano de 15/12 (quem vê o desconto, `sem_fidelidade`, "Vim pela Sou", URL do link da
   Profectum, página de detalhes) e D1 a D7.
@@ -391,11 +447,11 @@ Qual você prefere?
 Currículo aqui conta pouco: atende quem mostrou, na prática, que atende bem. Nossos processos seletivos têm mais de 300 candidatos por vaga, e contamos com acompanhamento de desempenho e supervisões individuais. Os pacientes e os supervisores avaliam cada terapeuta, e quem é mal avaliado sai da equipe.
 *[texto fixo `parceiros.apresentacao`, sem a frase da Clínica Allos. A bolha do Google segue o interruptor da terapia. Sem o `apresentacao.ver_opcoes` (A14)]*
 
-**Sofia:** Pela parceria com a Profectum, você faz terapia na Allos por R$ 100 por mês, descontados direto no seu salário a partir do mês da primeira sessão. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Se você não se sentir bem com quem te atender, dá pra trocar sem custo. E, se não gostar, a gente devolve o primeiro mês.
+**Sofia:** Pela parceria com a Profectum, você faz terapia na Allos por R$ 100 por mês, descontados direto no seu salário a partir do mês da primeira sessão. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. *Se você não se sentir bem com quem te atender, dá pra trocar sem custo. E, se não gostar, a gente devolve o primeiro mês.*
 
 Quer começar?
 [Quero começar]
-*[texto fixo `parceiros.beneficio` (desconto em folha), com o valor da ficha]*
+*[texto fixo `parceiros.beneficio` (desconto em folha), com o valor da ficha e a garantia em negrito (A19)]*
 
 **Mariana:** Mas o RH vai ficar sabendo que eu faço terapia?
 *[escreveu em vez de tocar: responde o prompt das objeções da terapia, com o bloco de parceiros]*
@@ -419,7 +475,7 @@ Quer começar?
 
 **Sofia:** Pra confirmar: Mariana Souza Lima, 34 anos. Está tudo certo?
 [Tudo certo] [Corrigir]
-*[texto fixo `dados.resumo`]*
+*[texto fixo `dados.resumo`, sem CPF: não houve pagamento]*
 
 **Mariana:** *toca em [Tudo certo]*
 
@@ -516,7 +572,7 @@ coisa.
 **Sofia:** *(a mesma `parceiros.apresentacao` da 7.1)*
 *[texto fixo; logo depois de [Só pelo horário], como na terapia]*
 
-**Sofia:** Pela parceria com a Prefeitura de Materlândia, a sua terapia na Allos é paga por ela: você não paga nada. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. Se você não se sentir bem com quem te atender, dá pra trocar.
+**Sofia:** Pela parceria com a Prefeitura de Materlândia, a sua terapia na Allos é paga por ela: você não paga nada. As sessões são semanais, de 50 minutos, por chamada de vídeo, sempre no mesmo dia e horário. *Se você não se sentir bem com quem te atender, dá pra trocar.*
 
 Quer começar?
 [Quero começar]
@@ -587,11 +643,12 @@ Mostra A7: quem não tem direito e quer ser atendido volta à identificação.
 
 **Luciana:** *toca em [Quero, sim]*
 
-**Sofia:** Claro! Qual o seu nome e a sua idade?
-*[fala do modelo · identificação, de volta para o que falta: nome, idade e, depois, para quem (A7)]*
+**Sofia:** Com certeza, posso te ajudar com isso! Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
+*[texto fixo `identificacao.nome_e_idade`, novo neste PR · identificação, de volta para o que falta: nome, idade e, depois, para quem (A7)]*
 
 **Luciana:** Luciana, 29. É pra mim mesmo.
 
 *(daqui em diante, a terapia do jeito de sempre, a partir do `aviso.ia`: a escolha com "a melhor
-opção", a apresentação com a Clínica Allos, as duas clínicas e o pagamento. O link da página de
+opção", a apresentação com a Clínica Allos, as duas clínicas com a garantia em negrito, o pagamento
+e, como ela paga a própria mensalidade, o resumo dos dados com o CPF mascarado. O link da página de
 detalhes volta a ser o da terapia.)*
