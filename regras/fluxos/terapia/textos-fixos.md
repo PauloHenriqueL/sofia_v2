@@ -651,13 +651,6 @@ Para quem procura para si:
 
 > Pra confirmar: {{nome completo}}, {{idade}} anos. Está tudo certo?
 
-### `dados.resumo_com_cpf`
-
-**Quando:** no lugar de `dados.resumo`, para quem procura para si e pagou a própria mensalidade: confere também o CPF que ela deu no pagamento (pedido do Victor, 18/12). O CPF sai por extenso (decisão 37, revista em 21/12). No histórico da Sofia, esta mensagem fica com o CPF mascarado, e o CPF sai do estado da conversa quando ela toca em [Tudo certo] (A18). Quando outra pessoa pagou, ou não houve pagamento (parceiros), sai o `dados.resumo`, sem CPF.
-**Botões:** [Tudo certo] [Corrigir]
-
-> Pra confirmar: {{nome completo}}, {{idade}} anos, CPF {{cpf}}. Está tudo certo?
-
 Para outra pessoa, quando o terapeuta chama o paciente:
 
 ### `dados.resumo_outra_pessoa_chama_paciente` · a revisar na implementação

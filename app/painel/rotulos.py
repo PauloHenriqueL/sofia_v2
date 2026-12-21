@@ -236,8 +236,7 @@ def estado(conversa) -> dict:
         ("Pediu para apagar", valor_legivel(conversa.apagar)),
         ("Fichas no Hamilton", str(len(conversa.fichas or []))),
     ]
-    fluxos = [(_nome_do_campo(nome), legivel(campos if isinstance(campos, dict) else {"valor": campos},
-                                             sem=("cpf_resumo",)))
+    fluxos = [(_nome_do_campo(nome), legivel(campos if isinstance(campos, dict) else {"valor": campos}))
               for nome, campos in (conversa.estado or {}).items()]
     return {"estado_nucleo": nucleo, "estado_fluxos": fluxos}
 

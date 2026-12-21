@@ -46,15 +46,7 @@ def _pendente(partes: list[str], botoes, lista) -> bool:
     return bool(botoes or lista) or partes[-1].rstrip().endswith("?")
 
 
-_CPF = re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")
-# Textos fixos que levam o CPF de quem paga: vão por extenso à pessoa e ficam mascarados no
-# histórico (A18), como a mensagem em que ela o digitou.
-COM_CPF = {"dados.resumo_com_cpf"}
-
-
 async def _gravar(conversa: Conversa, **campos) -> None:
-    if campos.get("texto_fixo") in COM_CPF and campos.get("texto"):
-        campos["texto"] = _CPF.sub("***.***.***-**", campos["texto"])
     s = sessao_de(conversa)
     s.add(Mensagem(conversa_id=conversa.id, direcao="saida", **campos))
     conversa.ultima_mensagem = agora()

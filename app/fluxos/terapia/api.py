@@ -47,7 +47,7 @@ nucleo.usar_textos(
     "custo_de_nao_fazer_sem_descoberta_outra_pessoa", "dados.abertura",
     "dados.abertura_nome_e_idade", "dados.abertura_so_nome", "dados.abertura_outra_pessoa",
     "dados.abertura_outra_pessoa_so_nome", "dados.lembrete", "dados.lembrete_outra_pessoa",
-    "dados.resumo", "dados.resumo_com_cpf", "dados.resumo_outra_pessoa_chama_paciente",
+    "dados.resumo", "dados.resumo_outra_pessoa_chama_paciente",
     "dados.resumo_outra_pessoa_fala_com_quem_marcou", "decisao.escolha",
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
     "descoberta.formulacao", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
@@ -329,7 +329,6 @@ class Terapia:
             await pagamento.pedir_dados(conversa)
             return True
         if botao == "Tudo certo" and passo == "dados.resumo":
-            pagamento.esquecer_cpf(conversa)
             await horario.perguntar_disponibilidade(conversa)
             return True
         if passo == "dados.quem_chama" and (botao.startswith("Chamar") or botao == "Falar comigo"):
