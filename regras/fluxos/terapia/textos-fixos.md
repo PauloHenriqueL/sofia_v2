@@ -651,13 +651,6 @@ Para quem procura para si:
 
 > Pra confirmar: {{nome completo}}, {{idade}} anos. Está tudo certo?
 
-### `dados.resumo_com_cpf`
-
-**Quando:** no lugar de `dados.resumo`, para quem procura para si e pagou a própria mensalidade: confere também o CPF que ela deu no pagamento (pedido do Victor, 18/12). O CPF sai mascarado, com os seis dígitos do meio (o padrão do governo federal, com pontos no lugar dos asteriscos, que o WhatsApp leria como negrito): o CPF inteiro não fica na Sofia (A18), e os dígitos verificadores, conferidos no pagamento, já barram quase todo erro de digitação. Quando outra pessoa pagou, ou não houve pagamento (parceiros), sai o `dados.resumo`, sem CPF.
-**Botões:** [Tudo certo] [Corrigir]
-
-> Pra confirmar: {{nome completo}}, {{idade}} anos, CPF {{cpf}}. Está tudo certo?
-
 Para outra pessoa, quando o terapeuta chama o paciente:
 
 ### `dados.resumo_outra_pessoa_chama_paciente` · a revisar na implementação

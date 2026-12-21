@@ -190,11 +190,10 @@ está em `docs/revisao-dos-89-itens.md`.
       por conversa. A primeira versão começava com "Com certeza, posso te ajudar com isso!"; nos
       testes do laboratório (18/12), essa frase só encaixava no pedido simples, e o Victor ficou
       com a segunda.
-    - **CPF no resumo dos dados:** quem procura para si e pagou a própria mensalidade confere
-      nome, idade e CPF (`dados.resumo_com_cpf`). O CPF sai mascarado, com os seis dígitos do
-      meio (•••.456.789-••): o CPF inteiro continua só no Hamilton e no Asaas (A18), e a Sofia
-      guarda só a versão mascarada. CPF errado depois do pagamento não se corrige na conversa:
-      vai para a coordenadora (`outro`). Quando outra pessoa pagou, o resumo fica sem CPF.
+    - ~~**CPF no resumo dos dados**~~ (retirado em 21/12, pela coordenação): o resumo dos dados volta
+      a ser só nome e idade (`dados.resumo`); sai o `dados.resumo_com_cpf` e a Sofia não guarda
+      CPF nenhum, nem mascarado. Fica o `pagador_e_paciente`, que deixa os dados aproveitarem o
+      nome completo de quem pagou, quando é a própria pessoa.
     - **A garantia em negrito:** na `decisao.escolha` e na `_sem_videos`, "Nas duas, você troca
       de terapeuta quando quiser. E, se não gostar, é só pedir que a gente devolve a primeira
       mensalidade." vai em negrito, sem mudar as palavras.

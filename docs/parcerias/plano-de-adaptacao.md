@@ -722,5 +722,5 @@ Mostra A7: quem não tem direito e quer ser atendido volta à identificação.
 
 *(daqui em diante, a terapia do jeito de sempre, a partir do `aviso.ia`: a escolha com "a melhor
 opção", a apresentação com a Clínica Allos, as duas clínicas com a garantia em negrito, o pagamento
-e, como ela paga a própria mensalidade, o resumo dos dados com o CPF mascarado. O link da página de
+e o resumo dos dados. O link da página de
 detalhes volta a ser o da terapia.)*
