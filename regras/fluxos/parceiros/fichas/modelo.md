@@ -1,15 +1,22 @@
 # Ficha de parceiro · modelo
 
-Copie este arquivo para cada parceiro novo e preencha. A Sofia usa a ficha para reconhecer o parceiro, confirmar o vínculo, apresentar o benefício e cobrar a parte da pessoa. O que vale para todo parceiro está na especificação do fluxo: sempre clínica-escola; sem pitch, sem faixas e sem indicação fora da Allos; quem não paga a parte dela sai do benefício; o parceiro sabe quantos fazem terapia, nunca quem; relatório todo mês.
+Cada parceiro é uma ficha, preenchida pela equipe no painel. O código lê os campos, e a Sofia recebe a ficha na conversa. Parceiro novo é ficha nova, sem mexer no fluxo. (Do doc de 15/12, aba Fichas. Até o painel ter a tela, a ficha é um arquivo nesta pasta, com estes rótulos exatos na primeira coluna da tabela: o código lê "Modelo de pagamento", "A pessoa paga", "Valor da pessoa", "Devolução do primeiro mês", "Link de captação", "Quem tem direito", "Familiares e outras pessoas", "Confirma o vínculo" e "Situação".)
 
-1. **Nome do parceiro,** como as pessoas costumam dizer.
-2. **Como a pessoa chega:** o link de captação (texto já preenchido) e os jeitos de a pessoa dizer que vem por ele.
-3. **Quem tem direito:** quem tem o vínculo, e quem não tem (por exemplo, familiares).
-4. **Como a Sofia confirma o vínculo:** a pergunta, que o texto do vínculo usa.
-5. **Quem paga:** a parte do parceiro e a parte da pessoa, por mês. Se o parceiro paga tudo, a Sofia nunca fala de valor.
-6. **Texto do benefício:** o que completa o texto base para este parceiro.
-7. **Terapeutas:** todos da clínica-escola, a não ser que o parceiro tenha alguma restrição.
-8. **Cobrança da parte do parceiro:** como e quando, sempre pelo número de pessoas, nunca por nome.
-9. **Relatório:** para quem vai (o contato no parceiro) e de quanto em quanto tempo (o padrão é todo mês).
-10. **Vigência:** começo e fim do convênio, se houver.
-11. **Contato no parceiro,** para a equipe.
+| Campo | O que preencher |
+|---|---|
+| Modelo de pagamento | Paga tudo, ou Desconto em folha (exatamente uma destas palavras) |
+| A pessoa paga | Nada, ou o valor por mês e desde quando |
+| Valor da pessoa | Só o número, em reais por mês (ex.: `100`); `0` quando o parceiro paga tudo |
+| Devolução do primeiro mês | Vale, ou Não se aplica |
+| Link de captação | A URL e o texto já preenchido que o código reconhece, entre aspas: Texto: "…" |
+| Quem tem direito | Quem tem o vínculo |
+| Familiares e outras pessoas | Se valem |
+| Confirma o vínculo | Só quem não veio pelo link (quando o texto do link já diz que a pessoa trabalha lá), ou Sempre, a não ser que a pessoa já tenha dito que trabalha lá |
+| Cobrança do parceiro | Como a Allos cobra o parceiro (nunca por nome) |
+| Relatório | Quando, para quem e por quem |
+| Quem sai do parceiro | O que acontece com o benefício |
+| Vagas | Limite, se houver |
+| Divulgação | Quem divulga |
+| Vigência | Desde quando e até quando |
+| Situação | Ativo, ou Inativo (só o Ativo é atendido) |
+| Contato no parceiro | Para a equipe |

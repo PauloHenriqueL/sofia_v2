@@ -36,6 +36,9 @@ SEMENTES: dict[str, object] = {
     "frase_google_ativa": True,
     "frase_videos_ativa": False,
     "frase_fila_ativa": True,
+    # Fluxo de parceiros (decisão 38): desligado, só o simulador e os números de teste entram nele;
+    # quem chega de verdade por parceiro vai para a coordenadora, como antes.
+    "parceiros_no_ar": False,
     # Horário de envio das mensagens que a Sofia inicia.
     "horario_envio_inicio": 9,
     "horario_envio_fim": 21,

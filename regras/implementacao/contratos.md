@@ -121,7 +121,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 ### Neuro e parceiros
 
-Neuro: `chamar_coordenadora` (com `neuro_reuniao`), `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou ou recusou); o prompt é escrito pela equipe (`fluxos/neuro/`). Parceiros: `registrar_vinculo` (com o parceiro) e as das etapas da terapia que o fluxo usa, com `enviar_valores` mandando `parceiros.valor` (`fluxos/parceiros/ficha.md`).
+Neuro: `chamar_coordenadora` (com `neuro_reuniao`), `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou ou recusou); o prompt é escrito pela equipe (`fluxos/neuro/`). Parceiros: `registrar_vinculo` (com o parceiro), `seguir_sem_beneficio`, `mudar_caminho` (com `outro_servico`) e as das etapas da terapia que o fluxo usa, sem as de pagamento e de preço, com `enviar_valores` mandando `parceiros.valor_paga_tudo` ou `parceiros.valor_desconto_em_folha`, pelo modelo de pagamento da ficha (`fluxos/parceiros/ficha.md`; decisão 38).
 
 ---
 
@@ -143,7 +143,7 @@ A frase de cada motivo entra em `coordenadora.chamado` depois do nome da pessoa 
 | `devolucao` (terapia) | modelo | pediu a devolução da primeira mensalidade. O protocolo: estorno no Asaas, assinatura cancelada e o comprovante para a pessoa, com o convite para a ligação | passa |
 | `risco` (terapia, modo equipe) | modelo | avisou que um paciente está em risco: {{resumo}} | só avisa; sai a qualquer hora |
 | `problema` (terapia) | modelo, nos contatos de acompanhamento | contou um problema no atendimento: {{resumo}} | só avisa |
-| Parou na marcação com tudo pago pelo parceiro (parceiros) | sistema, como o de quem pagou e não terminou | tem o atendimento pago pelo parceiro e parou antes de terminar a marcação | só avisa |
+| Parou na marcação com tudo pago pelo parceiro (parceiros) | sistema, como o de quem pagou e não terminou, com o vínculo confirmado no lugar do pagamento | veio pela parceria com {{parceiro}} e parou antes de terminar a marcação | só avisa |
 | Pagou e não terminou (terapia) | sistema: 24 horas depois do lembrete ou, com a janela fechada, do `pagamento_recebido` | pagou e parou antes de terminar a marcação | só avisa |
 | Terapeuta que não pode atender (terapia) | sistema (`equipe.nao_posso_atender`, que já liberou o horário) | precisa de outro terapeuta, porque o escolhido não pode atender | só avisa |
 | Troca de terapeuta (terapia) | sistema (`iniciar_troca`) | vai trocar de terapeuta, e quem atendia precisa saber | só avisa |

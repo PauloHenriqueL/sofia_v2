@@ -38,8 +38,9 @@ fluxos/neuro/               avaliação neuropsicológica
 fluxos/parceiros/           prefeituras e empresas que pagam o atendimento de quem tem vínculo
   ficha.md, especificacao.md
   relatorio.md              o relatório que todo parceiro recebe (estrutura mínima, a revisar)
-  fichas/                   uma ficha por parceiro, que a equipe preenche (modelo e exemplos)
-  textos-fixos.md, prompts/, pagina-de-detalhes.md (a escrever)
+  fichas/                   uma ficha por parceiro (modelo, Profectum e as duas prefeituras)
+  textos-fixos.md, argumentos.md (o que vale do banco da terapia e o grupo de parcerias),
+  prompts/ (voz, reconhecimento e vínculo, bloco das objeções), pagina-de-detalhes.md (a escrever)
 
 implementacao/              o pacote de implementação
   para-a-equipe.md          como mandar e acompanhar o Claude Code

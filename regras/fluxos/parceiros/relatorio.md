@@ -1,25 +1,31 @@
-# Relatório do parceiro · estrutura mínima · precisa de revisão
+# Relatório do parceiro
 
-Todo parceiro recebe o relatório, e ele é igual para todos. O parceiro fica sabendo quantos fazem terapia, nunca quem. O relatório não tem nenhum dado sensível: só números, que saem sobretudo do que o sistema registra depois da primeira sessão e aos 60 dias. Esta é uma estrutura mínima; a equipe detalha e revisa antes de ir ao ar.
+Do doc de 15/12 (aba Como funciona, seção Relatório). O mesmo para todo parceiro, montado pelo Hamilton e mandado pela coordenação. Onde ele é montado e onde abre a pendência é o A13 (`docs/parcerias/plano-de-adaptacao.md`, seção 3): a recomendação é a Sofia montar, porque procura, NPS e notas estão no banco dela, e o relatório de prefeitura que o Hamilton tem hoje sai com nome de paciente e de terapeuta.
 
-## O que vai
+Números fictícios:
 
-Para cada parceiro, por mês (a ficha do parceiro pode pedir outra frequência):
+```
+PROFECTUM — acompanhamento dos atendimentos
+Últimos 30 dias (24/11 a 22/12) · extraído em 22/12 às 09h00
 
-1. **Procura:** quantas pessoas chegaram pelo parceiro; quantas tiveram o vínculo confirmado.
-2. **Começo:** quantas tiveram a primeira sessão; tempo até a primeira sessão, do primeiro contato com a Sofia até a sessão (mediana, em dias).
-3. **Atendimento:** quantas estão em terapia; quantas saíram.
-4. **Depois da primeira sessão:** quantas disseram que estava tudo certo e quantas relataram algum problema no processo (com a Sofia, o pagamento, a marcação ou a demora para responder); quantas quiseram trocar de terapeuta; e o NPS, da pergunta de recomendação desse contato (de 1 a 10: 9 e 10 são promotores; de 1 a 6, detratores).
-5. **Aos 60 dias, antes e depois:** nota geral e nota do problema, antes e depois (média), e quantas melhoraram, pela mesma regra do contato dos 60 dias. Como todo mundo que vem por parceiro passa pela descoberta, o "antes" existe para quase todos. Na média entra só quem tem as duas notas: fica de fora quem preferiu não dar alguma, na descoberta ou aos 60 dias, e quem não respondeu ao contato dos 60 dias.
+Pessoas que procuraram a Allos pela parceria: 9
+Começaram a terapia: 7
+Em atendimento: 17
+Sessões realizadas: 58, mais 4 que não aconteceram e contam
+Depois da primeira sessão: 6 de 7 disseram que estava tudo certo
+Nota de recomendação, de 1 a 10: 9,1 em média (7 respostas)
+Antes e aos 60 dias (8 pessoas responderam as duas vezes):
+  como estão, de 1 a 10: 4,9 antes e 7,4 aos 60 dias
+  o quanto o problema afeta, de 1 a 10: 8,1 antes e 5,2 aos 60 dias
 
-## O que nunca vai
+Nota fiscal: 17 pessoas × R$ 200 = R$ 3.400
+```
 
-Nome, contato, o que a pessoa contou, o motivo da procura, quem atende cada pessoa e o motivo de quem saiu.
+- Nunca vai: nome, iniciais, datas de uma pessoa, quem atende, o que a pessoa contou nem o motivo de quem saiu. É regra do CRP; o desconto em folha é com o parceiro.
+- Item com menos de 5 pessoas sai só com a contagem, sem média.
+- Entra quem tem a captação do parceiro no Hamilton. "Contam" são as sessões marcadas como "Conta como sessão".
+- A nota fiscal sai da regra de cobrança da ficha.
 
-## Grupos pequenos
+No dia 22, às 9h, abre uma pendência para a coordenação, que fecha em "Enviado" (texto `parceiros.pendencia_relatorio`, em `textos-fixos.md`).
 
-Quando um item tem menos de 5 pessoas, sai só a contagem, sem média nem porcentagem. Num parceiro pequeno, a média de duas pessoas pode deixar alguém ser reconhecido. Com essa regra, o relatório é anônimo, e dado anônimo não é dado pessoal (LGPD, art. 12): não precisa de autorização da pessoa nem de mudança na página de detalhes. **Conferir** com o advogado, junto com os outros pontos da LGPD.
-
-## Quem monta e quem manda
-
-O sistema monta o relatório a partir dos eventos do funil e dos contatos de acompanhamento. A equipe confere e manda para o contato do parceiro que está na ficha dele.
+A conferir: quem conta como "em atendimento" no desconto em folha (D4); se "sessão realizada" inclui as que contam, no paga tudo (D5); por onde sai a nota fiscal ao parceiro (D6).

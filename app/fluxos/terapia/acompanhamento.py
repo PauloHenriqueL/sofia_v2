@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
 from app.db import sessao
-from app.fluxos.terapia import estado
+from app.fluxos.terapia import estado, variante
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -33,6 +33,8 @@ BOTOES = {"pos.paciente": ["Tudo certo", "Teve, sim"],
           "sessenta.comecou": ["Comecei", "Não comecei"],
           "sessenta.mais_importante": ["Foi aquilo", "Outra coisa"],
           "sessenta.motivo_saida": ["Prefiro não dizer"]}
+# A pergunta que o fluxo que usa a etapa põe antes do `pos_sessao.continuar` (`variante`).
+PERGUNTA_A_MAIS = "pos.a_mais"
 NOTAS = {"sessenta.nota_geral": "nota_geral_depois", "sessenta.nota_problema": "nota_problema_depois", "sessenta.nota_nova": "nova_nota_agora",
          "sessenta.nota_antes": "nova_nota_antes"}
 
@@ -42,6 +44,8 @@ def botoes(conversa) -> list[str]:
     t = estado.de(conversa)
     if t.get("passo") == "sessenta.indicacao":
         do_passo = t.get("indicacoes_recebidas", []) + ["Outro lugar"]
+    elif t.get("passo") == PERGUNTA_A_MAIS:
+        do_passo = list(nucleo.texto(t["pergunta_a_mais"]).lista or [])
     else:
         do_passo = BOTOES.get(t.get("passo"), [])
     return do_passo + (["Prefiro não"] if conversa.etapa == "sessenta" else [])
@@ -68,21 +72,42 @@ async def comecar_pos_sessao(conversa) -> None:
     if estado.janela_aberta(conversa):
         await enviar_texto_fixo(conversa, "pos_sessao.paciente")
     else:
-        await nucleo.enviar_modelo_meta(conversa.telefone, "pos_primeira_sessao",
+        nome = variante.de(conversa).principal(conversa, "pos_sessao.paciente")
+        await nucleo.enviar_modelo_meta(conversa.telefone,
+                                        nucleo.texto(nome).modelo_meta or "pos_primeira_sessao",
                                         [estado.primeiro_nome(conversa)])
 
 
 async def perguntar_continuar(conversa) -> None:
+    """Antes, uma vez, a pergunta a mais do fluxo que usa a etapa (com a lista de 1 a 10)."""
     t = estado.de(conversa)
+    a_mais = variante.de(conversa).pergunta_antes_de_continuar(conversa)
+    if a_mais and not t.get("pergunta_a_mais"):
+        t["pergunta_a_mais"] = a_mais
+        t["passo"] = PERGUNTA_A_MAIS
+        estado.salvar(conversa)
+        await enviar_texto_fixo(conversa, a_mais)
+        return
     t["passo"] = "pos.continuar"
     estado.salvar(conversa)
     await enviar_texto_fixo(conversa, "pos_sessao.continuar",
                             {"terapeuta": (t.get("horario") or {}).get("nome", "")})
 
 
+async def resposta_a_mais(conversa, nota: int) -> dict:
+    """A resposta à pergunta a mais: o fluxo que a fez guarda, e segue o `pos_sessao.continuar`."""
+    t = estado.de(conversa)
+    await variante.de(conversa).registrar_resposta(conversa, t["pergunta_a_mais"], nota)
+    await perguntar_continuar(conversa)
+    return {"registrado": True}
+
+
 async def tocou_pos_sessao(conversa, botao: str) -> bool:
     t = estado.de(conversa)
     pos = t.setdefault("pos_sessao", {})
+    if t.get("passo") == PERGUNTA_A_MAIS and botao in botoes(conversa):
+        await resposta_a_mais(conversa, int(botao))
+        return True
     if botao == "Tudo certo":
         pos["problema_processo"] = "nao"
         await perguntar_continuar(conversa)
@@ -358,7 +383,7 @@ async def pular(conversa) -> dict:
         await perguntar(conversa, "sessenta.nota_antes")
     elif conversa.etapa == "sessenta":
         await seguir(conversa)
-    elif t.get("passo") in ("pos.paciente", "pos.o_que_aconteceu"):
+    elif t.get("passo") in ("pos.paciente", "pos.o_que_aconteceu", PERGUNTA_A_MAIS):
         await perguntar_continuar(conversa)
     return {"feito": True}
 

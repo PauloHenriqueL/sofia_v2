@@ -4,6 +4,7 @@ ferramentas, a decisão 5 e a barreira do valor em reais."""
 
 import json
 import logging
+import re
 from datetime import date
 from functools import lru_cache
 
@@ -12,7 +13,8 @@ from sqlalchemy import and_, func, or_, select, update
 from app.adaptadores.openai import api as openai
 from app.nucleo import garantias, valores
 from app.nucleo.agenda import programar_retomada
-from app.nucleo.conversas import (fluxo_da, fluxos, marcar_estado, mudar_fluxo, sessao_de)
+from app.nucleo.conversas import (atende, fluxo_da, fluxos, marcar_estado, mudar_fluxo,
+                                  sessao_de, troca_adiada)
 from app.nucleo.coordenadora import acionar_crise, chamar_coordenadora
 from app.nucleo.envio import enviar_fala, enviar_texto_fixo, prompts_da_fala
 from app.nucleo.modelos import Conversa, Mensagem
@@ -84,9 +86,15 @@ DA_VENDA = [
                  "data": {"type": "string", "description": "AAAA-MM-DD, quando ela disse o dia"}},
                 ["quando"]),
     _ferramenta("mudar_caminho", "A pessoa passou a procurar outro serviço.",
-                {"outro_servico": {"type": "string", "enum": ["terapia", "neuro"]}},
+                {"outro_servico": {"type": "string", "enum": ["terapia", "neuro", "parceiros"]},
+                 "parceiro": {"type": "string", "description": "em parceiros, o nome do parceiro, "
+                                                               "como na lista dos ativos"}},
                 ["outro_servico"]),
 ]
+# Com `parceiros_no_ar` desligado, o telefone real recebe o `mudar_caminho` de antes da decisão 38.
+DA_VENDA_SEM_PARCEIROS = [DA_VENDA[0], _ferramenta(
+    "mudar_caminho", "A pessoa passou a procurar outro serviço.",
+    {"outro_servico": {"type": "string", "enum": ["terapia", "neuro"]}}, ["outro_servico"])]
 DA_IDENTIFICACAO = [
     _ferramenta("registrar_identificacao", "O que a pessoa procura, para quem e como se chama.", {
         "servico": {"type": "string", "enum": ["terapia", "neuro", "parceiros"]},
@@ -96,7 +104,11 @@ DA_IDENTIFICACAO = [
                                                       "possessivo: \"a sua filha\""},
         "idade": {"type": "integer"},
         "menor_de_idade": {"type": "boolean"},
-        "mudou": {"type": "boolean", "description": "para quem volta: se o que a traz mudou"}},
+        "mudou": {"type": "boolean", "description": "para quem volta: se o que a traz mudou"},
+        "parceiro": {"type": "string", "description": "em parceiros, o nome do parceiro, como na "
+                                                      "lista dos ativos"},
+        "vinculo": {"type": "string", "description": "em parceiros, quando a pessoa já disse que "
+                                                     "trabalha lá: as palavras dela"}},
         ["servico", "nome"]),
     _ferramenta("como_botao", "A resposta escrita à pergunta sobre o atendimento vale como o toque.",
                 {"botao": {"type": "string", "description": "o nome ou Outro assunto"}},
@@ -107,11 +119,42 @@ DA_IDENTIFICACAO = [
 
 # ---------------------------------------------------------------- montagem
 
-def _prompt(nome: str) -> str:
+def _prompt(nome: str, fora: dict | None = None) -> str:
+    """O prompt montado; `fora`: o que o fluxo tira para a conversa (`fora_do_prompt`): as seções
+    pelo título, num prompt, e os Fatos pelo número."""
     t = texto(nome)
     if not t.disponivel:
         raise TextoIndisponivel(nome)
-    return t.montar({})[0][0]
+    conteudo = t.montar({})[0][0]
+    fora = fora or {}
+    if nome == NOME_FATOS and fora.get("fatos"):
+        numeros = {str(n) for n in fora["fatos"]}
+        conteudo = "\n".join(linha for linha in conteudo.split("\n")
+                             if linha.split(". ", 1)[0] not in numeros)
+    if fora.get(nome):
+        conteudo = _sem_secoes(conteudo, set(fora[nome]))
+    return conteudo
+
+
+def _sem_secoes(conteudo: str, titulos: set[str]) -> str:
+    """Sem as seções com esses títulos (até o próximo título do mesmo nível ou acima)."""
+    saida, cortando = [], None
+    for linha in conteudo.split("\n"):
+        if m := re.match(r"^(#+) (.+)$", linha):
+            nivel = len(m.group(1))
+            if cortando is not None and nivel <= cortando:
+                cortando = None
+            if cortando is None and m.group(2).strip() in titulos:
+                cortando = nivel
+        if cortando is None:
+            saida.append(linha)
+    return "\n".join(saida)
+
+
+def _fora_do_prompt(conversa: Conversa) -> dict:
+    f = fluxo_da(conversa)
+    gancho = getattr(f, "fora_do_prompt", None)
+    return gancho(conversa) if gancho else {}
 
 
 def resumo_do_estado(conversa: Conversa, primeira: bool) -> str:
@@ -126,6 +169,11 @@ def resumo_do_estado(conversa: Conversa, primeira: bool) -> str:
         linhas.append(f"A Sofia já se apresentou nesta conversa: {'não' if primeira else 'sim'}")
     if ident := nucleo.get("identificacao"):
         linhas.append("Identificação: " + json.dumps(ident, ensure_ascii=False))
+    if not conversa.fluxo:
+        for f in fluxos().values():
+            gancho = getattr(f, "para_a_identificacao", None)
+            if gancho and (linha := gancho(conversa)):
+                linhas.append(linha)
     if conversa.fichas:
         linhas.append("Fichas ligadas ao número: " + ", ".join(
             f["nome"].split(" ")[0] for f in conversa.fichas))
@@ -166,7 +214,9 @@ def ferramentas_da_vez(conversa: Conversa) -> list[dict]:
     f = fluxo_da(conversa)
     da_etapa = f.ferramentas(conversa) if f else DA_IDENTIFICACAO
     if conversa.modo == "venda":
-        da_etapa = da_etapa + DA_VENDA
+        do_fluxo = {x["name"] for x in da_etapa}
+        da_venda = DA_VENDA if atende("parceiros", conversa) else DA_VENDA_SEM_PARCEIROS
+        da_etapa = da_etapa + [v for v in da_venda if v["name"] not in do_fluxo]
     nomes = {x["name"] for x in da_etapa}
     return da_etapa + [g for g in GERAIS if g["name"] not in nomes]
 
@@ -207,8 +257,9 @@ def _argumento(nome: str) -> str:
 
 
 async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
-    partes = [_prompt(n) for n in prompts_da_vez(conversa)] + [
-        "Fatos da Allos:\n" + _prompt(NOME_FATOS), resumo_do_estado(conversa, primeira),
+    fora = _fora_do_prompt(conversa)
+    partes = [_prompt(n, fora) for n in prompts_da_vez(conversa)] + [
+        "Fatos da Allos:\n" + _prompt(NOME_FATOS, fora), resumo_do_estado(conversa, primeira),
         _prompt(COMO_RESPONDER)]
     if _classifica(conversa):
         partes.append(_prompt(O_QUE_PROCURA))
@@ -240,6 +291,10 @@ async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
         await programar_retomada(conversa, args.get("quando", "amanha"), data)
         return {"ok": True}
     if nome == "mudar_caminho":
+        if args.get("parceiro"):
+            conversa.estado.setdefault("nucleo", {}).setdefault("identificacao", {})[
+                "parceiro"] = args["parceiro"]
+            marcar_estado(conversa)
         await mudar_fluxo(conversa, args["outro_servico"], "mudar_caminho")
         return {"ok": True}
     if nome == "registrar_identificacao":
@@ -381,12 +436,37 @@ async def saidas(conversa: Conversa) -> int:
 
 
 async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None) -> None:
-    """Um turno (`_turno`); cada fala que sai nele guarda os prompts que o modelo tinha."""
+    """Um turno (`_turno`); cada fala que sai nele guarda os prompts que o modelo tinha. A troca
+    de fluxo pedida no turno espera a fala dele (`troca_adiada`)."""
     marca = prompts_da_fala.set(prompts_da_vez(conversa))
+    adiada = troca_adiada.set({"conversa": conversa.id} if _adia_a_troca(conversa) else None)
     try:
         await _turno(conversa, imagem)
     finally:
+        troca_adiada.reset(adiada)
         prompts_da_fala.reset(marca)
+
+
+def _adia_a_troca(conversa: Conversa) -> bool:
+    """A fala antes da troca de fluxo muda a entrada da terapia e da neuro para todo mundo: vai ao
+    ar junto com parceiros (`parceiros_no_ar`); antes disso, só no simulador e nos números de
+    teste."""
+    return bool(valores.valor("parceiros_no_ar")
+                or valores.numero_de_teste(conversa.telefone or ""))
+
+
+async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], antes: int) -> None:
+    """A ferramenta pediu outro fluxo: a fala do modelo deste turno sai primeiro, numa chamada sem
+    ferramentas (vazia, nada sai), e só então a conversa entra no fluxo novo, que fala a sua
+    entrada (achado 1 da seção 5.7 do plano de parcerias)."""
+    pedido = troca_adiada.get()
+    troca_adiada.set(None)
+    if not conversa.com_coordenadora:
+        fixos, botoes = _escolhas(conversa)
+        final = await openai.responder(mensagens, [], formato=_formato(
+            False, tuple(fixos + _textos_da_etapa(conversa)), bool(botoes)))
+        await _enviar(conversa, json.loads(final.texto or VAZIA), antes)
+    await mudar_fluxo(conversa, pedido["fluxo"], pedido["origem"])
 
 
 async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
@@ -415,6 +495,9 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
                 mensagens.append({"role": "tool", "tool_call_id": c.id,
                                   "content": json.dumps(resultado, ensure_ascii=False,
                                                         default=str)})
+            if "fluxo" in (troca_adiada.get() or {}):
+                await _trocar_depois_da_fala(conversa, mensagens, antes)
+                return
             if conversa.fluxo != fluxo_antes or conversa.com_coordenadora \
                     or conversa.motivo_coordenadora == "crise":
                 return

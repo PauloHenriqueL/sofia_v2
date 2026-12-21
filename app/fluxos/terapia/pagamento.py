@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from app.adaptadores.hamilton import api as hamilton
-from app.fluxos.terapia import estado, faixas, horario
+from app.fluxos.terapia import estado, faixas, horario, variante
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -323,7 +323,10 @@ async def mandar_resumo(conversa) -> None:
         nome = "dados.resumo_outra_pessoa_fala_com_quem_marcou"
     t["passo"] = "dados.resumo"
     estado.salvar(conversa)
-    await enviar_texto_fixo(conversa, nome, marc)
+    if not await enviar_texto_fixo(conversa, nome, marc):
+        # O fluxo que usa a etapa não confere os dados num resumo: segue para o horário.
+        await horario.perguntar_disponibilidade(conversa)
+        await agendar_sem_resposta(conversa)
 
 
 async def agendar_sem_resposta(conversa) -> None:
@@ -346,7 +349,8 @@ async def pagou_e_parou(conversa, dados: dict) -> None:
     if t.get("passo") != dados["passo"] or conversa.com_coordenadora:
         return
     if dados["fase"] == "coordenadora":
-        await nucleo.chamar_coordenadora(conversa, "pagou_e_nao_terminou")
+        motivo, marcadores = variante.de(conversa).motivo_parou(conversa)
+        await nucleo.chamar_coordenadora(conversa, motivo, marcadores=marcadores)
         return
     if estado.janela_aberta(conversa):
         para_si = estado.para_si(t)

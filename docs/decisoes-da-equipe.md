@@ -190,7 +190,7 @@ está em `docs/revisao-dos-89-itens.md`.
       por conversa. A primeira versão começava com "Com certeza, posso te ajudar com isso!"; nos
       testes do laboratório (18/12), essa frase só encaixava no pedido simples, e o Victor ficou
       com a segunda.
-    - ~~**CPF no resumo dos dados**~~ (retirado em 21/12, pela coordenação): o resumo dos dados volta
+    - ~~**CPF no resumo dos dados**~~ (retirado em 21/12, pela coordenação, para não contradizer a página de privacidade): o resumo dos dados volta
       a ser só nome e idade (`dados.resumo`); sai o `dados.resumo_com_cpf` e a Sofia não guarda
       CPF nenhum, nem mascarado. Fica o `pagador_e_paciente`, que deixa os dados aproveitarem o
       nome completo de quem pagou, quando é a própria pessoa.
@@ -201,6 +201,45 @@ está em `docs/revisao-dos-89-itens.md`.
       `_sem_videos`, logo antes da garantia, "As sessões são semanais, de 50 minutos, por chamada
       de vídeo, sempre no mesmo dia e horário." Até ali, nenhum texto dizia que a terapia é
       online. Dúvida sobre o online fica com o `online_funciona` e o fato 17.
+38. **Parcerias pelo doc de 15/12** (aprovada: Victor, 18/12; entrou em `regras/` em 21/12): o
+    doc de 15/12 (Victor, validado com a Thainá) substitui a especificação de parceiros. Vale o
+    que está em `docs/parcerias/plano-de-adaptacao.md`, seções 2.1 e 3, e a versão sugerida desse
+    plano, que desde 21/12 está em `regras/fluxos/parceiros/`. A promessa da decisão 24 (bastaria
+    pôr o prompt no painel) não vale para parceiros: o fluxo precisa de código (plano, seção 5).
+    - **Escolhas abertas, com a recomendação do plano:**
+      - A1: a 1ª bolha dos dados fica (`parceiros.dados_abertura`); a 2ª é a da terapia.
+      - A3: `parceiros.aviso_escolha`, o `aviso.escolha` sem "a melhor opção e".
+      - A4: o `parceiros.sigilo` sem o link; o link do `aviso.ia` leva à página de parceiros.
+      - A10: sem etapa de pagamento; cadastro no Hamilton sem CPF e sem pagador, com a captação
+        do parceiro marcada `is_parceria`.
+      - A13: a Sofia monta o relatório e a pendência abre no painel da Sofia; a nota fiscal sai
+        do Hamilton.
+      - A15: o grupo 9 do banco fica em `regras/fluxos/parceiros/argumentos.md`, e o código junta
+        ao banco da terapia.
+      - A16: a identificação reconhece o atendimento pago "todo ou em parte" pelo parceiro.
+      - A18: menor de 18 com vínculo segue a regra da terapia (não marca; um responsável entra em
+        contato), e a coordenadora é avisada.
+      - A19: a garantia do benefício em negrito, sem mudar as palavras.
+    - **O que o laboratório mostrou (plano, seção 5.7) e como ficou:**
+      1. A fala do modelo sai antes de o fluxo mudar, quando a identificação registra o parceiro.
+      2. A identificação continua perguntando nome e idade a quem vem por parceiro.
+      3. A identificação recebe a lista de parceiros ativos, e "convênio", "plano" ou "benefício"
+         de uma prefeitura ou empresa vai para parceiros, que confere.
+      4. Uma ferramenta própria registra o parceiro sem vínculo; a ficha que confirma sempre
+         passa a "Sempre, a não ser que a pessoa já tenha dito que trabalha lá".
+      5. No desconto em folha, `parceiros.sigilo_desconto_em_folha` no lugar do
+         `parceiros.sigilo` (o mesmo texto com a frase do argumento
+         `sigilo_parceiro_desconto_em_folha`).
+      6. A montagem tira, para parceiros, os Fatos e as ferramentas de pagamento e de preço da
+         terapia.
+      7. Sem retomadas da decisão em parceiros, e sem texto novo para isso.
+      8. Os textos que o laboratório apontou ficam para a equipe decidir, sem mudança por ora.
+    - **Até a equipe ligar o interruptor `parceiros_no_ar` no painel, o fluxo de parceiros só
+      atende os números de teste e o simulador;** quem chega de verdade por parceiro continua indo
+      para a coordenadora, como antes.
+    - **Fica fora desta entrega:** a rotina do mês (lembrete do dia 17, relatório do dia 22), as
+      captações `is_parceria` no Hamilton, a página de detalhes de parceiros e as lacunas D1 e
+      D3 a D7 (D2 foi decidida em 18/12).
 
 ## Em aberto
 

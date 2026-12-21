@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from datetime import time
 from typing import NamedTuple, Protocol
 
@@ -56,6 +57,10 @@ class Fluxo(Protocol):
 
 _fluxos: dict[str, Fluxo] = {}
 _travas: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+# Dentro de um turno do modelo (`montagem._turno`): {"conversa": id}. A troca de fluxo pedida
+# nele fica aqui ("fluxo", "origem") e acontece depois da fala do modelo (achado 1 da seção 5.7
+# de `docs/parcerias/plano-de-adaptacao.md`).
+troca_adiada: ContextVar[dict | None] = ContextVar("troca_adiada", default=None)
 
 
 def registrar_fluxo(fluxo: Fluxo) -> None:
@@ -135,14 +140,28 @@ async def _pendentes(conversa: Conversa, tipo: str) -> list[Agendamento]:
         Agendamento.feito_em.is_(None), Agendamento.cancelado_em.is_(None)))).all())
 
 
+def atende(fluxo: str, conversa: Conversa) -> bool:
+    """O fluxo existe, está pronto e atende a conversa (o gancho opcional `atende`: o
+    interruptor `parceiros_no_ar`)."""
+    destino = _fluxos.get(fluxo)
+    gancho = getattr(destino, "atende", None)
+    return destino is not None and destino.pronto() and (gancho is None or gancho(conversa))
+
+
 async def mudar_fluxo(conversa: Conversa, fluxo: str, origem: str) -> None:
     """Leva a conversa ao fluxo, pela entrada da ficha dele. Fluxo sem prompt (neuro e parceiros
-    até a equipe escrever, decisão 24) vai para a coordenadora."""
+    até a equipe escrever, decisão 24), ou que não atende a conversa, vai para a coordenadora.
+    Dentro de um turno do modelo, a troca para um fluxo que atende espera a fala do turno."""
     from app.nucleo.coordenadora import chamar_coordenadora
 
+    adiada = troca_adiada.get()
+    if adiada is not None and adiada["conversa"] == conversa.id and "fluxo" not in adiada \
+            and atende(fluxo, conversa):
+        adiada.update(fluxo=fluxo, origem=origem)
+        return
     await entrar_no_fluxo(conversa, fluxo, origem)
     destino = _fluxos.get(fluxo)
-    if destino is None or not destino.pronto():
+    if not atende(fluxo, conversa):
         log.info("conversa %s: fluxo %s não está pronto; vai para a coordenadora",
                  conversa.id, fluxo)
         resumo = texto(RESUMO_FLUXO_NAO_PRONTO).montar({"fluxo": fluxo})[0][0]

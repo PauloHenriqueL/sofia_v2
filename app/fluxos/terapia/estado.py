@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 
 from app.db import sessao
+from app.fluxos.terapia import variante
 from app.nucleo import api as nucleo
 
 log = logging.getLogger(__name__)
@@ -147,9 +148,17 @@ def marcadores(conversa, extra: dict | None = None) -> dict:
 
 
 async def enviar_texto_fixo(conversa, nome: str, extra: dict | None = None,
-                            opcoes: list[str] | None = None) -> None:
-    """O texto pelo nome, com os valores que a pessoa viu, o nome dela e o paciente."""
-    await nucleo.enviar_texto_fixo(conversa, nome, marcadores(conversa, extra), opcoes=opcoes)
+                            opcoes: list[str] | None = None) -> bool:
+    """O texto pelo nome, com os valores que a pessoa viu, o nome dela e o paciente. O fluxo que
+    usa a etapa pode trocar a versão (`variante.textos`); False quando nada sai no lugar do
+    nome (a pergunta não existe para ele)."""
+    v = variante.de(conversa)
+    saem = v.textos(conversa, nome)
+    for n, mais in saem:
+        await nucleo.enviar_texto_fixo(
+            conversa, n, marcadores(conversa, {**v.marcadores(conversa), **mais, **(extra or {})}),
+            opcoes=opcoes if n == saem[-1][0] else None)
+    return bool(saem)
 
 
 async def falta_texto(conversa, nome: str) -> None:
@@ -165,7 +174,7 @@ def com_frase(t: dict) -> bool:
 
 async def enviar_com_frase(conversa, nome: str, sem_frase: str, extra: dict | None = None) -> None:
     t = de(conversa)
-    if com_frase(t):
+    if com_frase(t) and variante.de(conversa).frase_do_trabalho:
         t["frase_trabalho"] = t.get("frase_trabalho", 0) + 1
         salvar(conversa)
         await enviar_texto_fixo(conversa, nome, extra)

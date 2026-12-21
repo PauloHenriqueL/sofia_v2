@@ -1,5 +1,7 @@
 # Parcerias na Sofia nova · adaptação do doc de 15/12 ao fluxo de hoje
 
+> **Desde 21/12, a versão sugerida está em `regras/fluxos/parceiros/` e vale o que está lá** (decisão 38 em `docs/decisoes-da-equipe.md`). A pasta `versao-sugerida/` fica como registro da proposta.
+
 **Base:** o doc "Sofia · parceria Profectum: validação com a Thainá" (Victor, 15/12/2026), com as
 abas Como funciona, Parceiro paga tudo, Desconto em folha, Fichas e Prompts.
 **Conferido contra:** este repositório em 18/12/2026 (commit `7dacea4`, mais as três mudanças da
@@ -390,7 +392,7 @@ horário, contra 12 a 14 na terapia). Os tropeços estão nas costuras, e o cód
    pede o nome de todo mundo: a identificação pergunta nome e idade, ao contrário da 7.1.
    Recomendação: manter a pergunta (é igual à da terapia, adianta a idade e resolve o jovem
    aprendiz da A18) e ajustar a A7 e a 7.1. Se a A7 ficar, `nome` deixa de ser obrigatório para
-   `parceiros`.
+   `parceiros`. **Decidido em 21/12: manter a pergunta.**
 3. **"Convênio da prefeitura" passou por pouco (A16).** O prompt diz que "vocês aceitam
    convênio?" é terapia. A servidora que pergunta pelo "convênio da prefeitura de Materlândia" foi
    reconhecida pelo nome da prefeitura; com "plano dos servidores", cairia na terapia, ouviria que

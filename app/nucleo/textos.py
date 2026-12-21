@@ -26,7 +26,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 REGRAS = RAIZ / "regras"
 ARQUIVOS_DE_TEXTOS = ["nucleo/textos-fixos.md", "fluxos/terapia/textos-fixos.md",
                       "fluxos/neuro/textos-fixos.md", "fluxos/parceiros/textos-fixos.md"]
-ARGUMENTOS = "fluxos/terapia/argumentos.md"
+# O banco da terapia e o que o fluxo de parceiros junta a ele (A15 do plano de parcerias).
+ARQUIVOS_DE_ARGUMENTOS = ["fluxos/terapia/argumentos.md", "fluxos/parceiros/argumentos.md"]
 FATOS = "nucleo/fatos-da-allos.md"
 CONTRATOS = "implementacao/contratos.md"
 NOME_FATOS = "fatos"
@@ -301,18 +302,20 @@ def _linha(atual: dict, linha: str) -> None:
             atual["rotulo"] = conteudo
 
 
-def _ler_argumentos(avisos: list[str]) -> list[Texto]:
+def _ler_argumentos(avisos: list[str], arquivo: str | None = None) -> list[Texto]:
     """`- `id` · objeção.` e o texto citado, recuado; cada versão escrita por extenso é um item
-    com nome próprio."""
+    com nome próprio. Sem `arquivo`, os dois bancos, na ordem."""
+    if arquivo is None:
+        return [t for a in ARQUIVOS_DE_ARGUMENTOS for t in _ler_argumentos(avisos, a)]
     saida: list[Texto] = []
     atual, grupo = None, None
-    for linha in (REGRAS / ARGUMENTOS).read_text(encoding="utf-8").splitlines():
+    for linha in (REGRAS / arquivo).read_text(encoding="utf-8").splitlines():
         if linha.startswith("### "):
             _fechar(atual, saida, avisos)
             atual, grupo = None, linha[4:].strip()
         elif m := _ARGUMENTO.match(linha):
             _fechar(atual, saida, avisos)
-            atual = _novo([m.group(1)], "argumento", ARGUMENTOS, grupo=grupo)
+            atual = _novo([m.group(1)], "argumento", arquivo, grupo=grupo)
             atual["meta"].append(m.group(2) or "")
         elif atual is not None:
             _linha(atual, linha)

@@ -35,12 +35,13 @@ Regras das variáveis (`nucleo/especificacao.md`, Variáveis dos modelos): nenhu
 | `confirmacao_primeira_sessao` | `pos_sessao.confirmacao` | o terapeuta; depois o supervisor; depois a coordenadora | nome, paciente, terapeuta, data e hora | [Aconteceu] [Não aconteceu] [Foi remarcada] | 2 horas depois do horário marcado; 24 horas depois; 3 dias depois |
 | `mensalidade_em_aberto` | `mensalidade.em_aberto` | o terapeuta, o supervisor e a coordenadora, juntos | nome, paciente, data, primeiro nome, terapeuta | [Tô ciente] [Já foi pago] | V + 7 dias sem pagamento |
 
-## Parceiros (textos a escrever pela equipe)
+## Parceiros (decisão 38; textos em `fluxos/parceiros/textos-fixos.md`)
 
-| Modelo | Texto | Quando sai |
-|---|---|---|
-| `pos_primeira_sessao_parceiro` | `parceiros.pos_sessao` | no lugar de `pos_primeira_sessao`, quando o parceiro paga tudo |
-| `paciente_novo_parceiro` | `parceiros.paciente_novo` | no lugar do aviso de paciente novo, para quem vem por parceiro |
+| Modelo | Texto | Para quem | Quando sai |
+|---|---|---|---|
+| `paciente_novo_parceiro` | `parceiros.paciente_novo` | o terapeuta | no lugar do aviso de paciente novo, junto com o horário reservado, para quem vem por parceiro (nos dois modelos de pagamento) |
+| `pos_primeira_sessao_parceiro` | `parceiros.pos_sessao` | o paciente | no lugar de `pos_primeira_sessao`, depois da primeira sessão de quem vem por parceiro (nos dois modelos de pagamento) |
+| `lembrete_registro_parceiro` | `parceiros.lembrete_registro` | o terapeuta | dia 17, às 9h, para cada terapeuta com paciente de parceiro (rotina do mês, fora da entrega de 21/12) |
 
 ## Modelos de hoje
 

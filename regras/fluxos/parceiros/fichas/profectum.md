@@ -1,15 +1,24 @@
 # Ficha de parceiro · Profectum
 
-Preenchida com o que se sabe. A equipe confere o que está marcado "a conferir" e preenche o resto.
+Do doc de 15/12, aba Fichas. Substitui a ficha anterior (meio a meio, R$ 125), que estava errada.
 
-1. **Nome:** Profectum.
-2. **Como a pessoa chega:** o link de captação da Profectum (a conferir); ou dizendo que trabalha na Profectum.
-3. **Quem tem direito:** os colaboradores da Profectum (a conferir: se vale para familiares).
-4. **Como a Sofia confirma:** pergunta se a pessoa trabalha na Profectum.
-5. **Quem paga:** a Profectum paga metade da mensalidade, e o colaborador, a outra metade (a conferir: com a mensalidade de hoje da clínica-escola, R$ 125 cada).
-6. **Texto do benefício:** a preencher.
-7. **Terapeutas:** todos da clínica-escola.
-8. **Cobrança da Profectum:** a preencher, pelo número de pessoas atendidas.
-9. **Relatório:** contato a preencher; todo mês.
-10. **Vigência:** a preencher.
-11. **Contato na Profectum:** a preencher.
+| Campo | Profectum |
+|---|---|
+| Modelo de pagamento | Desconto em folha |
+| A pessoa paga | R$ 100 por mês, a partir do mês da primeira sessão |
+| Valor da pessoa | 100 |
+| Devolução do primeiro mês | Vale |
+| Link de captação | Texto: "Olá! Sou colaborador da Profectum e quero começar a terapia pela parceria com a Allos." (falta a URL) |
+| Quem tem direito | Colaboradores |
+| Familiares e outras pessoas | Não |
+| Confirma o vínculo | Só quem não veio pelo link |
+| Cobrança do parceiro | R$ 200 por pessoa em atendimento no mês, com ou sem sessão |
+| Relatório | Dia 22, ao RH, pela coordenação |
+| Quem sai do parceiro | Perde o benefício e pode seguir na Allos pela venda normal |
+| Vagas | Sem limite |
+| Divulgação | Pela Profectum |
+| Vigência | Vigente, até segunda ordem |
+| Situação | Ativo |
+| Contato no parceiro | Pela equipe, sem automação |
+
+A conferir com a Profectum: quem vê o desconto (`sigilo_parceiro_desconto_em_folha`); como a pessoa autoriza o desconto e como o RH sabe desde quando descontar (D1); quem devolve o primeiro mês (D2); quem conta como "em atendimento" (D4).

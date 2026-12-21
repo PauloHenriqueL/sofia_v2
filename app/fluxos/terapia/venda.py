@@ -3,7 +3,7 @@ retomadas, objeções com o banco e o pitch, opções fora da Allos e faixas (et
 
 from datetime import datetime, timedelta
 
-from app.fluxos.terapia import acompanhamento, estado, faixas
+from app.fluxos.terapia import acompanhamento, estado, faixas, variante
 from app.fluxos.terapia.ferramentas import TIPOS_DE_OBJECAO
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -34,7 +34,10 @@ def outra(t: dict, nome: str) -> str:
 async def agendar_retomadas(conversa) -> None:
     """Contadas da última mensagem da pessoa: a primeira 40 min depois; a segunda (ou o lembrete
     das objeções e do caminho do valor) pela regra das 23 horas. A que já passou (a
-    coordenadora pôs a conversa na etapa bem depois da última mensagem) não sai."""
+    coordenadora pôs a conversa na etapa bem depois da última mensagem) não sai. O fluxo que usa
+    a etapa pode não ter retomadas (`variante.retomadas`)."""
+    if not variante.de(conversa).retomadas:
+        return
     base = conversa.ultima_mensagem_pessoa or nucleo.agora()
     await nucleo.cancelar_agendamentos(conversa, "retomada_venda")
     dados = {"etapa": conversa.etapa, "base": base.isoformat()}
@@ -99,7 +102,8 @@ async def escolha_do_aviso(conversa, botao: str, escrito: str | None = None) -> 
         estado.salvar(conversa)
         await enviar_texto_fixo(conversa, outra(t, "aviso.nao_entendi"))
         return
-    versao = nucleo.texto(outra(t, "aviso.escolha")).versao
+    versao = nucleo.texto(variante.de(conversa).principal(conversa,
+                                                          outra(t, "aviso.escolha"))).versao
     t["aviso"] = {"escolha": botao, "quando": nucleo.agora().isoformat(), "versao": versao,
                   "escrito": escrito}
     estado.salvar(conversa)
@@ -151,9 +155,11 @@ async def enviar_ponte(conversa) -> None:
 # ---------------------------------------------------------------- apresentação e decisão
 
 async def apresentar(conversa) -> None:
+    """Sem a pergunta das opções no fluxo que usa a etapa, a decisão vem em seguida."""
     await nucleo.mudar_etapa(conversa, "apresentacao")
     await enviar_texto_fixo(conversa, "apresentacao")
-    await enviar_texto_fixo(conversa, "apresentacao.ver_opcoes")
+    if not await enviar_texto_fixo(conversa, "apresentacao.ver_opcoes"):
+        await mostrar_decisao(conversa)
 
 
 async def mostrar_decisao(conversa) -> None:
@@ -187,7 +193,7 @@ def argumentos_para_o_modelo(conversa) -> list[str]:
     usados = set(t.get("argumentos_usados", []))
     caminho_do_valor = conversa.etapa == "fora" or t.get("pitch_feito")
     ids = []
-    for a in nucleo.argumentos():
+    for a in variante.argumentos(conversa):
         nome = a.nome
         if (nome in usados or nome in SO_NO_PITCH or nome in VERSOES or nome.endswith("_sem_e")
                 or nome.startswith("custo_de_nao_fazer") or not a.disponivel):
@@ -295,11 +301,12 @@ def botoes_da_escolha(conversa) -> str:
     """O texto cujos botões vão com a pergunta do modelo: os do aviso; nas faixas, os da mensagem
     em que ela parou; nas outras, os da decisão ou, depois do pitch, os do fechamento."""
     t = estado.de(conversa)
+    v = variante.de(conversa)
     if conversa.etapa == "aviso":
-        return outra(t, "aviso.escolha")
+        return v.principal(conversa, outra(t, "aviso.escolha"))
     if conversa.etapa in ("faixas", "fila"):
         return estado.texto_do_passo(t)
-    return "valor.fechamento" if t.get("pitch_feito") else "decisao.escolha"
+    return "valor.fechamento" if t.get("pitch_feito") else v.principal(conversa, "decisao.escolha")
 
 
 async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> dict:
@@ -310,7 +317,7 @@ async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> dict:
         await nucleo.mudar_etapa(conversa, "objecoes")
     await nucleo.registrar_evento(conversa, "objecao", {"tipo": tipo, "resumo": resumo})
     await agendar_retomadas(conversa)
-    grupo = f"{TIPOS_DE_OBJECAO.index(tipo) + 1}. "
+    grupo = variante.de(conversa).grupo_da_objecao(tipo, TIPOS_DE_OBJECAO)
     return {"registrado": True, "responda_com": [] if tipo == "preco" else [
         n for n in argumentos_da_resposta(conversa) if nucleo.texto(n).grupo.startswith(grupo)]}
 

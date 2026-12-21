@@ -6,7 +6,7 @@ O que ainda precisa ser feito antes de implementar. Cada texto que falta já tem
 
 Na ordem em que se perdem pacientes. Todos seguem a regra de texto fixo e modelo do núcleo ("Como cada chamada ao modelo é montada").
 
-1. Parceiros: o texto do vínculo, o de quem não tem o vínculo, o texto base do benefício, o do valor da parte da pessoa (`parceiros.valor`), o aviso que vem no lugar da escolha, o aviso de paciente novo ao terapeuta e a pergunta de recomendação (NPS) depois da primeira sessão (`fluxos/parceiros/textos-fixos.md`); a página de detalhes de parceiros (`fluxos/parceiros/pagina-de-detalhes.md`); o prompt de parceiros e a voz de parceiros (`fluxos/parceiros/prompts/`).
+1. Parceiros: a página de detalhes de parceiros (`fluxos/parceiros/pagina-de-detalhes.md`). Os textos, os prompts e o bloco do banco de argumentos de parceiros entraram com a decisão 38 (21/12); só o `parceiros.sigilo_desconto_em_folha`, montado com frases já aprovadas, está a revisar na implementação.
 
 ## 2. A revisar na implementação
 
@@ -182,21 +182,21 @@ A lista de trabalho, por fase e com espaço para as respostas, está em `impleme
 - **Neuro:** a equipe escreve o prompt e o texto do valor na implementação (Alan, 14 de dezembro), a partir do que está em `fluxos/neuro/` (os requisitos estão no próprio arquivo do prompt) e com os princípios do prompt de voz.
 - **Hamilton:** tudo o que está marcado "Conferir" no núcleo (Hamilton), na terapia (Hamilton) e no acompanhamento (Hamilton).
 - **Asaas:** tudo o que está marcado "Conferir" no núcleo (Asaas) e na terapia (Mensalidades e modo paciente), inclusive se o Pix Automático aceita mudar a data da próxima cobrança, para quem paga e só pode começar mais adiante; como o código do Pix mês a mês chega ao paciente; se o checkout do Asaas pode voltar ao WhatsApp com texto pronto, o que dispensaria o `pagamento_recebido` na maior parte dos casos.
-- **Fluxo de parceiros, para a equipe revisar** (`fluxos/parceiros/`): o Alan achou o desenho razoável, mas não o avaliou no detalhe, e passou a revisão para a equipe. Além dos itens de parceiros abaixo, as decisões que Claude tomou na conferência das etapas que o fluxo usa da terapia (especificação de parceiros, seção 3):
-  1. a conversa inicial sempre acontece (decisão do Alan), mas responder continua sendo escolha da pessoa: quem não quer falar segue no atendimento e fica fora só da média do antes e depois;
-  2. quando o parceiro paga tudo, o vínculo confirmado faz o papel do pagamento: na marcação, no lembrete de quem parou nos dados ou no horário e na pendência da coordenadora que vem depois desse lembrete;
-  3. um aviso próprio ao terapeuta, que diz que a pessoa vem pelo parceiro e quem paga, porque isso muda a conversa sobre pagamento da primeira sessão (um modelo da Meta a mais);
-  4. o contato depois da primeira sessão sem "com o pagamento" para quem não pagou nada (outro modelo da Meta a mais);
-  5. o NPS só para quem vem por parceiro, nesse contato, com a lista de 1 a 10, porque a lista do WhatsApp tem no máximo 10 opções;
-  6. uma página de detalhes própria, porque a da terapia promete ajuda para achar terapia fora da Allos e o botão "Só pelo horário", e não diz o que o parceiro fica sabendo;
-  7. quem só pode começar mais tarde combina o dia com o prompt de parceiros, e não com o das objeções, que o fluxo não usa;
-  8. presencial só na sede, como para todo mundo, e sem indicação de lugar fora para quem não pode fazer online;
-  9. quem não pagou nada e pede a devolução ouve que não houve cobrança, e o pedido segue como troca de terapeuta ou como pedido para parar.
+- **Parceiros** (decisão 38, em `docs/decisoes-da-equipe.md`; lacunas D1 a D7 em `docs/parcerias/plano-de-adaptacao.md`, seção 4). O fluxo entrou em 21/12; falta:
+  - **D1 · desconto em folha:** como o RH da Profectum sabe de quem descontar e desde quando, sem a Allos mandar nome; e quem vê o desconto lá (`sigilo_parceiro_desconto_em_folha`, `parceiros.sigilo_desconto_em_folha`).
+  - **D2 · devolução do primeiro mês no desconto em folha:** decidida em 18/12 (Pix pela Allos); falta combinar com a Profectum como aparece na cobrança do mês.
+  - **D3 · quem para, no desconto em folha:** a cobrança da Allos para na quebra de vínculo no Hamilton; o desconto no salário, só se o RH souber.
+  - **D4 · quem conta como "em atendimento" na cobrança do desconto em folha** (recomendação: do mês da primeira sessão até o da quebra de vínculo).
+  - **D5 · "sessão realizada" no paga tudo:** se as que não aconteceram e contam entram na nota da prefeitura.
+  - **D6 · nota fiscal ao parceiro:** uma por mês, para o CNPJ dele (recomendação: manual pela coordenação no começo).
+  - **D7 · `sem_fidelidade` no desconto em folha** (depende de D3).
+  - **Página de detalhes de parceiros** (`fluxos/parceiros/pagina-de-detalhes.md`), com o advogado, junto com a da terapia; até ela existir, o link do `aviso.ia` leva à página de hoje.
+  - **Rotina do mês:** o lembrete do dia 17 (`parceiros.lembrete_registro`) e o relatório com a pendência do dia 22 (`relatorio.md`, `parceiros.pendencia_relatorio`), inclusive o mínimo de 5 pessoas por item.
+  - **Hamilton:** a captação de cada parceiro marcada `is_parceria`, e se o cadastro aceita paciente sem CPF e sem pagador (A10).
+  - **Fichas:** a URL do link da Profectum; o "Vim pela Sou" do texto do link de Bela Vista de Minas; o texto do link da Profectum no masculino ("Sou colaborador"). A Rede Cidadã não ganha ficha: pelo Alan, ela não existe mais (confirmar).
+  - **Textos que o laboratório apontou** (plano, seção 5.7, item 8), para a equipe decidir: "a partir do mês da primeira sessão" com a folha já fechada; "do jeito de sempre" a quem nunca viu; o fim do `parceiros.sem_vinculo`; o `parceiros.valor_paga_tudo` sem "taxa" nem "desconto no salário"; os dois pedidos seguidos depois da primeira sessão.
+  - **No ar:** ligar o interruptor `parceiros_no_ar` no painel. Até lá, o fluxo só atende os números de teste e o simulador.
 - **Link de WhatsApp por parceiro:** se funciona na prática.
-- **Fichas dos parceiros:** uma por parceiro ativo, a partir do modelo (`fluxos/parceiros/fichas/`): cada prefeitura conveniada (hoje, as marcadas [PARCERIA/CONVÊNIO] na lista de captações do Hamilton); e a Profectum (conferir os valores). A Rede Cidadã, que ainda aparece na Sofia de hoje com preço fechado de R$ 200, não ganha ficha: pelo Alan, ela não existe mais (confirmar).
-- **Relatório dos parceiros:** revisar a estrutura mínima (`fluxos/parceiros/relatorio.md`), inclusive o mínimo de 5 pessoas por item.
-- **Desligamento do benefício:** como a coordenadora desliga quem não regulariza a parte dela, e como isso entra na cobrança do parceiro; e como entra nela a devolução da primeira mensalidade (a parte da pessoa volta; a do parceiro, a equipe decide).
-- **Dados de quem vem por parceiro quando o parceiro paga tudo:** sem o checkout do Asaas, nome e CPF não vêm de lá. O nome a Sofia já perguntou no começo; o que mais o Hamilton precisa dessas pessoas.
 - **Alertas à coordenadora:** por onde chegam hoje (painel, WhatsApp, e-mail).
 
 - **Modelo de IA** em produção no Render; se o modelo recebe imagem (comprovante).
@@ -207,7 +207,7 @@ A lista de trabalho, por fase e com espaço para as respostas, está em `impleme
 
 ## 4. Fora do sistema
 
-- **Aprovação dos modelos na Meta.** Do núcleo: `retomada_combinada` e `chamado_coordenadora`. Da terapia, para pacientes: `pos_primeira_sessao`, `sessenta_dias`, `sessenta_dias_lembrete`, `vaga_aberta`, `pix_do_mes` e `pagamento_recebido` (e `migracao_asaas`, se a equipe usar esse caminho com os pacientes antigos); para a equipe: `confirmacao_primeira_sessao`, `mensalidade_em_aberto`, `paciente_novo`, `paciente_novo_sem_pagamento` e `paciente_novo_sem_resposta`. De parceiros: `pos_primeira_sessao_parceiro`, para pacientes, e `paciente_novo_parceiro`, para a equipe.
+- **Aprovação dos modelos na Meta.** Do núcleo: `retomada_combinada` e `chamado_coordenadora`. Da terapia, para pacientes: `pos_primeira_sessao`, `sessenta_dias`, `sessenta_dias_lembrete`, `vaga_aberta`, `pix_do_mes` e `pagamento_recebido` (e `migracao_asaas`, se a equipe usar esse caminho com os pacientes antigos); para a equipe: `confirmacao_primeira_sessao`, `mensalidade_em_aberto`, `paciente_novo`, `paciente_novo_sem_pagamento` e `paciente_novo_sem_resposta`. De parceiros: `pos_primeira_sessao_parceiro`, para pacientes, e `paciente_novo_parceiro` e `lembrete_registro_parceiro`, para a equipe.
 - **LGPD:** o que o resultado pede à equipe, ao advogado e a terceiros (`nucleo/lgpd.md`, seção 3), e a página de detalhes publicada no site, junto com a de parceiros. Com o advogado, também a página de parceiros e a regra dos grupos pequenos do relatório dos parceiros, que é o que o mantém anônimo.
 - **CRP-MG:** garantia de devolução, pedido de avaliação, vídeos, dados de saúde pelo WhatsApp e, se fizer sentido, o enquadramento como serviço-escola. A identificação de quem atende nos vídeos da playlist (estagiários) também é pergunta para o CRP.
 - **Lista de encaminhamento externo** (planilha "Clínicas-escola por capital (Sofia)", https://claude.ai/artifact/8iwN1XGtiq28ft5tgdzzjE): conferir por telefone cada lugar antes de entrar no ar, inclusive se o APOIAR segue aberto, para quem, e se recebe gente indicada pela Allos, a fila e o número de sessões da ABPBE, e, em cada clínica-escola regional, se é gratuita e como anda a inscrição. Situação das capitais em 13/12: 11 achadas, 4 com dado antigo (RJ, Rio Branco, Fortaleza, Boa Vista), 5 faltando contato (Campo Grande, Porto Velho, Salvador, Aracaju, João Pessoa), 6 sem opção (Palmas, Cuiabá, Maceió, Teresina, Manaus, Macapá) e São Luís só com plantão. Autorização de cada pessoa de confiança.

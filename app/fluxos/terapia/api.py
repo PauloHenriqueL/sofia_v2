@@ -482,6 +482,9 @@ class Terapia:
 
     async def executar_acompanhamento(self, conversa, nome: str, args: dict) -> dict | None:
         """As ferramentas próprias dos contatos; as outras seguem o caminho de sempre."""
+        if nome == "registrar_nota" and \
+                estado.de(conversa).get("passo") == acompanhamento.PERGUNTA_A_MAIS:
+            return await acompanhamento.resposta_a_mais(conversa, args["nota"])
         if nome == "registrar_nota" and conversa.etapa == "sessenta":
             await acompanhamento.nota(conversa, args["nota"])
             return {"registrado": True}

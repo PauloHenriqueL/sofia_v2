@@ -5,7 +5,7 @@ import logging
 from datetime import date, time, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
-from app.fluxos.terapia import avisos, estado, faixas
+from app.fluxos.terapia import avisos, estado, faixas, variante
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -224,9 +224,14 @@ async def escolher(conversa, rotulo: str) -> dict:
     o = next((o for o in t.get("opcoes", []) if botao(o) == rotulo), None)
     if o is None:
         return {"erro": "esse horário não está na lista"}
-    pago = (t.get("pagamento") or {}).get("confirmado") and not t.get("troca")
+    v = variante.de(conversa)
+    pode = v.pode_marcar(conversa)
+    pago = (t.get("pagamento") or {}).get("confirmado") if pode is None else pode
+    pago = pago and not t.get("troca")
     if not pago and not t.get("comprovante_em_conferencia") and not t.get("troca"):
         return {"erro": "o pagamento ainda não foi confirmado"}
+    if (resultado := await v.marcar(conversa, o)) is not None:
+        return resultado
     try:
         paciente_id = t["paciente_id"] if t.get("troca") else await cadastrar(conversa)
         marcacao = await hamilton.marcar(paciente_id, o["terapeuta"], o["dia"], o["hora"],
