@@ -1,5 +1,5 @@
 """Pagamento e dados (terapia, etapas 9 e 10). A cobrança passa sempre pelo Hamilton
-(`docs/asaas.md`); o CPF nunca vai para log nem para o estado."""
+(`docs/asaas.md`); o CPF nunca vai para log; no estado, só do pagamento até a pessoa confirmar o resumo dos dados."""
 
 import logging
 from datetime import datetime, time, timedelta
@@ -81,6 +81,19 @@ async def escolher_forma(conversa, botao: str) -> None:
                             else "pagamento.dados_pagador_sem_nome")
 
 
+def _cpf_por_extenso(cpf: str) -> str:
+    d = "".join(c for c in cpf if c.isdigit())
+    return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}"
+
+
+def esquecer_cpf(conversa) -> None:
+    """O CPF sai do estado quando a pessoa confirma o resumo dos dados (A18: ele fica no Hamilton
+    e no Asaas; na Sofia, só pelo tempo de conferir)."""
+    t = estado.de(conversa)
+    if t.pop("cpf_resumo", None):
+        estado.salvar(conversa)
+
+
 async def registrar_pagador(conversa, nome_completo: str | None, cpf: str) -> dict:
     """Gera a mensalidade no Hamilton e entrega o link (ou o Pix Automático: copia e cola e QR)."""
     t = estado.de(conversa)
@@ -109,10 +122,13 @@ async def registrar_pagador(conversa, nome_completo: str | None, cpf: str) -> di
     t["pagador_nome"] = nome
     quem_escreve = estado.primeiro_nome(conversa).casefold()
     if estado.para_si(t) and quem_escreve and nome.split(" ")[0].casefold() == quem_escreve:
-        # Quem paga é quem faz a terapia: os dados aproveitam o nome completo do pagamento.
+        # Quem paga é quem faz a terapia: os dados aproveitam o nome completo do pagamento, e o
+        # resumo dos dados confere o CPF por extenso (esquecido quando ela confirma o resumo).
         t["pagador_e_paciente"] = True
+        t["cpf_resumo"] = _cpf_por_extenso(cpf)
     else:
         t.pop("pagador_e_paciente", None)
+        t.pop("cpf_resumo", None)
     t["pagamento"] = {"mensalidade": entrega.mensalidade, "forma": forma,
                       "link": entrega.link or entrega.pix_copia_e_cola}
     t["passo"] = "pagamento.link"
@@ -313,7 +329,10 @@ async def mandar_resumo(conversa) -> None:
     d = t["dados"]
     # A idade pode ter vindo na identificação (fica em `paciente`) e não ser repetida nos dados.
     marc = {"nome completo": d["nome_completo"], "idade": estado.idade_paciente(t)}
-    if estado.para_si(t):
+    if estado.para_si(t) and t.get("cpf_resumo"):
+        nome = "dados.resumo_com_cpf"
+        marc["cpf"] = t["cpf_resumo"]
+    elif estado.para_si(t):
         nome = "dados.resumo"
     elif t.get("quem_chama") == "paciente":
         nome = "dados.resumo_outra_pessoa_chama_paciente"
