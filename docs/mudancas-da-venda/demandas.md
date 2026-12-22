@@ -13,7 +13,7 @@ versão de 22/12 às 9h22 (`910ef15`); as mensagens novas foram conferidas na ve
 | C | Correção: a idade dita no começo quebrava o "Pra confirmar…" | 18/12 | Substituído em 22/12: a mensagem saiu | Achado nos testes |
 | D | Fluxo próprio de parcerias: Profectum, Materlândia e Bela Vista de Minas | 18 a 21/12 | **No ar, mas desligado para o público** | Victor (decisão 38), com documento validado pela Thainá |
 | E | Vagas de R$ 200 e R$ 150: a conferência passou de 5 minutos para 60 segundos | 22/12 | **No ar**, pela configuração do painel, sem commit | Thainá |
-| F | Demandas da venda (seção 4) | 22/12 | **No ar** desde as 10h46. **Testes no simulador incompletos** | Thainá |
+| F | Demandas da venda (seção 4) | 22/12 | **No ar** desde as 10h46. **Testado no simulador em 22/12: funciona, com falhas a corrigir (seção 7)** | Thainá |
 
 **Sobre a autoria:** todos os commits depois do Paulo saíram da conta `v-rogana`, do Victor, inclusive os
 feitos neste computador. O GitHub, sozinho, não mostra quem pediu cada um.
@@ -392,8 +392,39 @@ Igual ao caminho 1 até o pagamento.
 
 A Meta mudou o `confirmar_horario` para marketing, e foi pedida a revisão da categoria.
 
-## 7. O que falta
+## 7. Testes no simulador, em 22/12
 
-1. Terminar os testes no simulador, uma conversa por caso. O ensaio com IA e Hamilton simulados passou, mas falta a IA de verdade.
+Doze conversas escritas à mão, com a IA de verdade, o Hamilton e o Asaas no modo de teste. Os pagamentos foram por cartão.
+
+| Caso | Resultado |
+|---|---|
+| Terapia para si, do início ao aviso do terapeuta | Funcionou |
+| A mãe paga | Funcionou, com a falha 4 |
+| Paciente de 15 anos: responsável e aviso do termo ao terapeuta | Funcionou, com a falha 1 no caminho |
+| Terapia para o marido | Funcionou |
+| Vaga de R$ 200 e de R$ 150: resposta em até 2 minutos, sem repetir | Funcionou até a forma de pagar; pagamento não feito |
+| Aviso de 15 minutos sem pagar, e "já paguei" sem o pagamento aparecer | Funcionou |
+| Presencial: pedido, coordenadora acha no painel, pessoa aceita e paga | Funcionou, com a falha 6 |
+| Pagou enquanto o presencial é procurado, e pede a devolução | Funcionou |
+| Terapeuta não pode atender | Funcionou: a coordenadora é avisada |
+| Profectum | Foi até a escolha do horário; daí em diante, a coordenadora marca, porque o Hamilton ainda não cadastra paciente sem mensalidade |
+
+### Falhas encontradas, ainda não corrigidas
+
+| # | Gravidade | O que acontece | Causa |
+|---|---|---|---|
+| 1 | Alta | A pessoa toca num horário que acabou de ser ocupado, e a Sofia diz "vou seguir com esse horário", sem reservar | O código percebe o conflito, mas não o conta à IA |
+| 2 | Média | Depois do link, "dá pra trocar pra cartão?" recebe "Você prefere Clínica Allos ou clínica-escola?" | A confirmar |
+| 3 | Média | Uma dúvida antes de ver os valores faz a Sofia perguntar "Qual das duas opções?", sem ter mostrado nenhuma | O prompt de objeções supõe que a pessoa já viu os valores |
+| 4 | Média | Quando outra pessoa paga, a Sofia pede nome e idade sem dizer que recebeu o pagamento | Falta uma mensagem para esse caso |
+| 5 | Baixa | "Vocês atendem presencial?" na primeira mensagem recebe só "Como posso te ajudar?" | A confirmar |
+| 6 | Baixa | No presencial, a confirmação do horário para a pessoa não diz que é na sede | A mensagem é a mesma do online |
+| 7 | Baixa | A Sofia oferece 25/12, Natal, como primeira data | A busca não considera feriados |
+
+**Não testado:** Pix, pagamento das vagas de R$ 200 e R$ 150, Clínica Allos, "Não achei" no presencial, entrevista até o fim e envio pelo WhatsApp de verdade.
+
+## 8. O que falta
+
+1. Corrigir as falhas da seção 7.
 2. A Meta aprovar o aviso do menor de idade, e a equipe marcá-lo no painel.
 3. Ainda não começou: cadastro de mais de uma pessoa e reconhecer a Profectum no meio da conversa.
