@@ -26,6 +26,7 @@ MAX_TITULO_OPCAO = 24
 MAX_VARIAVEL = 1024
 JANELA_FECHADA = 131047      # código da Meta: mais de 24 h desde a última mensagem da pessoa
 PREFIXO_SIMULADOR = "5500"
+TERAPEUTA_NO_SIMULADOR = "5500900000088"  # o número da terapeuta de teste, para os avisos a ela
 
 _cliente = httpx.AsyncClient(timeout=30)
 

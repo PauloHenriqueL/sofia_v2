@@ -20,13 +20,13 @@ Parceiros é um fluxo próprio, e não um modo da terapia, mas a venda é a mesm
 
 ### 1.1 A ordem, com os nomes de hoje
 
-1. **Identificação** (núcleo): reconhece o parceiro pelo link de captação (código) ou pelo que a pessoa diz (`o_que_procura = parceiro`) e leva ao fluxo. Como na terapia, a identificação pergunta o nome e a idade também a quem vem por parceiro (`identificacao.nome_e_idade`; decidido em 21/12, achado 2 da seção 5.7 do plano): a pergunta é a mesma da terapia e adianta a idade, que a regra do menor de 18 (A18) usa. Quem quer o benefício para outra pessoa é tratado no vínculo (`parceiros.sem_vinculo`).
+1. **Identificação** (núcleo): reconhece o parceiro pelo link de captação (código) ou pelo que a pessoa diz (`o_que_procura = parceiro`) e leva ao fluxo. Como na terapia, a identificação não pergunta o nome nem a idade (decisão 39): vêm nos dados, depois do benefício. Quem quer o benefício para outra pessoa é tratado no vínculo (`parceiros.sem_vinculo`).
 2. **Reconhecimento e vínculo** (`prompts/reconhecimento-e-vinculo.md`): `parceiros.vinculo` quando a ficha pede; sem direito, `parceiros.sem_vinculo`, e [Quero, sim] volta à identificação para o que falta (A7).
 3. **Aviso:** `aviso.ia` (da terapia, com o link da página de parceiros, A4), `parceiros.sigilo` (no desconto em folha, `parceiros.sigilo_desconto_em_folha`, achado 5 da seção 5.7 do plano), `parceiros.aviso_escolha` (A3).
 4. **Descoberta:** a da terapia, como está, com `descoberta.ponte`.
 5. **Apresentação e benefício:** `parceiros.apresentacao`, sem `apresentacao.ver_opcoes` (A14), e `parceiros.beneficio_<modelo>`, com a garantia em negrito, como a da `decisao.escolha` (A19). Sem as retomadas da decisão: o `decisao.retomada_1` fala das duas clínicas, e o `decisao.retomada_2` e o `objecoes.lembrete` têm os botões delas. Para parceiros, o código não manda retomada da decisão, e não há versão de parceiros desses textos (achado 7 da seção 5.7 do plano).
 6. **Objeções:** prompt das objeções da terapia + `prompts/objecoes-bloco-de-parceiros.md`, com o banco filtrado (`argumentos.md`).
-7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_so_nome` (a idade já veio da identificação; `dados.abertura_nome_e_idade` só se ela faltar), sem o `dados.resumo` (A1): sem CPF, ele repetiria o que a pessoa acabou de digitar (Victor, 18/12). Com o nome e a idade, segue direto para o horário.
+7. **Dados:** `parceiros.dados_abertura` + `dados.abertura_nome_e_idade` (`dados.abertura_so_nome`, se a pessoa já disse a idade), sem o `dados.resumo` (A1): sem CPF, ele repetiria o que a pessoa acabou de digitar (Victor, 18/12). Com o nome e a idade, segue direto para o horário.
 8. **Horário:** os textos de horário da terapia; `parceiros.paciente_novo` ao terapeuta (A2).
 9. **Depois da primeira sessão:** `parceiros.pos_sessao`, `parceiros.nps`, `pos_sessao.continuar`, `parceiros.convite` + `parceiros.convite_colegas_<modelo>`.
 10. **60 dias:** os da terapia, com o `parceiros.convite` nos dois fechamentos de quem melhorou e as versões "sem frase" nos outros.
@@ -102,7 +102,7 @@ A coordenadora pode pôr a Sofia em qualquer uma (decisão 35), e a equipe pode 
 O que o laboratório do plano mostrou (seção 5.7) e como ficou, pela decisão 38:
 
 - **A fala antes da troca de fluxo:** quando a identificação registra o parceiro, a fala do modelo naquele turno sai antes de o fluxo mudar (achado 1).
-- **Nome e idade:** a identificação pergunta a quem vem por parceiro também (achado 2; ver 1.1).
+- **Nome e idade:** vêm nos dados, depois do benefício; a identificação não pergunta (achado 2, revisto pela decisão 39; ver 1.1).
 - **Reconhecimento:** a identificação recebe a lista de parceiros ativos, e "convênio", "plano" ou "benefício" de uma prefeitura ou empresa vai para parceiros, que confere (achado 3).
 - **Parceiro sem vínculo:** uma ferramenta própria registra o parceiro sem gravar a declaração de vínculo, para o `{{parceiro}}` do `parceiros.sem_vinculo` não sair vazio; e a ficha confirma o vínculo "sempre, a não ser que a pessoa já tenha dito que trabalha lá" quando o link não diz isso (achado 4).
 - **Sigilo no desconto em folha:** `parceiros.sigilo_desconto_em_folha` (achado 5).

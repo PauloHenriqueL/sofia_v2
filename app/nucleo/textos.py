@@ -123,6 +123,8 @@ _LINHAS_NUMERADAS = re.compile(r"(?m)^\d+\. .*(?:\n\d+\. .*)*")
 
 
 def _com_linhas(t: Texto, parte: str, dados: dict) -> str:
+    if dados.get("nome") == "":  # sem o nome nem o do perfil, "Oi!", como no lembrete geral
+        parte = parte.replace("Oi, {{nome}}!", "Oi!")
     if t.nome not in TEXTOS_COM_LINHAS:
         return parte
     if not dados.get("linhas"):
@@ -179,6 +181,19 @@ def _trocar(conteudo: str, dados: dict, com_precos: bool) -> str:
         else:
             partes.append(trecho)
     return "".join(partes)
+
+
+def montar_modelo(nome_modelo: str, variaveis: list[str]) -> tuple[str, list[str] | None]:
+    """O texto e os botões de um modelo da Meta, para o simulador. Sem o texto no catálogo, o nome
+    do modelo e as variáveis."""
+    t = next((t for t in _catalogo.values() if t.modelo_meta == nome_modelo and t.disponivel), None)
+    nomes = _MARCADOR.findall(t.partes[0]) if t else []
+    if len(nomes) != len(variaveis):  # um marcador repetido é uma variável só
+        nomes = list(dict.fromkeys(nomes))
+    if t is None or len(nomes) != len(variaveis):
+        return f"[{nome_modelo}] " + " · ".join(variaveis), None
+    partes, botoes = t.montar(dict(zip(nomes, variaveis)))
+    return partes[0], botoes
 
 
 def conferir_envio(t: Texto, parte: int, montado: str, dados: dict) -> None:

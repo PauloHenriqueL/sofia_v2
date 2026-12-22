@@ -52,6 +52,7 @@ class MensagemRecebida:
     midia_id: str | None
     mime: str | None
     nome_perfil: str | None
+    resposta_a: str | None = None  # o wamid da mensagem em que a pessoa tocou, ou que citou
 
 
 _fila: dict[str, list[MensagemRecebida]] = {}
@@ -79,7 +80,8 @@ async def receber(msg: MensagemRecebida) -> None:
         s.add(Mensagem(conversa_id=conversa.id, direcao="entrada", autor="pessoa", tipo=msg.tipo,
                        texto=msg.texto, wamid=msg.wamid,
                        dados={"botao_id": msg.botao_id, "midia_id": msg.midia_id,
-                              "mime": msg.mime} if msg.midia_id or msg.botao_id else None))
+                              "mime": msg.mime, "resposta_a": msg.resposta_a}
+                       if msg.midia_id or msg.botao_id else None))
         conversa.ultima_mensagem_pessoa = msg.quando
         conversa.ultima_mensagem = msg.quando
         conversa.nome_perfil = msg.nome_perfil or conversa.nome_perfil
@@ -192,6 +194,9 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
     if conversa.sofia_de_volta:
         await enviar_texto_fixo(conversa, "conversa.sofia_de_volta")
         conversa.sofia_de_volta = False
+    if nucleo.pop("ao_responder", None):
+        await repetir_pergunta(conversa)
+        return
     if not conversa.fluxo and not conversa.reconhecida_em and await _reconhecer(conversa):
         return
     toque = next((m for m in reversed(mensagens) if m.tipo in ("botao", "lista")), None)
@@ -273,7 +278,7 @@ async def _reconhecer_equipe(conversa: Conversa) -> None:
         return
     numeros = {digitos(p.whatsapp) for item in contatos
                for p in [item.terapeuta, item.supervisor, *item.coordenacao] if p and p.whatsapp}
-    if conversa.telefone in numeros:
+    if conversa.telefone in numeros | {whatsapp.TERAPEUTA_NO_SIMULADOR}:
         conversa.modo = "equipe"
         conversa.fluxo = "terapia"
 

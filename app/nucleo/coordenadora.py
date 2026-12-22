@@ -232,7 +232,7 @@ async def colocar_na_etapa(conversa_id: int, usuario: str, chave: str) -> None:
     fluxos fica). Na identificação nada sai agora: a Sofia retoma na próxima
     mensagem da pessoa. `JanelaFechada` antes de mudar qualquer coisa, se a entrada fala e a janela
     fechou; `ValueError` se o destino não existe ou está impedido. Um chamado que a própria entrada
-    abre (criança com menos de 11 anos no aviso) fica aberto, e a conversa volta à coordenadora."""
+    abre fica aberto, e a conversa volta à coordenadora."""
     async with sessao() as s:
         conversa = await s.get(Conversa, conversa_id)
         async with trava(conversa.telefone):

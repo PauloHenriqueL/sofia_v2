@@ -33,7 +33,7 @@ Cada item é uma informação que o pacote não tem e que a implementação prec
   Resposta:
 - [ ] **Asaas, Pix do mês:** como o código do Pix mês a mês chega ao paciente. O ponto de partida é a Sofia mandar no dia do vencimento, de manhã; quem cuida do Asaas pode trocar por um jeito melhor, com as mesmas regras (uma mensagem por mês, nenhum aviso de atraso, nada com cara de cobrança de banco). (terapia, Mensalidades)
   Resposta:
-- [ ] **Asaas, volta ao WhatsApp:** se o checkout pode voltar ao WhatsApp com texto pronto, o que reabre a janela e dispensa o `pagamento_recebido` na maior parte dos casos. (terapia, Modelos da Meta)
+- [ ] **Asaas, volta ao WhatsApp:** se o checkout pode voltar ao WhatsApp com texto pronto, o que reabre a janela e dispensa o `pagamento_recebido_horario` na maior parte dos casos. (terapia, Modelos da Meta)
   Resposta:
 - [ ] **Meta:** a categoria de cada modelo (utilidade ou marketing), inclusive `inicio_contato_allos`; o tamanho máximo de cada variável; se o botão de `pix_do_mes` fica como botão de link. (`modelos-meta.md`)
   Resposta:

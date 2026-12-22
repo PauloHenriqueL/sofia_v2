@@ -78,6 +78,13 @@ async def repetir_pergunta(conversa: Conversa) -> None:
         await enviar_fala(conversa, pendente["fala"], botoes_de=pendente.get("botoes_de"))
 
 
+def mandar_ao_responder(conversa: Conversa, nome: str, marcadores: dict) -> None:
+    """O texto sai na próxima mensagem dela, no lugar da resposta (a janela estava fechada)."""
+    conversa.pergunta_pendente = {"texto_fixo": nome, "marcadores": marcadores}
+    conversa.estado.setdefault("nucleo", {})["ao_responder"] = True
+    marcar_estado(conversa)
+
+
 async def _lembrete_geral(conversa: Conversa, dados: dict) -> None:
     if not lembrete_pode_sair(conversa) or \
             datetime.fromisoformat(dados["ultima"]) != conversa.ultima_mensagem_pessoa:
@@ -181,7 +188,8 @@ async def _vencidos() -> list[Agendamento]:
     async with sessao() as s:
         vencidos = (await s.scalars(select(Agendamento).where(
             Agendamento.quando <= agora(), Agendamento.feito_em.is_(None),
-            Agendamento.cancelado_em.is_(None)).order_by(Agendamento.quando))).all()
+            Agendamento.cancelado_em.is_(None))
+            .order_by(Agendamento.quando, Agendamento.id))).all()
         for a in vencidos:
             a.feito_em = agora()
         await s.commit()

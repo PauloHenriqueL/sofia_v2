@@ -502,19 +502,13 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 ## 9. Pagamento (etapa 9)
 
-**Quando sai a mensagem do pagamento:** logo depois de qualquer escolha que leva ao pagamento: [Clínica-escola], [Clínica Allos], `faixas.tem_vaga`, [Quero começar] do `faixas.vaga_aberta` e [R$ 250, sem fila]. Quem disse que só pode começar mais adiante recebe a mensagem no dia combinado para chamá-la, pelo [Vamos retomar].
+**Quando sai a mensagem do pagamento:** logo depois de o horário ficar reservado (`horario.guardado`; decisão 39). As escolhas que levam ao pagamento ([Clínica-escola], [Clínica Allos], `faixas.tem_vaga`, [Quero começar] do `faixas.vaga_aberta` e [R$ 250, sem fila]) passam antes pelos dados (seção 10) e pelo horário (seção 11). Quem disse que só pode começar mais adiante segue daí no dia combinado para chamá-la, pelo [Vamos retomar].
 
 ### `pagamento.valor`
 
 Bolha 1.
 
-> Pra começar, é só pagar a primeira mensalidade, de R$ {{valor}}. Assim que o pagamento cair, você escolhe o horário. E, se não gostar, a gente devolve.
-
-### `pagamento.reserva_faixa`
-
-**Quando:** nas faixas de R$ 200 e R$ 150, inclusive para quem vem do `faixas.vaga_aberta`, logo depois da primeira frase da bolha 1.
-
-> A vaga nesse valor fica reservada pra você até {{amanhã | hoje}}, às 21h.
+> Pra garantir a vaga, é só pagar a primeira mensalidade, de R$ {{valor}}. E, se não gostar, a gente devolve.
 
 ### `pagamento.forma`
 
@@ -534,7 +528,7 @@ Bolha 2. Se o Pix Automático não estiver liberado na conta da Allos, o botão 
 
 **Quando:** depois do toque na forma de pagar (decisão de 15/12). Só nome completo e CPF: o Asaas cria o cliente com eles, e a nota fiscal sai no nome e no CPF de quem paga, sem endereço. Telefone, e-mail, endereço e dados do cartão não são pedidos; a etapa dos dados não pede de novo. O nome que a pessoa já deu não é pedido de novo: o sistema escolhe a bolha, e a Sofia não muda o texto. Se quem paga é outra pessoa, a Sofia pede o nome completo e o CPF dela.
 
-Bolha 1, quando já tem o nome de quem escreve:
+Bolha 1, quando já tem o nome completo de quem escreve, e a terapia é para si:
 
 > Pra eu gerar o seu pagamento, me passa o seu CPF?
 
@@ -542,7 +536,7 @@ Bolha 2, quando não tem o nome:
 
 ### `pagamento.dados_pagador_sem_nome`
 
-**Quando:** Versão de `pagamento.dados_pagador` (bolha 2) quando não tem o nome. Versão já escrita no pacote, agora com nome próprio.
+**Quando:** Versão de `pagamento.dados_pagador` (bolha 2) quando não tem o nome, e sempre que a terapia é para um menor de idade ou para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
 
 > Pra eu gerar o seu pagamento, me passa o nome completo e o CPF de quem vai pagar?
 
@@ -576,49 +570,88 @@ Bolha 2, quando não tem o nome:
 
 > Aqui está o link: {{link}}. Nos próximos meses, a cobrança cai sozinha no cartão.
 
-### `pagamento.lembrete_forma`
+### `pagamento.espera_forma`
 
-**Quando:** a pessoa recebeu a mensagem do pagamento e parou antes de escolher como pagar. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h; nas faixas, no máximo às 18h do dia em que a reserva vence. Não fala da reserva.
+**Quando:** 15 minutos sem a pessoa escrever, com o horário reservado e sem escolher como pagar. Uma mensagem de espera por reserva (esta, a do CPF ou a do link). É aqui que a Sofia fala do prazo pela primeira vez.
 **Botões:** [Pix Automático] [Pix todo mês] [Cartão]
 
-> Oi, {{nome}}! Falta só você escolher como prefere pagar a primeira mensalidade, de R$ {{valor}}.
+> A sua vaga com {{a Ana}} está reservada até {{amanhã | hoje}}. Pra garantir, falta só o pagamento. Como prefere pagar?
+
+### `pagamento.espera_cpf`
+
+**Quando:** como o anterior, para quem parou no pedido do CPF.
+
+> A sua vaga com {{a Ana}} está reservada até {{amanhã | hoje}}. Pra eu gerar o pagamento, falta só o CPF de quem vai pagar.
+
+### `pagamento.espera_link`
+
+**Quando:** como o anterior, para quem recebeu o link e não pagou. Sai também, na hora, quando quem já tem o link reserva outro horário.
+
+> A sua vaga com {{a Ana}} está reservada até {{amanhã | hoje}}. Ainda não recebi a confirmação do seu pagamento. Se precisar, o link está aqui: {{link}}
+
+### `pagamento.espera_link_pix_automatico`
+
+**Quando:** no lugar de `pagamento.espera_link`, para quem escolheu [Pix Automático] (o Hamilton não devolve link, só o copia-e-cola). Sai seguido do copia-e-cola sozinho, numa bolha. Escrito pelo Claude em 22/12, com a menor variação do texto base; a revisar pela Thainá.
+
+> A sua vaga com {{a Ana}} está reservada até {{amanhã | hoje}}. Ainda não recebi a confirmação do seu pagamento. Se precisar, o Pix está aqui embaixo.
+
+### `pagamento.lembrete_forma`
+
+**Quando:** a pessoa reservou o horário e parou antes do link. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h; no máximo às 18h do dia em que a reserva vence.
+**Botões:** [Pix Automático] [Pix todo mês] [Cartão]
+
+> Oi, {{nome}}! A sua vaga com {{a Ana}}, {{quarta-feira}}, às {{15h}}, está reservada até {{amanhã | hoje}}. Pra garantir, falta só o pagamento. Como prefere pagar?
 
 ### `pagamento.lembrete_link`
 
 **Quando:** como o anterior, para quem já recebeu o link.
 
-> Oi, {{nome}}! O link da primeira mensalidade continua aqui: {{link}}. Assim que o pagamento cair, você já escolhe o horário.
+> Oi, {{nome}}! A sua vaga com {{a Ana}}, {{quarta-feira}}, às {{15h}}, está reservada até {{amanhã | hoje}}. Pra garantir, é só pagar por aqui: {{link}}
 
 ### `pagamento.lembrete_link_pix_automatico`
 
-**Quando:** no lugar de `pagamento.lembrete_link`, para quem escolheu [Pix Automático] (o Hamilton não devolve link, só o copia-e-cola). Sai seguido do copia-e-cola sozinho, numa bolha. Escrito pelo Claude a pedido do Victor (16/12), seguindo o texto base.
+**Quando:** no lugar de `pagamento.lembrete_link`, para quem escolheu [Pix Automático] (o Hamilton não devolve link, só o copia-e-cola). Sai seguido do copia-e-cola sozinho, numa bolha. Escrito pelo Claude em 22/12, com a menor variação do texto base; a revisar pela Thainá.
 
-> Oi, {{nome}}! O Pix da primeira mensalidade continua aqui embaixo. Assim que o pagamento cair, você já escolhe o horário.
+> Oi, {{nome}}! A sua vaga com {{a Ana}}, {{quarta-feira}}, às {{15h}}, está reservada até {{amanhã | hoje}}. Pra garantir, é só pagar pelo Pix aqui embaixo.
 
 ### `pagamento.recebido` · a revisar na implementação
 
-**Quando:** o pagamento cai com a janela de 24 h fechada, e a conversa ainda espera por ele: quem mandou comprovante e já seguiu para os dados, com o pagamento em conferência, não recebe. **Modelo da Meta:** `pagamento_recebido` (utilidade). A confirmação do pagamento é dita aqui; depois do toque, ou de qualquer resposta, segue só o pedido dos dados.
+**Quando:** o pagamento cai com a janela de 24 h fechada, e a conversa ainda espera por ele: quem mandou comprovante e já seguiu para os dados, com o pagamento em conferência, não recebe. **Modelo da Meta:** `pagamento_recebido_horario` (utilidade). A confirmação do pagamento é dita aqui; depois do toque, ou de qualquer resposta, sai o `horario.confirmado`, se o horário estava reservado; senão, o que falta.
 **Botão:** [Vamos lá]
 
-> Oi, {{nome}}! Aqui é a Sofia, da Allos. Recebi o seu pagamento. Agora só faltam uns dados, e aí a gente acha o seu horário.
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. Recebi o seu pagamento. Toca em "Vamos lá", que eu te conto como fica o seu horário.
 
 ---
 
 ## 10. Dados que faltam (etapa 10)
 
+### `dados.nome_e_idade`
+
+**Quando:** logo depois da escolha da clínica (nas faixas, do `faixas.tem_vaga`), quando a conversa ainda não tem nem o nome completo nem a idade de quem vai fazer a terapia (decisão 39). Serve para quem procura para si e para outra pessoa: se ela não disse que é para outra, é para ela. O que ela já disse não é pedido de novo: faltando só um, saem as versões de `dados.abertura`. Com os dois, vem o resumo.
+
+> Agora vamos achar um horário. Me passa o nome completo e a idade de quem vai fazer a terapia?
+
+### `dados.responsavel`
+
+**Quando:** a idade é menor que 18 e é o próprio paciente que escreve, qualquer que seja a idade. Quem não quer dar o nome do responsável, ou diz que os pais não podem saber, vai para a coordenadora.
+
+> Só um aviso: como você tem menos de 18 anos, um responsável precisa assinar um termo de autorização. Me passa o nome completo de um responsável?
+
+### `dados.responsavel_outra_pessoa`
+
+**Quando:** a idade é menor que 18 e quem escreve é outra pessoa.
+
+> Só um aviso: como {{paciente}} tem menos de 18 anos, um responsável precisa assinar um termo de autorização. Me passa o nome completo do responsável? Se for você, pode mandar o seu.
+
 ### `dados.abertura` · a revisar na implementação, com a primeira bolha aprovada
 
-**Quando:** logo depois do pagamento, sem frase de abertura (a frase "Recebi o seu pagamento. Agora só faltam uns dados…" saiu em 15/12). O pedido: tudo o que falta numa pergunta só, na ordem da lista da equipe, que ainda vai ser fechada; o que a conversa já tem não é pedido de novo, e, se não falta nada, a bolha 2 não sai e o resumo vem em seguida. Nome e CPF de quem paga vêm do checkout do Asaas; quando outra pessoa pagou, o nome do checkout é o dela, e o nome completo de quem faz a terapia entra no pedido. Outra pessoa pagou quando o primeiro nome do checkout não é o de quem faz a terapia; sem checkout (pagamento em conferência), o nome completo também entra no pedido. Com o que se sabe hoje:
-
-Para quem procura para si (a idade vem da identificação; esta só sai se faltar):
+**Quando:** quando falta só a idade de quem procura para si. O que a conversa já tem não é pedido de novo.
 
 > Quantos anos você tem?
 
-Para si, quando falta também o nome completo:
-
 ### `dados.abertura_nome_e_idade` · a revisar na implementação
 
-**Quando:** Versão de `dados.abertura` para si, quando falta também o nome completo. Versão já escrita no pacote, agora com nome próprio.
+**Quando:** em parceiros, quando faltam o nome completo e a idade, depois de `parceiros.dados_abertura`; na terapia, sai o `dados.nome_e_idade`.
 
 > Me passa o seu nome completo e a sua idade?
 
@@ -632,7 +665,7 @@ Para outra pessoa. {{paciente}} é o primeiro nome, se já foi dito, ou "quem va
 
 ### `dados.abertura_outra_pessoa` · a revisar na implementação
 
-**Quando:** Versão de `dados.abertura` para outra pessoa. Versão já escrita no pacote, agora com nome próprio.
+**Quando:** Versão de `dados.abertura` para outra pessoa, quando a idade ainda não foi dita.
 
 > Me passa o nome completo e a idade de {{paciente}}?
 
@@ -691,7 +724,7 @@ Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, par
 
 ### `dados.lembrete`
 
-**Quando:** a pessoa pagou e parou nos dados. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h. Em seguida, o passo em que ela parou, de novo: o pedido dos dados ou o resumo, com [Tudo certo] [Corrigir].
+**Quando:** a pessoa parou nos dados. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h. Em seguida, o passo em que ela parou, de novo: o pedido dos dados ou o resumo, com [Tudo certo] [Corrigir].
 
 > Oi, {{nome}}! Falta só conferir os seus dados pra gente achar o seu horário.
 
@@ -707,9 +740,21 @@ Para outra pessoa (a revisar na implementação):
 
 ## 11. Horário (etapa 11)
 
+### `horario.dias`
+
+**Quando:** depois do [Tudo certo] nos dados (decisão 39). Se a descoberta anotou uma condição de horário, o modelo parte dela ("Você comentou que à noite fica melhor. Quais dias da semana?"); se a resposta vier vaga, faz uma pergunta a mais, no máximo.
+
+> Obrigada, {{nome}}! Em que dias e períodos costuma ficar melhor pra você? Por exemplo: "terça ou quinta, à noite".
+
+### `horario.dias_outra_pessoa`
+
+**Quando:** Versão de `horario.dias` para outra pessoa.
+
+> Obrigada! Em que dias e períodos costuma ficar melhor pra {{paciente}}? Por exemplo: "terça ou quinta, à noite".
+
 ### `horario.disponibilidade`
 
-**Quando:** logo depois dos dados que faltam, e no começo de uma troca de terapeuta. Se a descoberta anotou uma condição de horário, o modelo parte dela ("Você comentou que à noite fica melhor. Quais dias da semana?"); se a resposta vier vaga, faz uma pergunta a mais, no máximo.
+**Quando:** no começo de uma troca de terapeuta e, em parceiros, logo depois dos dados. Se a descoberta anotou uma condição de horário, o modelo parte dela ("Você comentou que à noite fica melhor. Quais dias da semana?"); se a resposta vier vaga, faz uma pergunta a mais, no máximo.
 
 > Agora vamos achar o seu horário. Em que dias e períodos costuma ficar melhor pra você? Por exemplo: "terça ou quinta, à noite".
 
@@ -723,13 +768,13 @@ Para outra pessoa (a revisar na implementação):
 
 ### `horario.lista`
 
-**Quando:** depois da resposta de disponibilidade. Até 3 horários, só com dia e hora, sem o nome de quem atende; nunca duas opções no mesmo dia e horário. Para quem só pode começar mais adiante, a primeira data não vem antes da data de começo. Busca sem nenhum horário não manda a lista: o modelo diz que não achou nesses dias e pede outros (a revisar na implementação).
-**Botões:** um por horário ([Quarta, 15h] [Quinta, 19h] [Sábado, 10h]); com menos horários, menos botões.
+**Quando:** depois da resposta de disponibilidade. Até 3 horários, com o nome e o primeiro sobrenome de quem atende (daí em diante, só o primeiro nome); nunca duas opções no mesmo dia e horário. Para quem só pode começar mais adiante, a primeira data não vem antes da data de começo. Busca sem nenhum horário não manda a lista: o modelo diz que não achou nesses dias e pede outros (a revisar na implementação).
+**Botões:** um por horário ([Terça, 18h] [Terça, 19h] [Terça, 20h]); com menos horários, menos botões.
 
 > Achei estes horários pra você:
-> 1. Quarta, 15h, a partir de 16/12
-> 2. Quinta, 19h, a partir de 17/12
-> 3. Sábado, 10h, a partir de 19/12
+> 1. Terça, 18h, com Ana Souza, a partir de 12/01
+> 2. Terça, 19h, com Ana Souza, a partir de 12/01
+> 3. Terça, 20h, com Bruno Reis, a partir de 12/01
 >
 > Se nenhum der, é só me falar, que eu busco outras opções.
 
@@ -739,9 +784,57 @@ Para outra pessoa (a revisar na implementação):
 
 > Vou chamar a coordenadora da clínica pra encontrar um horário pra você. Ela fala com você por aqui mesmo.
 
+### `horario.guardado`
+
+**Quando:** a pessoa escolheu o horário e ainda não pagou (decisão 39). O horário fica reservado só na Sofia, até o fim do dia seguinte; nas faixas, a reserva da vaga passa a valer até o mesmo prazo. Em seguida, `pagamento.valor` e `pagamento.forma` ou, para quem já tem o link, `pagamento.espera_link`.
+
+> O horário de {{quarta-feira}}, às {{15h}}, está reservado com {{a Ana}}, e {{ela}} vai te chamar no WhatsApp pra se apresentar.
+
+### `horario.guardado_outro_adulto`
+
+**Quando:** no lugar de `horario.guardado`, quando a terapia é para outro adulto e o terapeuta chama o paciente.
+
+> O horário de {{quarta-feira}}, às {{15h}}, está reservado com {{a Ana}}, e {{ela}} vai chamar {{paciente}} no WhatsApp pra se apresentar.
+
+### `horario.confirmado`
+
+**Quando:** o pagamento caiu, e o horário reservado foi marcado no Hamilton.
+
+> Recebi o seu pagamento, e a sua vaga está garantida. {{A Ana}} já tem o seu contato e, se ainda não te chamou, vai te chamar no WhatsApp, pelo número {{dela}}, pra se apresentar e confirmar com você. Se não der pra começar já {{nesta quarta, dia 16}}, vocês combinam a melhor data.
+
+### `horario.confirmado_outro_adulto`
+
+**Quando:** no lugar de `horario.confirmado`, quando a terapia é para outro adulto e o terapeuta chama o paciente.
+
+> Recebi o seu pagamento, e a vaga de {{paciente}} está garantida. {{A Ana}} já tem o contato e, se ainda não chamou, vai chamar {{paciente}} no WhatsApp, pelo número {{dela}}, pra se apresentar e confirmar. Se não der pra começar já {{nesta quarta, dia 16}}, {{os dois}} combinam a melhor data.
+
+### `horario.confirmado_em_conferencia`
+
+**Quando:** no lugar de `horario.confirmado`, logo depois de `comprovante.em_conferencia`. Para outro adulto que o terapeuta vai chamar, sai o `horario.reservado_outro_adulto`.
+
+> {{A Ana}} já tem o seu contato e, se ainda não te chamou, vai te chamar no WhatsApp, pelo número {{dela}}, pra se apresentar e confirmar com você. Se não der pra começar já {{nesta quarta, dia 16}}, vocês combinam a melhor data.
+
+### `horario.preenchido`
+
+**Quando:** a pessoa volta para pagar depois do prazo, e o horário já foi ocupado; ou diz que pagou, o pagamento não aparece, e o horário já foi ocupado.
+
+> O horário que estava reservado pra você já foi preenchido. Vamos escolher outro: em que dias e períodos costuma ficar melhor?
+
+### `horario.preenchido_pago`
+
+**Quando:** o pagamento cai, e o horário já não está livre (o prazo passou, alguém o ocupou no Hamilton ou o terapeuta não pode atender).
+
+> O seu pagamento caiu, e a sua vaga está garantida. Só que aquele horário já foi preenchido. Vamos escolher outro: em que dias e períodos costuma ficar melhor?
+
+### `horario.terapeuta_nao_pode`
+
+**Quando:** o terapeuta tocou em [Não posso atender] antes de a pessoa pagar. O link que ela já tem continua valendo.
+
+> {{A Ana}} não vai poder atender nesse horário. Vamos escolher outro: em que dias e períodos costuma ficar melhor pra você?
+
 ### `horario.reservado` · com mudança a revisar na implementação
 
-**Quando:** depois que a pessoa escolhe o horário. Vale também quando o paciente é menor de idade, porque quem conversa é o responsável.
+**Quando:** a pessoa escolhe o horário já tendo pago (ou com o comprovante em conferência), ou numa troca de terapeuta.
 
 > Reservei com {{a Ana}} o horário de {{quarta-feira}}, às {{15h}}, que {{ela}} tem livre na agenda. Já passei o seu contato pra {{ela}}, e {{ela}} vai te chamar no WhatsApp, pelo número {{dela}}, pra se apresentar e confirmar com você. Se não der pra começar já {{nesta quarta, dia 16}}, vocês combinam a melhor data.
 
@@ -753,7 +846,7 @@ Para outra pessoa (a revisar na implementação):
 
 ### `horario.lembrete_disponibilidade`
 
-**Quando:** a pessoa pagou e parou na pergunta de disponibilidade. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h.
+**Quando:** a pessoa parou na pergunta de disponibilidade. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h.
 
 > Oi, {{nome}}! Falta só achar o seu horário: em que dias e períodos costuma ficar melhor pra você?
 
@@ -767,17 +860,114 @@ Para outra pessoa (a revisar na implementação):
 
 ### `horario.lembrete_lista`
 
-**Quando:** a pessoa pagou e parou na lista. Como o anterior. Em seguida, a mesma lista, com os botões e o "Se nenhum der, é só me falar, que eu busco outras opções"; horário ocupado nesse meio-tempo sai.
+**Quando:** a pessoa parou na lista. Como o anterior. Em seguida, a mesma lista, com os botões e o "Se nenhum der, é só me falar, que eu busco outras opções"; horário ocupado nesse meio-tempo sai.
 
 > Oi, {{nome}}! Falta só escolher o horário:
 
 ---
 
+## 11-A. Presencial, na sede (decisão 40)
+
+A Sofia não sabe quem atende na sede e não procura sozinha: quem acha o terapeuta é a coordenadora, no painel. O modelo não escreve sobre ter ou não ter horário presencial. Texto da Thainá (22/12).
+
+### `presencial.primeiro_pedido`
+
+**Quando:** a pessoa pede ou pergunta pelo presencial, e o estudo do online ainda não saiu na conversa. Conta como o argumento `online_funciona` usado: a pergunta "pode ser online?" sai uma vez só.
+**Botões:** [Pode ser online] [Prefiro presencial]
+
+> O nosso atendimento é online, por vídeo. Uma revisão de 47 estudos, com mais de 3.500 pessoas, comparou terapia por vídeo e presencial e quase não encontrou diferença no resultado. Presencial, a gente só tem na sede, em Belo Horizonte, com poucos horários, e costuma ter fila. Pode ser online?
+
+### `presencial.como_funciona`
+
+**Quando:** depois de [Prefiro presencial], ou direto, se o estudo já saiu.
+
+> Entendi. O presencial é só na nossa sede, na Rua Rio Negro, 1048, no Barroca, em Belo Horizonte. São poucos horários, costuma ter fila, e quem vê se tem terapeuta disponível lá é a coordenadora da clínica. Em que dias e horários daria pra ir até a sede? Por exemplo: "terça ou quinta, à noite".
+
+### `presencial.na_fila`
+
+**Quando:** a pessoa disse os dias, e a clínica, o nome e a idade já estão registrados. Sai no lugar de `horario.dias` e abre a pendência da coordenadora. [Começar online] segue a venda online.
+**Botões:** [Começar online] [Vou esperar] [Opções fora da Allos]
+
+> Passei os seus horários pra coordenadora da clínica. Se ela achar um terapeuta pra você na sede, eu te chamo aqui. Só não consigo te dizer se vai ter, nem quando. Se quiser começar logo, dá pra ser online, no horário que servir melhor.
+
+### `presencial.vou_esperar`
+
+**Quando:** depois de [Vou esperar] ou [Continuar na fila]. Sem lembrete enquanto ela espera.
+
+> Combinado. Se mudar de ideia, é só me escrever, que a gente começa online.
+
+### `presencial.achamos`
+
+**Quando:** a coordenadora tocou em "Enviar" na pendência. O horário só fica reservado no [Serve]. Com a janela fechada, sai o modelo `inicio_contato_allos`, e este texto vai na resposta dela.
+**Botões:** [Serve] [Prefiro online]
+
+> Boa notícia! A coordenadora da clínica achou um horário presencial pra você, na nossa sede (Rua Rio Negro, 1048, no Barroca): {{quarta-feira}}, às {{15h}}, com {{a Ana}}. Serve pra você? Se não der, me diz outros dias, que eu passo pra ela.
+
+### `presencial.nao_achamos`
+
+**Quando:** a coordenadora tocou em "Não achei". Com a janela fechada, como o anterior.
+**Botões:** [Começar online] [Continuar na fila] [Opções fora da Allos]
+
+> A coordenadora da clínica procurou, e agora não tem terapeuta disponível na sede nos seus horários. Dá pra começar online, no horário que servir melhor, ou continuar na fila do presencial. Se preferir, te mostro opções fora da Allos.
+
+---
+
 ## 12. Paciente novo: mensagens ao terapeuta e à equipe
+
+### `equipe.confirmar_horario`
+
+**Quando:** a pessoa escolhe o horário, antes de pagar (decisão 39). **Modelo da Meta:** `confirmar_horario`. A variável com o paciente leva o primeiro nome e a idade; para menor, "Rafael, 15 anos (menor de idade)". No presencial, a variável da hora sai como "15h, presencial, na sede", aqui e nos outros avisos do horário ao terapeuta.
+**Botões:** [Posso atender] [Não posso atender]
+
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Joana, 29 anos}}, escolheu o seu horário de {{quarta-feira}}, às {{15h}}, com a primeira sessão {{na quarta, dia 16}}. Você pode atender?
+
+### `equipe.posso_atender`
+
+**Quando:** depois de [Posso atender]. {{quem chamar}} segue a regra do `equipe.paciente_novo`.
+
+> Combinado. O WhatsApp de {{quem chamar}} é {{telefone}}, e você já pode chamar pra se apresentar. Assim que o pagamento for confirmado, eu te aviso.
+
+### `equipe.nao_posso_neste_horario`
+
+**Quando:** depois de [Não posso atender], antes do pagamento. A pessoa recebe `horario.terapeuta_nao_pode`.
+
+> Tudo bem. Eu vejo outro horário por aqui.
+
+### `equipe.pode_chamar`
+
+**Quando:** o pagamento do horário reservado caiu. **Modelo da Meta:** `pode_chamar`. Enquanto a Meta não aprova, sai o `equipe.paciente_novo`.
+**Botões:** [Já entrei em contato] [Não posso atender]
+
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. O pagamento de {{Paciente}} foi confirmado, e o seu horário de {{quarta-feira}}, às {{15h}}, está fechado. Se ainda não chamou, chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar a primeira sessão, {{na quarta, dia 16}}. Se não der pra começar nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton. Depois de falar com {{quem chamar}}, toca em "Já entrei em contato".
+
+### `equipe.pode_chamar_em_conferencia`
+
+**Quando:** no lugar de `equipe.pode_chamar`, quando a pessoa disse que pagou, e o pagamento está em conferência. **Modelo da Meta:** `pode_chamar_em_conferencia`. Enquanto a Meta não aprova, sai o `equipe.paciente_novo_sem_pagamento`.
+**Botões:** [Já entrei em contato] [Não posso atender]
+
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você, no seu horário de {{quarta-feira}}, às {{15h}}. Se ainda não chamou, chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar a primeira sessão, {{na quarta, dia 16}}. Se não der pra começar nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton. Depois de falar com {{quem chamar}}, toca em "Já entrei em contato".
+
+### `equipe.menor_de_idade`
+
+**Quando:** junto com o aviso de paciente novo (`equipe.pode_chamar` ou `equipe.paciente_novo`), quando o paciente tem menos de 18 anos. **Modelo da Meta:** `paciente_menor_de_idade`.
+
+> Um aviso sobre {{Paciente}}: o paciente é menor de idade, tem {{idade}} anos, e o responsável informado foi {{responsável}}. Antes da primeira sessão, você precisa pedir o termo de autorização assinado.
+
+### `equipe.ja_entrei_em_contato`
+
+**Quando:** depois de [Já entrei em contato]. Fecha a pendência do aviso.
+
+> Que bom! Quando combinarem a primeira sessão, me conta aqui o dia que ficou, ou marca no Hamilton.
+
+### `equipe.horario_liberado`
+
+**Quando:** a pessoa não pagou no prazo ou escolheu outro horário. **Modelo da Meta:** `horario_liberado`.
+
+> Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} não vai mais ficar com o seu horário de {{quarta-feira}}, às {{15h}}, e ele voltou a ficar livre.
 
 ### `equipe.paciente_novo`
 
-**Quando:** junto com `horario.reservado`, para o terapeuta. **Modelo da Meta:** `paciente_novo`. {{quem chamar}} é o paciente ou, se for menor de idade, o responsável, como "{{nome}}, responsável por {{paciente}}", para o terapeuta saber quem é (a revisar na implementação). Não leva nada do que a pessoa contou na descoberta. O trecho "e já pagou a primeira mensalidade" só sai quando o pagamento foi confirmado; quando ele está em conferência, e na troca de terapeuta, a frase fica "{{Paciente}} vai começar terapia com você." (a versão sem o trecho também vai para aprovação da Meta, como `paciente_novo_sem_pagamento`).
+**Quando:** junto com `horario.reservado`, para o terapeuta; e no lugar de `equipe.pode_chamar`, enquanto a Meta não o aprova. **Modelo da Meta:** `paciente_novo`. {{quem chamar}} é o paciente (inclusive o menor que escreve por si) ou, se outra pessoa escreve por um menor de idade, ela, como "{{nome}}, responsável por {{paciente}}", para o terapeuta saber quem é (a revisar na implementação). Não leva nada do que a pessoa contou na descoberta. O trecho "e já pagou a primeira mensalidade" só sai quando o pagamento foi confirmado; quando ele está em conferência, e na troca de terapeuta, a frase fica "{{Paciente}} vai começar terapia com você." (a versão sem o trecho também vai para aprovação da Meta, como `paciente_novo_sem_pagamento`).
 **Botões:** [Vou chamar] [Não posso atender]
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você e já pagou a primeira mensalidade. Reservei o seu horário de {{quarta-feira}}, às {{15h}}, e a primeira sessão seria {{na quarta, dia 16}}. Chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar. Se não der pra começar já nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton.
@@ -797,7 +987,7 @@ Para outra pessoa (a revisar na implementação):
 
 ### `equipe.nao_posso_atender`
 
-**Quando:** depois de [Não posso atender]. Vira chamado para a coordenadora.
+**Quando:** depois de [Não posso atender], com o pagamento já confirmado (ou em conferência). Vira chamado para a coordenadora.
 
 > Tudo bem. Eu aviso a coordenadora agora, e ela resolve com você.
 
@@ -820,7 +1010,6 @@ As frases que a terapia põe no chamado para a coordenadora (`coordenadora.chama
 
 | Quando | {{motivo}} |
 |---|---|
-| Criança com menos de 11 anos (`menor_11`) | procura terapia para uma criança de {{idade}} anos |
 | Paciente em risco, contado pela equipe (`risco`; sai a qualquer hora) | avisou que um paciente está em risco: {{resumo}} |
 | Pedido de devolução (`devolucao`) | pediu a devolução da primeira mensalidade. O protocolo: estorno no Asaas, assinatura cancelada e o comprovante para a pessoa, com o convite para a ligação |
 | Problema contado num contato de acompanhamento (`problema`; só avisa) | contou um problema no atendimento: {{resumo}} |
@@ -1148,7 +1337,7 @@ Os textos mostram os valores de hoje. O código troca cada um pelo marcador do p
 | {{link_playlist}} | playlist do YouTube com atendimentos simulados | |
 | {{link_google}} | link do Google para deixar avaliação | |
 | {{link_google_notas}} | página da Allos no Google, aberta nas avaliações (para ver as notas) | |
-| "até amanhã, às 21h" e "às 21h" | fim da reserva: 21h do dia seguinte, que é o fim do horário de envio | 21h |
+| "até amanhã, às 21h" | fim da reserva da faixa antes de o horário ser escolhido: 21h do dia seguinte, que é o fim do horário de envio | 21h |
 
 Os marcadores com exemplo entre as chaves ({{a Ana}}, {{quarta-feira}}, {{15h}}, {{nesta quarta, dia 16}}) mostram o formato: artigo e nome do terapeuta, dia da semana, hora, primeira data. {{ela}} e {{dela}} seguem o gênero do terapeuta, e {{os dois}}, o do terapeuta e o do paciente ("as duas" quando são duas mulheres). O gênero do terapeuta vem da tag do Hamilton; o do paciente, de `registrar_dados`, quando o nome ou o vínculo deixa claro; sem ele, fica "os dois" (a revisar na implementação).
 

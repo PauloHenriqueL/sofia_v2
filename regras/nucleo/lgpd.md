@@ -12,7 +12,7 @@
    - O aviso de IA perde a frase da OpenAI:
      > Antes de seguir: eu sou uma inteligência artificial. Como a Allos leva a sério os seus dados, você tem a opção de não me contar nada sensível. Os detalhes estão aqui: [link]
    - A mensagem do pagamento perde o contrato:
-     > Pra começar, é só pagar a primeira mensalidade, de R$ {{valor}}. Assim que o pagamento cair, você escolhe o horário. E, se não gostar, a gente devolve.
+     > Pra garantir a vaga, é só pagar a primeira mensalidade, de R$ {{valor}}. E, se não gostar, a gente devolve.
 
 3. **O contrato sai.** Não há contrato nem página de termos. O combinado de faltas, de como parar e do jeito de trabalhar fica com o clínico, na primeira sessão. A etapa "dados e contrato" vira "dados que faltam": só o que o Hamilton precisa e ainda não tem.
 
@@ -107,9 +107,9 @@ Sai "e esta conversa é processada pela OpenAI, em servidores fora do Brasil". A
 
 ### 2. Mensagem do pagamento (bolha 1), novo
 
-> Pra começar, é só pagar a primeira mensalidade, de R$ {{valor}}. Assim que o pagamento cair, você escolhe o horário. E, se não gostar, a gente devolve.
+> Pra garantir a vaga, é só pagar a primeira mensalidade, de R$ {{valor}}. E, se não gostar, a gente devolve.
 
-Sai "eu te peço uns dados pro contrato e". Nas faixas de R$ 200 e R$ 150, a frase da reserva continua entrando depois da primeira frase.
+Sai "eu te peço uns dados pro contrato e". O texto atual é o da decisão 39.
 
 ### 3. Prompt de voz: duas regras novas
 

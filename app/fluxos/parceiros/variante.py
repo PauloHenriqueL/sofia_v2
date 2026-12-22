@@ -80,9 +80,11 @@ class VarianteParceiros(Variante):
             "preco.valores": [(f"parceiros.valor_{m}", {})],
             "preco.na_apresentacao": [(f"parceiros.valor_{m}", {})],
             "dados.abertura": [("parceiros.dados_abertura", {}), (nome, {})],
-            "dados.abertura_nome_e_idade": [("parceiros.dados_abertura", {}), (nome, {})],
+            "dados.nome_e_idade": [("parceiros.dados_abertura", {}),
+                                   ("dados.abertura_nome_e_idade", {})],
             "dados.abertura_so_nome": [("parceiros.dados_abertura", {}), (nome, {})],
             "dados.resumo": [],
+            "horario.dias": [("horario.disponibilidade", {})],
             "equipe.paciente_novo": [("parceiros.paciente_novo", {})],
             "pos_sessao.paciente": [("parceiros.pos_sessao", {})],
             "decisao.retomada_1": [],
@@ -131,7 +133,7 @@ class VarianteParceiros(Variante):
         f = ficha_da(conversa)
         await nucleo.chamar_coordenadora(
             conversa, "outro",
-            f"parceria com {f.nome}: escolheu {horario.linha(opcao)}, com {opcao['nome']}; o "
+            f"parceria com {f.nome}: escolheu {horario.linha(opcao)}; o "
             "Hamilton ainda não cadastra paciente sem mensalidade, então a marcação é da "
             f"coordenação (terapeuta {opcao['terapeuta']} no Hamilton)")
         return {"coordenadora": True, "instrucao": "não diga mais nada"}
