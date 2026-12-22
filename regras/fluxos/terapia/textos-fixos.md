@@ -427,13 +427,13 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 ### `faixas.tem_vaga`
 
-**Quando:** cinco minutos depois, com vaga. Em seguida, a mensagem do pagamento.
+**Quando:** 60 segundos depois, com vaga. Em seguida, a mensagem do pagamento.
 
 > Tem vaga, sim! Na clínica-escola, fica R$ {{faixa}} por mês pra você. Nessa faixa, às vezes forma fila, porque a procura é maior do que a gente consegue atender. No seu caso, você não vai precisar esperar.
 
 ### `faixas.sem_vaga`
 
-**Quando:** cinco minutos depois, sem vaga. Com o interruptor da frase da fila desligado no painel (quando a espera cresce), sai sem ", mas ela costuma andar bem rápido": "...então forma fila. Você já entra nela..." (o interruptor: a revisar na implementação).
+**Quando:** 60 segundos depois, sem vaga. Com o interruptor da frase da fila desligado no painel (quando a espera cresce), sai sem ", mas ela costuma andar bem rápido": "...então forma fila. Você já entra nela..." (o interruptor: a revisar na implementação).
 **Botões:** [Fico na fila] [R$ 250, sem fila] [Opções fora da Allos]
 
 > Agora não tem vaga nesse valor. A procura por essa faixa é maior do que a gente consegue atender de uma vez, então forma fila, mas ela costuma andar bem rápido. Você já entra nela e só paga quando a sua vaga abrir. Aí eu te chamo aqui. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
@@ -510,6 +510,12 @@ Bolha 1.
 
 > Pra começar, é só pagar a primeira mensalidade, de R$ {{valor}}. Assim que o pagamento cair, você escolhe o horário. E, se não gostar, a gente devolve.
 
+### `pagamento.valor_com_horario`
+
+**Quando:** no lugar de `pagamento.valor`, para quem tocou em [Serve] no `presencial.achamos` e ainda não pagou: o horário já foi escolhido.
+
+> Pra começar, é só pagar a primeira mensalidade, de R$ {{valor}}. E, se não gostar, a gente devolve.
+
 ### `pagamento.reserva_faixa`
 
 **Quando:** nas faixas de R$ 200 e R$ 150, inclusive para quem vem do `faixas.vaga_aberta`, logo depois da primeira frase da bolha 1.
@@ -534,7 +540,7 @@ Bolha 2. Se o Pix Automático não estiver liberado na conta da Allos, o botão 
 
 **Quando:** depois do toque na forma de pagar (decisão de 15/12). Só nome completo e CPF: o Asaas cria o cliente com eles, e a nota fiscal sai no nome e no CPF de quem paga, sem endereço. Telefone, e-mail, endereço e dados do cartão não são pedidos; a etapa dos dados não pede de novo. O nome que a pessoa já deu não é pedido de novo: o sistema escolhe a bolha, e a Sofia não muda o texto. Se quem paga é outra pessoa, a Sofia pede o nome completo e o CPF dela.
 
-Bolha 1, quando já tem o nome de quem escreve:
+Bolha 1, quando já tem o nome completo de quem escreve:
 
 > Pra eu gerar o seu pagamento, me passa o seu CPF?
 
@@ -542,15 +548,15 @@ Bolha 2, quando não tem o nome:
 
 ### `pagamento.dados_pagador_sem_nome`
 
-**Quando:** Versão de `pagamento.dados_pagador` (bolha 2) quando não tem o nome. Versão já escrita no pacote, agora com nome próprio.
+**Quando:** Versão de `pagamento.dados_pagador` (bolha 2) quando a terapia é para outra pessoa e não tem o nome completo de quem escreve. Versão já escrita no pacote, agora com nome próprio.
 
 > Pra eu gerar o seu pagamento, me passa o nome completo e o CPF de quem vai pagar?
 
-### `pagamento.dados_pagador_sobrenome`
+### `pagamento.dados_pagador_nome_completo`
 
-**Quando:** Versão de `pagamento.dados_pagador` quando quem paga é a própria pessoa e o nome guardado é só o primeiro nome. Texto do Victor, gabarito de 16/12.
+**Quando:** Versão de `pagamento.dados_pagador` quando a terapia é para si e falta o nome completo (decisão 40). O nome dito aqui é o de quem faz a terapia: os dados não o pedem de novo.
 
-> Pra eu gerar o seu pagamento, me passa o seu sobrenome e o CPF?
+> Pra eu gerar o seu pagamento, me passa o seu nome completo e o CPF?
 
 ### `pagamento.link_pix_automatico`
 
@@ -575,6 +581,31 @@ Bolha 2, quando não tem o nome:
 **Quando:** depois de [Cartão].
 
 > Aqui está o link: {{link}}. Nos próximos meses, a cobrança cai sozinha no cartão.
+
+### `pagamento.espera_forma`
+
+**Quando:** 15 minutos sem a pessoa escrever, sem escolher como pagar. Uma mensagem de espera por cobrança (esta, a do CPF ou a do link).
+**Botões:** [Pix Automático] [Pix todo mês] [Cartão]
+
+> Pra garantir a sua vaga, falta só o pagamento. Como prefere pagar?
+
+### `pagamento.espera_cpf`
+
+**Quando:** como o anterior, para quem parou no pedido do CPF.
+
+> Pra eu gerar o pagamento, falta só o CPF de quem vai pagar.
+
+### `pagamento.espera_link`
+
+**Quando:** como o anterior, para quem recebeu o link e não pagou. Sai também quando ela pergunta pelo presencial com o link na mão e fica no online.
+
+> Ainda não recebi a confirmação do seu pagamento. Se precisar, o link está aqui: {{link}}
+
+### `pagamento.espera_link_pix_automatico`
+
+**Quando:** no lugar de `pagamento.espera_link`, para quem escolheu [Pix Automático] (o Hamilton não devolve link, só o copia-e-cola). Sai seguido do copia-e-cola sozinho, numa bolha.
+
+> Ainda não recebi a confirmação do seu pagamento. Se precisar, o Pix está aqui embaixo.
 
 ### `pagamento.lembrete_forma`
 
@@ -606,11 +637,35 @@ Bolha 2, quando não tem o nome:
 
 ## 10. Dados que faltam (etapa 10)
 
+### `dados.pago_idade`
+
+**Quando:** o pagamento acabou de cair, a terapia é para si e falta só a idade (decisão 40). Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura`.
+
+> Recebi o seu pagamento. Pra eu completar o seu cadastro, qual é a sua idade?
+
+### `dados.pago_outra_pessoa`
+
+**Quando:** o pagamento acabou de cair, a terapia é para outra pessoa e faltam o nome e a idade. Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura_outra_pessoa`.
+
+> Recebi o seu pagamento. Pra eu completar o cadastro, me passa o nome completo e a idade de quem vai fazer a terapia?
+
+### `dados.responsavel`
+
+**Quando:** a idade é menor que 18 e é o próprio paciente que escreve, qualquer que seja a idade. Quem não quer dar o nome do responsável, ou diz que os pais não podem saber, vai para a coordenadora.
+
+> Só um aviso: como você tem menos de 18 anos, um responsável precisa assinar um termo de autorização. Me passa o nome completo de um responsável?
+
+### `dados.responsavel_outra_pessoa`
+
+**Quando:** a idade é menor que 18 e quem escreve é outra pessoa.
+
+> Só um aviso: como {{paciente}} tem menos de 18 anos, um responsável precisa assinar um termo de autorização. Me passa o nome completo do responsável? Se for você, pode mandar o seu.
+
 ### `dados.abertura` · a revisar na implementação, com a primeira bolha aprovada
 
-**Quando:** logo depois do pagamento, sem frase de abertura (a frase "Recebi o seu pagamento. Agora só faltam uns dados…" saiu em 15/12). O pedido: tudo o que falta numa pergunta só, na ordem da lista da equipe, que ainda vai ser fechada; o que a conversa já tem não é pedido de novo, e, se não falta nada, a bolha 2 não sai e o resumo vem em seguida. Nome e CPF de quem paga vêm do checkout do Asaas; quando outra pessoa pagou, o nome do checkout é o dela, e o nome completo de quem faz a terapia entra no pedido. Outra pessoa pagou quando o primeiro nome do checkout não é o de quem faz a terapia; sem checkout (pagamento em conferência), o nome completo também entra no pedido. Com o que se sabe hoje:
+**Quando:** depois do pagamento, quando não sai `dados.pago_idade` nem `dados.pago_outra_pessoa`, e no presencial, antes de o pedido ir para a coordenadora. O pedido: tudo o que falta numa pergunta só, na ordem da lista da equipe, que ainda vai ser fechada; o que a conversa já tem não é pedido de novo, e, se não falta nada, a conversa segue direto para o horário, sem conferir os dados (decisão 40). Nome e CPF de quem paga vêm do checkout do Asaas; quando outra pessoa pagou, o nome do checkout é o dela, e o nome completo de quem faz a terapia entra no pedido. Outra pessoa pagou quando o primeiro nome do checkout não é o de quem faz a terapia; sem checkout (pagamento em conferência), o nome completo também entra no pedido. Com o que se sabe hoje:
 
-Para quem procura para si (a idade vem da identificação; esta só sai se faltar):
+Para quem procura para si (quando falta só a idade):
 
 > Quantos anos você tem?
 
@@ -642,33 +697,6 @@ Para outra pessoa. {{paciente}} é o primeiro nome, se já foi dito, ou "quem va
 
 > Me passa o nome completo de {{paciente}}?
 
-### `dados.resumo` · a revisar na implementação
-
-**Quando:** depois dos dados e, quando a terapia é para outro adulto, da escolha de quem o terapeuta chama. Só os dados operacionais, sem o motivo da procura e sem horário. Sai de novo depois de [Corrigir] e depois do `dados.lembrete`, quando ela parou nele.
-**Botões:** [Tudo certo] [Corrigir]
-
-Para quem procura para si:
-
-> Pra confirmar: {{nome completo}}, {{idade}} anos. Está tudo certo?
-
-Para outra pessoa, quando o terapeuta chama o paciente:
-
-### `dados.resumo_outra_pessoa_chama_paciente` · a revisar na implementação
-
-**Quando:** Versão de `dados.resumo` para outra pessoa, quando o terapeuta chama o paciente. Versão já escrita no pacote, agora com nome próprio.
-**Botões:** [Tudo certo] [Corrigir]
-
-> Pra confirmar: a terapia é para {{nome completo}}, {{idade}} anos, e o terapeuta vai chamar {{primeiro nome}} no {{WhatsApp do paciente}}. Está tudo certo?
-
-Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, para menor de idade):
-
-### `dados.resumo_outra_pessoa_fala_com_quem_marcou` · a revisar na implementação
-
-**Quando:** Versão de `dados.resumo` para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, para menor de idade). Versão já escrita no pacote, agora com nome próprio.
-**Botões:** [Tudo certo] [Corrigir]
-
-> Pra confirmar: a terapia é para {{nome completo}}, {{idade}} anos, e o terapeuta vai falar primeiro com você. Está tudo certo?
-
 ### `dados.quem_chama`
 
 **Quando:** só quando a terapia é para outro adulto. Para menor de idade, o terapeuta chama o responsável, sem pergunta.
@@ -691,7 +719,7 @@ Para outra pessoa, quando o terapeuta fala primeiro com quem marcou (sempre, par
 
 ### `dados.lembrete`
 
-**Quando:** a pessoa pagou e parou nos dados. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h. Em seguida, o passo em que ela parou, de novo: o pedido dos dados ou o resumo, com [Tudo certo] [Corrigir].
+**Quando:** a pessoa parou nos dados. Um só, 23 horas depois da última mensagem dela; entre 22h e 6h, às 18h. Em seguida, o passo em que ela parou, de novo.
 
 > Oi, {{nome}}! Falta só conferir os seus dados pra gente achar o seu horário.
 
@@ -739,9 +767,15 @@ Para outra pessoa (a revisar na implementação):
 
 > Vou chamar a coordenadora da clínica pra encontrar um horário pra você. Ela fala com você por aqui mesmo.
 
+### `horario.preenchido_pago`
+
+**Quando:** presencial: o pagamento cai, e o horário que ela aceitou já foi ocupado. O pedido volta à coordenadora, com os dias que ela disser.
+
+> O seu pagamento caiu, e a sua vaga está garantida. Só que aquele horário já foi preenchido. Vamos escolher outro: em que dias e períodos costuma ficar melhor?
+
 ### `horario.reservado` · com mudança a revisar na implementação
 
-**Quando:** depois que a pessoa escolhe o horário. Vale também quando o paciente é menor de idade, porque quem conversa é o responsável.
+**Quando:** depois que a pessoa escolhe o horário; no presencial, quando o pagamento cai.
 
 > Reservei com {{a Ana}} o horário de {{quarta-feira}}, às {{15h}}, que {{ela}} tem livre na agenda. Já passei o seu contato pra {{ela}}, e {{ela}} vai te chamar no WhatsApp, pelo número {{dela}}, pra se apresentar e confirmar com você. Se não der pra começar já {{nesta quarta, dia 16}}, vocês combinam a melhor data.
 
@@ -773,11 +807,64 @@ Para outra pessoa (a revisar na implementação):
 
 ---
 
+## 11-A. Presencial, na sede (decisão 40)
+
+A Sofia não sabe quem atende na sede e não procura sozinha: quem acha o terapeuta é a coordenadora, no painel. O modelo não escreve sobre ter ou não ter horário presencial. Texto da Thainá (22/12).
+
+### `presencial.primeiro_pedido`
+
+**Quando:** a pessoa pede ou pergunta pelo presencial, e o estudo do online ainda não saiu na conversa. Conta como o argumento `online_funciona` usado: a pergunta "pode ser online?" sai uma vez só.
+**Botões:** [Pode ser online] [Prefiro presencial]
+
+> O nosso atendimento é online, por vídeo. Uma revisão de 47 estudos, com mais de 3.500 pessoas, comparou terapia por vídeo e presencial e quase não encontrou diferença no resultado. Presencial, a gente só tem na sede, em Belo Horizonte, com poucos horários, e costuma ter fila. Pode ser online?
+
+### `presencial.como_funciona`
+
+**Quando:** depois de [Prefiro presencial], ou direto, se o estudo já saiu.
+
+> Entendi. O presencial é só na nossa sede, na Rua Rio Negro, 1048, no Barroca, em Belo Horizonte. São poucos horários, costuma ter fila, e quem vê se tem terapeuta disponível lá é a coordenadora da clínica. Em que dias e horários daria pra ir até a sede? Por exemplo: "terça ou quinta, à noite".
+
+### `presencial.na_fila`
+
+**Quando:** a pessoa disse os dias, e a clínica, o nome e a idade já estão registrados. Abre a pendência da coordenadora. [Começar online] segue a venda online.
+**Botões:** [Começar online] [Vou esperar] [Opções fora da Allos]
+
+> Passei os seus horários pra coordenadora da clínica. Se ela achar um terapeuta pra você na sede, eu te chamo aqui. Só não consigo te dizer se vai ter, nem quando. Se quiser começar logo, dá pra ser online, no horário que servir melhor.
+
+### `presencial.pago_na_fila`
+
+**Quando:** o pagamento cai enquanto a coordenadora ainda procura o horário (o link era de antes do pedido). Com o pagamento em conferência, sai o `presencial.na_fila`. [Quero a devolução] leva a `paciente.devolucao` e ao chamado `devolucao`, e fecha a pendência. Texto da Thainá (22/12).
+**Botões:** [Vou esperar] [Começar online] [Quero a devolução]
+
+> Recebi o seu pagamento. A coordenadora da clínica ainda está procurando o seu horário na sede, e eu te chamo aqui assim que tiver resposta. Se preferir, dá pra começar online ou receber o seu dinheiro de volta.
+
+### `presencial.vou_esperar`
+
+**Quando:** depois de [Vou esperar] ou [Continuar na fila]. Sem lembrete enquanto ela espera.
+
+> Combinado. Se mudar de ideia, é só me escrever, que a gente começa online.
+
+### `presencial.achamos`
+
+**Quando:** a coordenadora tocou em "Enviar" na pendência. O horário não fica reservado: [Serve] leva ao pagamento (`pagamento.valor_com_horario`), e ele é marcado quando o pagamento cai. Com a janela fechada, sai o modelo `inicio_contato_allos`, e este texto vai na resposta dela.
+**Botões:** [Serve] [Prefiro online]
+
+> Boa notícia! A coordenadora da clínica achou um horário presencial pra você, na nossa sede (Rua Rio Negro, 1048, no Barroca): {{quarta-feira}}, às {{15h}}, com {{a Ana}}. Serve pra você? Se não der, me diz outros dias, que eu passo pra ela.
+
+### `presencial.nao_achamos`
+
+**Quando:** a coordenadora tocou em "Não achei". Com a janela fechada, como o anterior.
+**Botões:** [Começar online] [Continuar na fila] [Opções fora da Allos]
+
+> A coordenadora da clínica procurou, e agora não tem terapeuta disponível na sede nos seus horários. Dá pra começar online, no horário que servir melhor, ou continuar na fila do presencial. Se preferir, te mostro opções fora da Allos.
+
+---
+
 ## 12. Paciente novo: mensagens ao terapeuta e à equipe
 
 ### `equipe.paciente_novo`
 
-**Quando:** junto com `horario.reservado`, para o terapeuta. **Modelo da Meta:** `paciente_novo`. {{quem chamar}} é o paciente ou, se for menor de idade, o responsável, como "{{nome}}, responsável por {{paciente}}", para o terapeuta saber quem é (a revisar na implementação). Não leva nada do que a pessoa contou na descoberta. O trecho "e já pagou a primeira mensalidade" só sai quando o pagamento foi confirmado; quando ele está em conferência, e na troca de terapeuta, a frase fica "{{Paciente}} vai começar terapia com você." (a versão sem o trecho também vai para aprovação da Meta, como `paciente_novo_sem_pagamento`).
+**Quando:** junto com `horario.reservado`, para o terapeuta. **Modelo da Meta:** `paciente_novo`. No presencial, a hora sai como "15h, presencial, na sede". {{quem chamar}} é o paciente (inclusive o menor que escreve por si) ou, se outra pessoa escreve por um menor de idade, ela, como "{{nome}}, responsável por {{paciente}}", para o terapeuta saber quem é (a revisar na implementação). Não leva nada do que a pessoa contou na descoberta. O trecho "e já pagou a primeira mensalidade" só sai quando o pagamento foi confirmado; quando ele está em conferência, e na troca de terapeuta, a frase fica "{{Paciente}} vai começar terapia com você." (a versão sem o trecho também vai para aprovação da Meta, como `paciente_novo_sem_pagamento`).
 **Botões:** [Vou chamar] [Não posso atender]
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você e já pagou a primeira mensalidade. Reservei o seu horário de {{quarta-feira}}, às {{15h}}, e a primeira sessão seria {{na quarta, dia 16}}. Chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar. Se não der pra começar já nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton.
@@ -788,6 +875,12 @@ Para outra pessoa (a revisar na implementação):
 **Botões:** [Vou chamar] [Não posso atender]
 
 > Oi, {{nome}}! Aqui é a Sofia, da Allos. {{Paciente}} vai começar terapia com você. Reservei o seu horário de {{quarta-feira}}, às {{15h}}, e a primeira sessão seria {{na quarta, dia 16}}. Chama {{quem chamar}} no WhatsApp, pelo {{telefone}}, pra se apresentar e confirmar. Se não der pra começar já nesse dia, vocês combinam a melhor data, e você atualiza no Hamilton.
+
+### `equipe.menor_de_idade`
+
+**Quando:** junto com o aviso de paciente novo (`equipe.paciente_novo`), quando o paciente tem menos de 18 anos. **Modelo da Meta:** `paciente_menor_de_idade`.
+
+> Um aviso sobre {{Paciente}}: o paciente é menor de idade, tem {{idade}} anos, e o responsável informado foi {{responsável}}. Antes da primeira sessão, você precisa pedir o termo de autorização assinado.
 
 ### `equipe.vou_chamar`
 
@@ -820,7 +913,6 @@ As frases que a terapia põe no chamado para a coordenadora (`coordenadora.chama
 
 | Quando | {{motivo}} |
 |---|---|
-| Criança com menos de 11 anos (`menor_11`) | procura terapia para uma criança de {{idade}} anos |
 | Paciente em risco, contado pela equipe (`risco`; sai a qualquer hora) | avisou que um paciente está em risco: {{resumo}} |
 | Pedido de devolução (`devolucao`) | pediu a devolução da primeira mensalidade. O protocolo: estorno no Asaas, assinatura cancelada e o comprovante para a pessoa, com o convite para a ligação |
 | Problema contado num contato de acompanhamento (`problema`; só avisa) | contou um problema no atendimento: {{resumo}} |

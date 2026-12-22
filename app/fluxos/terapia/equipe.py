@@ -21,14 +21,35 @@ TOQUES = {"Vou chamar": "paciente_novo", "Não posso atender": "paciente_novo",
           "Tô ciente": "mensalidade_em_aberto", "Já foi pago": "mensalidade_em_aberto"}
 
 
-async def aviso_aberto(telefone: str, tipo: str | None = None) -> AvisoEquipe | None:
-    """O aviso mais recente, ainda aberto, para quem escreve."""
+async def aviso_aberto(telefone: str, tipo: str | None = None,
+                       tocado: int | None = None) -> AvisoEquipe | None:
+    """O aviso mais recente, ainda aberto, para quem escreve; com `tocado` (o id), só ele."""
     async with sessao() as s:
         filtros = [AvisoEquipe.telefone == digitos(telefone), AvisoEquipe.aberto.is_(True)]
         if tipo:
             filtros.append(AvisoEquipe.tipo == tipo)
+        if tocado:
+            filtros.append(AvisoEquipe.id == tocado)
         return await s.scalar(select(AvisoEquipe).where(*filtros)
                               .order_by(AvisoEquipe.criado_em.desc()).limit(1))
+
+
+async def aviso_do_toque(conversa) -> int | None:
+    """O id do aviso, aberto ou não, da mensagem em que a pessoa da equipe tocou, pela referência
+    que a Meta manda (`resposta_a`)."""
+    async with sessao() as s:
+        ultima = await s.scalar(select(nucleo.Mensagem.dados).where(
+            nucleo.Mensagem.conversa_id == conversa.id, nucleo.Mensagem.direcao == "entrada")
+            .order_by(nucleo.Mensagem.id.desc()).limit(1))
+        if not (ultima or {}).get("resposta_a"):
+            return None
+        tocada = await s.scalar(select(nucleo.Mensagem.dados).where(
+            nucleo.Mensagem.wamid == ultima["resposta_a"]))
+        if not (tocada or {}).get("variaveis"):
+            return None
+        return await s.scalar(select(AvisoEquipe.id).where(
+            AvisoEquipe.dados["variaveis"] == tocada["variaveis"])
+            .order_by(AvisoEquipe.id.desc()).limit(1))
 
 
 async def avisos_de(telefone: str) -> list[AvisoEquipe]:
@@ -46,7 +67,7 @@ async def cancelar_do_paciente(conversa_id: int, tipo: str) -> None:
 
 async def ao_tocar(conversa, botao: str) -> bool:
     await avisos.atualizar(conversa.telefone, conversa)
-    aviso = await aviso_aberto(conversa.telefone, TOQUES.get(botao))
+    aviso = await aviso_aberto(conversa.telefone, TOQUES.get(botao), await aviso_do_toque(conversa))
     if aviso is None:
         return False
     nome_paciente = aviso.dados.get("paciente_nome", "o paciente")

@@ -16,9 +16,9 @@ from app.painel.api import notificar
 
 log = logging.getLogger(__name__)
 
-# Ficam só aqui (decisão 22; D-013); as duas últimas avisam a equipe pelo painel ao abrir.
-TIPOS_LOCAIS = {"pedido_ferias", "vaga_aberta", "comeca_mais_tarde"}
-TIPOS_QUE_NOTIFICAM = {"vaga_aberta", "comeca_mais_tarde"}
+# Ficam só aqui (decisões 22 e 40; D-013); as três últimas avisam a equipe pelo painel ao abrir.
+TIPOS_LOCAIS = {"pedido_ferias", "vaga_aberta", "comeca_mais_tarde", "presencial"}
+TIPOS_QUE_NOTIFICAM = {"vaga_aberta", "comeca_mais_tarde", "presencial"}
 
 
 async def abrir_pendencia(conversa: Conversa | None, chave: str, quem: str,

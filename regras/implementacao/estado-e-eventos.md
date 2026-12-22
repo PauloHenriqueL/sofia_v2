@@ -26,8 +26,7 @@ O modelo recebe, a cada chamada, um resumo curto do estado. Nada do que a descob
 | Campo | O que é | Quem escreve | Para que serve |
 |---|---|---|---|
 | `para_quem` | para quem escreve ou para outra pessoa | identificação | versões de textos e de argumentos; a medida só para quem escreve |
-| paciente | quem é (como a Sofia se refere a ele até saber o nome: "a sua filha"), a idade, o gênero (quando o nome ou o vínculo deixa claro), se sabe e topa | identificação, descoberta (`paciente`), dados | criança com menos de 11; quem o terapeuta chama; {{paciente}} e {{os dois}} nos textos |
-| menor que procura para si (derivado) | se é | identificação (`menor_de_idade`), descoberta (`mudar_caminho`), dados | a venda não segue; nos dados, a coordenadora é chamada |
+| paciente | quem é (como a Sofia se refere a ele até saber o nome: "a sua filha"), a idade, o gênero (quando o nome ou o vínculo deixa claro), se sabe e topa | identificação, descoberta (`paciente`), dados | o responsável pelo menor; quem o terapeuta chama; {{paciente}} e {{os dois}} nos textos |
 | escolha do aviso | o toque em [Pode perguntar] ou [Só pelo horário], ou a escolha escrita: número, data e hora, botão, versão do texto | o aviso | registro da LGPD; o caminho |
 | `motivo`, `terapia_anterior`, `obrigatorio`, `preferencias`, `sinais` | o que a descoberta registrou | `registrar_descoberta` | a escolha da clínica, dos argumentos e de quem atende |
 | notas e formulação | nota geral, formulação (com o status), nota do problema, data da descoberta | descoberta | a comparação dos 60 dias |
@@ -39,13 +38,14 @@ O modelo recebe, a cada chamada, um resumo curto do estado. Nada do que a descob
 | valores vistos | os valores e quando foram mostrados pela primeira vez | o código | o valor vale 60 dias; o [Me relembra] |
 | `comeca_a_partir_de` | a data a partir da qual a pessoa pode começar | descoberta, `registrar_condicao` | a lista de horários; com a data a mais de duas semanas, adiar a cobrança e o vencimento |
 | desvio da data já feito (derivado) | se a data já adiou a cobrança nesta venda | o código | o desvio acontece uma vez só (terapia, Etapa 9) |
-| condição e lugar | presencial, período do dia, cidade; obrigatória ou preferência | `registrar_condicao` | os horários e as indicações |
+| pedido de presencial (`presencial`) | onde a pessoa estava, os dias da sede, a pendência aberta, o horário que a coordenadora achou e o que a pessoa aceitou e ainda não pagou | `presencial`; a resposta no painel | a fila do presencial; a marcação quando ela paga; voltar ao online de onde estava |
+| condição e lugar | período do dia, cidade; obrigatória ou preferência | `registrar_condicao` | os horários e as indicações |
 | indicações de fora recebidas | os lugares e as pessoas indicados, com o nome curto | o código, ao mandar as indicações | a pergunta das indicações aos 60 dias |
 | fila | em qual fila de faixa está, desde quando | os botões das faixas | o aviso de vaga aberta; os 60 dias |
 | reserva da faixa (derivado) | até quando vale | o "Tem vaga, sim!" ou a vaga aberta | o link; o desconto nos casos livres; vencida, a conferência da vaga antes de qualquer link |
 | pagamento (derivado) | aguardando, confirmado, em conferência ou estornado | o Asaas, `conferir_pagamento` | os textos que dizem "recebi"; o `pagamento_recebido`; o estorno encerra a venda |
 | forma de pagar | Pix Automático, Pix mês a mês ou cartão | o botão | o Pix do mês |
-| dados registrados | nome completo, idade, WhatsApp do paciente e o que a lista da equipe pedir | `registrar_dados` | o resumo e o cadastro |
+| dados registrados | nome completo, idade, WhatsApp do paciente, nome do responsável pelo menor e o que a lista da equipe pedir | `registrar_dados` | o cadastro; ditos antes do pagamento, não são pedidos de novo |
 | quem o terapeuta chama | o paciente ou quem marcou | `dados.quem_chama` | a versão da mensagem do horário e do aviso ao terapeuta |
 | disponibilidade e buscas | os dias e períodos; quantas buscas de horário já houve | `registrar_disponibilidade` | a lista; as três rodadas |
 | horário reservado | terapeuta, dia, hora, primeira data | a escolha | a mensagem do horário, o aviso ao terapeuta, a confirmação da sessão |
@@ -64,6 +64,7 @@ Toda mensagem que pede uma ação à equipe cria uma pendência no Hamilton. Ela
 
 | Pendência | Quem responde | Prazo | Depois do prazo | Fecha quando | Por onde chega |
 |---|---|---|---|---|---|
+| Presencial (`presencial`) | coordenação | — | — | "Enviar", "Não achei", ou a pessoa seguir no online; volta a abrir com dias novos ou se o horário foi ocupado | só o painel, com notificação |
 | Paciente novo | terapeuta | 24 h para tocar no aviso | coordenadora e supervisor, juntos | o toque em [Vou chamar] (ou a resposta escrita que vale como ele); cai se o horário é liberado | `paciente_novo`; depois, `paciente_novo_sem_resposta` |
 | Confirmação da primeira sessão | terapeuta; supervisor; coordenadora | 24 h; 3 dias | o nível seguinte | qualquer resposta de qualquer um dos três (menos "ainda não sei"), ou o registro no Hamilton; cai se o horário é liberado ([Não posso atender] ou troca) | `confirmacao_primeira_sessao` |
 | Mensalidade em aberto | terapeuta, supervisor e coordenadora, juntos | — | — | o pagamento cai | `mensalidade_em_aberto` |
@@ -76,7 +77,7 @@ Toda mensagem que pede uma ação à equipe cria uma pendência no Hamilton. Ela
 | Primeira sessão não resolvida | coordenadora | — | — | ela resolve | `chamado_coordenadora` |
 | Crise | coordenadora | na hora, a qualquer hora | — | ela devolve a conversa ou fecha o chamado | `chamado_coordenadora` |
 | Paciente em risco contado pela equipe | coordenadora | na hora, a qualquer hora | — | ela resolve | `chamado_coordenadora` |
-| Outros chamados (`pedido_humano`, `nao_e_paciente`, `outro`, criança com menos de 11, áudio, arquivo, falha) | coordenadora | — | — | ela devolve a conversa ou fecha o chamado (os dois devolvem a conversa à Sofia) | `chamado_coordenadora` |
+| Outros chamados (`pedido_humano`, `nao_e_paciente`, `outro`, áudio, arquivo, falha) | coordenadora | — | — | ela devolve a conversa ou fecha o chamado (os dois devolvem a conversa à Sofia) | `chamado_coordenadora` |
 | Pedido sobre os próprios dados | encarregado de dados | até 15 dias | — | a equipe responde | Hamilton |
 | Pedido de férias | coordenação | — | — | o parecer, que vem pela Sofia | como hoje |
 

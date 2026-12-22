@@ -22,9 +22,10 @@ Tudo no fuso de São Paulo (America/Sao_Paulo). "Janela" é a de 24 horas do Wha
 | Retomadas da decisão | Primeira: 40 minutos depois da última mensagem da pessoa, a qualquer hora. Segunda: 23 horas depois; entre 22h e 6h, às 18h. Se ela responder, a pendente cai; se voltar a ficar em silêncio na mesma etapa, as que faltam contam da nova mensagem | terapia, Etapa 6 |
 | Lembrete das objeções | Um só, no horário da segunda retomada | terapia, Etapa 7 |
 | Lembrete do caminho do valor | Um só, no horário da segunda retomada | terapia, Etapa 8 |
-| Verificação da faixa | Resposta 5 minutos depois de [R$ 200 por mês] ou [R$ 150 por mês] | terapia, Etapa 8 |
+| Verificação da faixa | Resposta 60 segundos depois de [R$ 200 por mês] ou [R$ 150 por mês]; uma por vez: pedir a mesma faixa não recomeça, e pedir outra, ou a clínica, cancela | terapia, Etapa 8 |
 | Reserva da faixa | Até as 21h do dia seguinte ao "Tem vaga, sim!" ou ao aviso de vaga aberta; o link da faixa vence junto; cada reserva aberta desconta dos casos livres até vencer | terapia, Etapas 8 e 9 |
 | Aviso de vaga aberta | Só entre 9h e 21h; quem responde até as 21h do dia seguinte tem a vaga | terapia, Etapa 8 |
+| Espera do pagamento | 15 minutos depois da última mensagem, sem pagar: a forma, o CPF ou o link, uma vez por cobrança | terapia, Etapa 9 |
 | Lembrete do pagamento | Um só, 23 horas depois da última mensagem (entre 22h e 6h, às 18h); nas faixas, no máximo às 18h do dia em que a reserva vence | terapia, Etapa 9 |
 | Valor que a pessoa viu | Vale para ela por 60 dias depois do primeiro preço mostrado | terapia, O que o código garante |
 | Quem só pode começar mais tarde, antes de pagar | Com a data a mais de duas semanas, a escolha não cobra: a Sofia combina o dia de chamá-la, perto da data. O desvio acontece uma vez só por venda; a escolha seguinte vai direto ao pagamento ou à conferência da vaga | terapia, Etapa 9 |

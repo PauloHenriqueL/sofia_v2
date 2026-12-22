@@ -45,7 +45,7 @@ SEMENTES: dict[str, object] = {
     # Prazos (relogios.md).
     "lembrete_horas": 23,
     "retomada_1_minutos": 40,
-    "verificacao_faixa_minutos": 5,
+    "verificacao_faixa_minutos": 1,
     "reconferencia_pagamento_minutos": 15,
     "pedido_dados_dias": 15,
     "paciente_novo_horas": 24,

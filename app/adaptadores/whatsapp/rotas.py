@@ -78,6 +78,7 @@ def _traduzir(m: dict, nomes: dict[str, str]) -> MensagemRecebida:
         midia_id=midia_id,
         mime=mime,
         nome_perfil=nomes.get(m["from"]),
+        resposta_a=(m.get("context") or {}).get("id"),
     )
 
 

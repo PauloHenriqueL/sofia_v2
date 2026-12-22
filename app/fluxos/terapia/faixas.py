@@ -1,6 +1,7 @@
 """As faixas de R$ 200 e R$ 150: vaga pelas tags do Hamilton, fila e reservas (terapia, etapa 8)."""
 
 from datetime import datetime, time, timedelta
+from itertools import product
 
 from sqlalchemy import delete, func, select
 
@@ -15,32 +16,36 @@ def da_faixa(perfil, faixa: str) -> bool:
     return perfil.prioridade and (faixa == "200" or perfil.novato)
 
 
-async def terapeutas_da_faixa(faixa: str) -> list:
-    """Os perfis com as tags da faixa e algum horário livre, sem a terapeuta de teste."""
+async def terapeutas_da_faixa(faixa: str, teste: bool) -> list:
+    """Os perfis com as tags da faixa e algum horário livre: só a terapeuta de teste, para conversa
+    de teste, e todos menos ela, para as outras."""
     com_horario = {h.terapeuta_id for h in await hamilton.horarios_livres() if h.horarios}
     return [p for p in await hamilton.perfis_terapeutas()
             if da_faixa(p, faixa) and p.aceita_paciente_novo and p.terapeuta_id in com_horario
-            and p.terapeuta_id != nucleo.valor("terapeuta_teste")]
+            and (p.terapeuta_id == nucleo.valor("terapeuta_teste")) == teste]
 
 
 def casos_livres(perfis: list) -> int:
     return sum(max((p.pacientes_max or 0) - p.casos_atuais, 0) for p in perfis)
 
 
-async def _contar(s, faixa: str, situacao: str) -> int:
+async def _conversas(s, faixa: str, situacao: str, teste: bool) -> list[int]:
+    """Quem está na fila ou com reserva aberta. As de teste e as outras nunca se misturam."""
     filtros = [FilaFaixa.faixa == faixa, FilaFaixa.situacao == situacao]
     if situacao == "reserva":
         filtros.append(FilaFaixa.reserva_ate > nucleo.agora())
-    return await s.scalar(select(func.count()).select_from(FilaFaixa).where(*filtros))
+    linhas = await s.execute(select(FilaFaixa.conversa_id, nucleo.Conversa.telefone).join(
+        nucleo.Conversa, nucleo.Conversa.id == FilaFaixa.conversa_id).where(*filtros))
+    return [i for i, telefone in linhas if nucleo.numero_de_teste(telefone) == teste]
 
 
-async def tem_vaga(faixa: str) -> bool:
+async def tem_vaga(faixa: str, teste: bool) -> bool:
     """Vaga é faixa sem fila e com caso livre, descontadas as reservas abertas."""
-    livres = casos_livres(await terapeutas_da_faixa(faixa))
+    livres = casos_livres(await terapeutas_da_faixa(faixa, teste))
     async with sessao() as s:
-        if await _contar(s, faixa, "fila"):
+        if await _conversas(s, faixa, "fila", teste):
             return False
-        return livres - await _contar(s, faixa, "reserva") > 0
+        return livres - len(await _conversas(s, faixa, "reserva", teste)) > 0
 
 
 def fim_da_reserva(momento: datetime) -> datetime:
@@ -75,15 +80,14 @@ async def filas_que_abriram() -> dict[str, list[int]]:
     """As faixas cuja fila inteira cabe nos casos livres: as conversas que recebem `vaga_aberta`."""
     abertas = {}
     async with sessao() as s:
-        for faixa in ("200", "150"):
-            fila = list((await s.scalars(select(FilaFaixa.conversa_id).where(
-                FilaFaixa.faixa == faixa, FilaFaixa.situacao == "fila"))).all())
+        for faixa, teste in product(("200", "150"), (False, True)):
+            fila = await _conversas(s, faixa, "fila", teste)
             if not fila:
                 continue
-            livres = casos_livres(await terapeutas_da_faixa(faixa)) - \
-                await _contar(s, faixa, "reserva")
+            livres = casos_livres(await terapeutas_da_faixa(faixa, teste)) - \
+                len(await _conversas(s, faixa, "reserva", teste))
             if livres >= len(fila):
-                abertas[faixa] = fila
+                abertas[faixa] = abertas.get(faixa, []) + fila
     return abertas
 
 

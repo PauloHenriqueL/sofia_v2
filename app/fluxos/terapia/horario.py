@@ -5,6 +5,7 @@ import logging
 from datetime import date, time, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
+from app.adaptadores.whatsapp.api import TERAPEUTA_NO_SIMULADOR, ErroWhatsApp
 from app.fluxos.terapia import avisos, estado, faixas, variante
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -48,9 +49,6 @@ def _cumpre(perfil, t: dict) -> bool:
     """Restrições fortes, clínica e faixa."""
     genero = _condicao(t, "genero")
     if genero and genero.get("obrigatorio") and perfil.homem_mulher != genero["valor"]:
-        return False
-    presencial = _condicao(t, "presencial")
-    if presencial and presencial.get("obrigatorio") and not perfil.atende_presencial:
         return False
     if t.get("clinica") == "allos" and not perfil.atende_clinica_allos:
         return False
@@ -103,15 +101,13 @@ async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str
     perfis = {p.terapeuta_id: p for p in await hamilton.perfis_terapeutas()
               if p.aceita_paciente_novo and _cumpre(p, t)
               and (p.terapeuta_id == teste) == nucleo.numero_de_teste(conversa.telefone)}
-    presencial = _condicao(t, "presencial")
-    modalidade = "presencial" if presencial and presencial.get("obrigatorio") else None
     depois_das = _minutos(depois_das, "depois_das")
     termina_ate = _minutos(termina_ate, "termina_ate")
     if termina_ate == 0:
         termina_ate = 24 * 60
     vistos = {(o["dia"], o["hora"]) for o in t.get("oferecidos", [])}
     candidatos = []
-    for ht in await hamilton.horarios_livres(modalidade=modalidade):
+    for ht in await hamilton.horarios_livres():
         perfil = perfis.get(ht.terapeuta_id)
         for h in (ht.horarios if perfil else []):
             if _no_pedido(h, dias, periodos, depois_das, termina_ate) and (h.dia_semana, h.hora_inicio) not in vistos:
@@ -121,13 +117,16 @@ async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str
     for _, h, perfil in candidatos:
         if (h.dia_semana, h.hora_inicio) in {(o["dia"], o["hora"]) for o in opcoes}:
             continue
-        d = primeira_data(h.dia_semana, estado.comeca_a_partir_de(t))
-        opcoes.append({"dia": h.dia_semana, "hora": h.hora_inicio, "terapeuta": perfil.terapeuta_id,
-                       "nome": perfil.primeiro_nome, "genero": perfil.homem_mulher,
-                       "data": d.isoformat()})
+        opcoes.append(opcao(perfil, h.dia_semana, h.hora_inicio, t))
         if len(opcoes) == 3:
             break
     return opcoes
+
+
+def opcao(perfil, dia: int, hora_inicio: str, t: dict) -> dict:
+    return {"dia": dia, "hora": hora_inicio, "terapeuta": perfil.terapeuta_id,
+            "nome": perfil.primeiro_nome, "genero": perfil.homem_mulher,
+            "data": primeira_data(dia, estado.comeca_a_partir_de(t)).isoformat()}
 
 
 def botao(o: dict) -> str:
@@ -200,6 +199,12 @@ def pronomes(genero: str) -> dict:
     return {"ela": "ela" if f else "ele", "dela": "dela" if f else "dele"}
 
 
+def responsavel(conversa) -> str | None:
+    """O responsável pelo menor (de antes da decisão 40, quem escreve)."""
+    return (estado.de(conversa).get("dados") or {}).get("responsavel_nome") or conversa.nome \
+        or conversa.nome_perfil
+
+
 async def cadastrar(conversa) -> int:
     """A ficha no Hamilton depois do pagamento (repetir é seguro)."""
     t = estado.de(conversa)
@@ -210,8 +215,8 @@ async def cadastrar(conversa) -> int:
     else:
         telefone, extra = conversa.telefone, {}
     if estado.menor(t):
-        extra = {"responsavel_nome": conversa.nome or conversa.nome_perfil,
-                 "responsavel_telefone": conversa.telefone}
+        extra = {"responsavel_nome": responsavel(conversa),
+                 "responsavel_telefone": None if estado.para_si(t) else conversa.telefone}
     t["paciente_id"] = await hamilton.cadastrar_paciente(
         t["pagamento"]["mensalidade"], d["nome_completo"], telefone,
         paciente=t.get("paciente_id"), **extra)
@@ -224,6 +229,12 @@ async def escolher(conversa, rotulo: str) -> dict:
     o = next((o for o in t.get("opcoes", []) if botao(o) == rotulo), None)
     if o is None:
         return {"erro": "esse horário não está na lista"}
+    return await marcar(conversa, o)
+
+
+async def marcar(conversa, o: dict) -> dict:
+    """O horário da lista ou o que a coordenadora achou na sede."""
+    t = estado.de(conversa)
     v = variante.de(conversa)
     pode = v.pode_marcar(conversa)
     pago = (t.get("pagamento") or {}).get("confirmado") if pode is None else pode
@@ -237,7 +248,7 @@ async def escolher(conversa, rotulo: str) -> dict:
         marcacao = await hamilton.marcar(paciente_id, o["terapeuta"], o["dia"], o["hora"],
                                          date.fromisoformat(o["data"]))
     except hamilton.Conflito:
-        t["opcoes"] = [x for x in t["opcoes"] if x is not o]
+        t["opcoes"] = [x for x in t.get("opcoes", []) if x is not o]
         estado.salvar(conversa)
         return {"erro": "esse horário acabou de ser ocupado", "instrucao": "diga isso em uma "
                 "frase e peça para escolher outro da lista, ou outros dias"}
@@ -252,23 +263,56 @@ async def escolher(conversa, rotulo: str) -> dict:
     return {"marcado": True}
 
 
+def marcadores(o: dict) -> dict:
+    return {"a Ana": f"{'a' if o['genero'] == 'F' else 'o'} {o['nome']}",
+            "quarta-feira": DIAS[o["dia"]], "15h": hora(o["hora"])}
+
+
 async def avisar_reservado(conversa, o: dict, primeira: date) -> None:
     t = estado.de(conversa)
-    artigo = "a" if o["genero"] == "F" else "o"
-    marc = {"a Ana": f"{artigo} {o['nome']}", "quarta-feira": DIAS[o["dia"]],
-            "15h": hora(o["hora"]), "nesta quarta, dia 16": quando_por_extenso(primeira),
+    marc = {**marcadores(o), "nesta quarta, dia 16": quando_por_extenso(primeira),
             **pronomes(o["genero"])}
     if not estado.para_si(t) and not estado.menor(t) and t.get("quem_chama") == "paciente":
         duas = o["genero"] == "F" and (t.get("dados") or {}).get("genero") == "F"
         marc["os dois"] = "as duas" if duas else "os dois"
-        await enviar_texto_fixo(conversa, "horario.reservado_outro_adulto", marc)
+        await estado.falar_ou_chamar(conversa, "horario.reservado_outro_adulto", marc)
     else:
-        await enviar_texto_fixo(conversa, "horario.reservado", marc)
+        await estado.falar_ou_chamar(conversa, "horario.reservado", marc)
 
 
 async def contatos_do_terapeuta(terapeuta_id: int):
-    return next((c for c in await hamilton.contatos_equipe() if c.terapeuta_id == terapeuta_id),
-                None)
+    """Os da terapeuta de teste (e os de quem a supervisiona) são o número dela no simulador: um
+    teste nunca chega a um WhatsApp de verdade."""
+    contatos = next((c for c in await hamilton.contatos_equipe()
+                     if c.terapeuta_id == terapeuta_id), None)
+    if contatos and terapeuta_id == nucleo.valor("terapeuta_teste"):
+        for pessoa in filter(None, (contatos.terapeuta, contatos.supervisor)):
+            pessoa.whatsapp = f"+{TERAPEUTA_NO_SIMULADOR}"
+    return contatos
+
+
+def quem_chamar(conversa) -> tuple[str, str]:
+    """Quem o terapeuta chama, e em que número. O menor que escreve por si é chamado ele mesmo."""
+    t = estado.de(conversa)
+    d = t.get("dados") or {}
+    nome = conversa.nome or conversa.nome_perfil
+    if estado.para_si(t) or not estado.menor(t) and t.get("quem_chama") == "paciente":
+        paciente = d.get("nome_completo") or nome or "Paciente"
+        return paciente.split(" ")[0], d.get("whatsapp_paciente") or conversa.telefone
+    if estado.menor(t):
+        return f"{conversa.nome or responsavel(conversa)}, responsável por {estado.paciente(t)}", \
+            conversa.telefone
+    return f"{nome}, que fez a marcação" if nome else "quem fez a marcação", conversa.telefone
+
+
+async def mandar_ao_terapeuta(whatsapp: str, nome: str, variaveis: list[str]) -> bool:
+    """O texto pelo modelo da Meta. False: ela recusou, o que não desfaz a marcação."""
+    try:
+        await nucleo.enviar_modelo_meta(whatsapp, nucleo.texto(nome).modelo_meta, variaveis)
+    except ErroWhatsApp as erro:
+        log.warning("%s não saiu para o terapeuta (código %s)", nome, erro.codigo)
+        return False
+    return True
 
 
 async def avisar_terapeuta(conversa, o: dict, primeira: date, pago: bool) -> None:
@@ -280,32 +324,32 @@ async def avisar_terapeuta(conversa, o: dict, primeira: date, pago: bool) -> Non
         await nucleo.chamar_coordenadora(conversa, "outro", "o terapeuta do horário escolhido "
                                          "não tem WhatsApp válido no Hamilton")
         return
-    d = t.get("dados") or {}
-    nome_paciente = d.get("nome_completo") or conversa.nome or conversa.nome_perfil or "Paciente"
-    if estado.menor(t):
-        quem, telefone = f"{conversa.nome or conversa.nome_perfil}, responsável por " \
-                         f"{nome_paciente.split(' ')[0]}", conversa.telefone
-    elif not estado.para_si(t) and t.get("quem_chama") != "paciente":
-        quem, telefone = f"{conversa.nome or conversa.nome_perfil}, que fez a marcação", \
-            conversa.telefone
-    else:
-        quem = nome_paciente.split(" ")[0]
-        telefone = d.get("whatsapp_paciente") or conversa.telefone
+    whatsapp = contatos.terapeuta.whatsapp
+    nome_paciente = (t.get("dados") or {}).get("nome_completo") or conversa.nome \
+        or conversa.nome_perfil or "Paciente"
     nome_texto = "equipe.paciente_novo" if pago else "equipe.paciente_novo_sem_pagamento"
     variaveis = [contatos.terapeuta.nome.split(" ")[0], nome_paciente, DIAS[o["dia"]],
-                 hora(o["hora"]), quando_por_extenso(primeira), quem, telefone]
-    await nucleo.enviar_modelo_meta(contatos.terapeuta.whatsapp, nucleo.texto(nome_texto).modelo_meta,
-                                    variaveis)
+                 hora(o["hora"]) + (", presencial, na sede" if o.get("presencial") else ""),
+                 quando_por_extenso(primeira), *quem_chamar(conversa)]
+    if not await mandar_ao_terapeuta(whatsapp, nome_texto, variaveis):
+        await nucleo.chamar_coordenadora(conversa, "paciente_novo_sem_resposta", marcadores={
+            "terapeuta": marcadores(o)["a Ana"], "paciente_id": t["paciente_id"],
+            "terapeuta_id": o["terapeuta"]})
+        return
+    if estado.menor(t):
+        await mandar_ao_terapeuta(whatsapp, "equipe.menor_de_idade", [
+            nome_paciente, str(estado.idade_paciente(t)), responsavel(conversa)])
     chave = f"paciente_novo:{t['paciente_id']}:{o['terapeuta']}"
     await nucleo.abrir_pendencia(conversa, chave, "terapeuta",
                                  nucleo.agora() + timedelta(hours=nucleo.valor("paciente_novo_horas")),
                                  {"tipo": "paciente_novo", "terapeuta": o["terapeuta"],
                                   "paciente": t["paciente_id"],
                                   "descricao": "avisar se vai chamar o paciente novo"})
-    await avisos.guardar(tipo="paciente_novo", telefone=avisos.digitos(contatos.terapeuta.whatsapp),
+    await avisos.guardar(tipo="paciente_novo", telefone=avisos.digitos(whatsapp),
                          papel="terapeuta", conversa_id=conversa.id, chave=chave,
                          dados={"terapeuta": o["terapeuta"], "paciente": t["paciente_id"],
-                                "paciente_nome": nome_paciente.split(" ")[0]})
+                                "paciente_nome": nome_paciente.split(" ")[0],
+                                "variaveis": variaveis})
     await nucleo.agendar(conversa, nucleo.agora() + timedelta(
         hours=nucleo.valor("paciente_novo_horas")), "paciente_novo_sem_resposta", {"chave": chave})
 

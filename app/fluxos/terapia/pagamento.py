@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from app.adaptadores.hamilton import api as hamilton
-from app.fluxos.terapia import estado, faixas, horario, variante
+from app.fluxos.terapia import estado, faixas, horario, presencial, variante
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -14,6 +14,11 @@ log = logging.getLogger(__name__)
 
 FORMAS = {"Pix Automático": "pix_automatico", "Pix todo mês": "pix_mes", "Cartão": "cartao"}
 TEXTO_DO_LINK = {"pix_mes": "pagamento.link_pix_mes", "cartao": "pagamento.link_cartao"}
+# Quanto tempo parada, sem pagar, até a Sofia dizer o que falta.
+ESPERA = timedelta(minutes=15)
+TEXTO_DA_ESPERA = {"pagamento.forma": "pagamento.espera_forma",
+                   "pagamento.dados_pagador": "pagamento.espera_cpf",
+                   "pagamento.link": "pagamento.espera_link"}
 
 
 def cpf_valido(cpf: str) -> bool:
@@ -33,6 +38,14 @@ def clinica_e_faixa(t: dict) -> tuple[str, str]:
     return "escola", t.get("faixa") or "cheia"
 
 
+def pagou(conversa) -> bool:
+    """Pago, com o comprovante em conferência, ou o que o fluxo que usa a etapa conta como pago."""
+    t = estado.de(conversa)
+    pode = variante.de(conversa).pode_marcar(conversa)
+    return bool((t.get("pagamento") or {}).get("confirmado") or t.get("comprovante_em_conferencia")
+                if pode is None else pode)
+
+
 async def agendar_lembrete(conversa) -> None:
     """Um só, pela regra das 23 horas; nas faixas, no máximo às 18h do dia em que a reserva vence.
     O que já passou (a última mensagem da pessoa é antiga) não sai."""
@@ -47,26 +60,70 @@ async def agendar_lembrete(conversa) -> None:
 
 
 async def comecar(conversa) -> bool:
-    """A mensagem do pagamento, depois de qualquer escolha que leva a ele. False quando a vez
-    passa ao modelo (quem só pode começar mais adiante)."""
+    """Depois de qualquer escolha que leva ao pagamento: a mensagem dele ou, para quem pediu
+    presencial, o que vem antes. False quando a vez passa ao modelo (quem só pode começar mais
+    adiante)."""
     t = estado.de(conversa)
-    idade = estado.idade_paciente(t)
-    if idade is not None and idade < 11:
-        await nucleo.chamar_coordenadora(conversa, "menor_11", marcadores={"idade": idade})
-        return True
-    if await estado.desviar_para_depois(conversa):
+    if not pagou(conversa) and await estado.desviar_para_depois(conversa):
         return False
-    t["passo"] = "pagamento.forma"
-    estado.salvar(conversa)
     await nucleo.cancelar_agendamentos(conversa, "retomada_venda")
+    if t.get("quer_presencial") or (t.get("condicoes") or {}).pop("presencial", None):
+        # `condicoes`: de antes da decisão 40, quando o presencial era só um filtro dos horários.
+        t["passo"] = conversa.pergunta_pendente = None
+        await nucleo.mudar_etapa(conversa, "pagamento")
+        await presencial.pedir(conversa)
+    elif pagou(conversa) or presencial.esperando(t):
+        await seguir(conversa)
+    else:
+        await cobrar(conversa)
+    return True
+
+
+async def cobrar(conversa) -> None:
+    t = estado.de(conversa)
+    t["passo"] = "pagamento.forma"
+    t.pop("avisada_da_espera", None)
+    estado.salvar(conversa)
     await nucleo.mudar_etapa(conversa, "pagamento")
-    await enviar_texto_fixo(conversa, "pagamento.valor", {"valor": estado.valor_da_escolha(t)})
+    await enviar_texto_fixo(conversa, "pagamento.valor_com_horario" if presencial.de(t).get("escolhido")
+                            else "pagamento.valor", {"valor": estado.valor_da_escolha(t)})
     if t.get("reserva_ate") and t.get("faixa"):
         dia = "amanhã" if t["reserva_ate"][:10] > nucleo.agora().date().isoformat() else "hoje"
         await enviar_texto_fixo(conversa, "pagamento.reserva_faixa", {"amanhã | hoje": dia})
     await enviar_texto_fixo(conversa, "pagamento.forma")
     await agendar_lembrete(conversa)
-    return True
+    await nucleo.cancelar_agendamentos(conversa, "espera_pagamento")
+    await nucleo.agendar(conversa, nucleo.agora() + ESPERA, "espera_pagamento", {})
+
+
+async def espera(conversa) -> None:
+    """15 minutos parada, sem pagar: uma vez por cobrança. Se ela escreveu nesse meio-tempo, o
+    relógio recomeça."""
+    t = estado.de(conversa)
+    if (conversa.etapa != "pagamento" or t.get("passo") not in TEXTO_DA_ESPERA or pagou(conversa)
+            or t.get("avisada_da_espera") or conversa.com_coordenadora or conversa.retomada_em
+            or conversa.nao_vai_seguir or not estado.janela_aberta(conversa)):
+        return
+    fim = conversa.ultima_mensagem_pessoa + ESPERA
+    if (t.get("pagamento") or {}).get("sem_resposta"):  # pode ter caído: espera a próxima conferência
+        fim = max(fim, nucleo.agora() + timedelta(minutes=1))
+    if fim > nucleo.agora():
+        await nucleo.agendar(conversa, fim, "espera_pagamento", {})
+        return
+    t["avisada_da_espera"] = True
+    estado.salvar(conversa)
+    await dizer_o_que_falta(conversa)
+
+
+async def dizer_o_que_falta(conversa) -> None:
+    """O Pix Automático não tem link: a versão dele, seguida do copia-e-cola."""
+    t = estado.de(conversa)
+    nome, cobranca = TEXTO_DA_ESPERA[t["passo"]], t.get("pagamento") or {}
+    if t["passo"] == "pagamento.link" and cobranca["forma"] == "pix_automatico":
+        await enviar_texto_fixo(conversa, f"{nome}_pix_automatico")
+        await nucleo.enviar_conteudo(conversa, texto=cobranca["link"])
+    else:
+        await enviar_texto_fixo(conversa, nome, {"link": cobranca.get("link")})
 
 
 async def escolher_forma(conversa, botao: str) -> None:
@@ -74,27 +131,31 @@ async def escolher_forma(conversa, botao: str) -> None:
     t["pagamento"] = {**t.get("pagamento", {}), "forma": FORMAS[botao]}
     t["passo"] = "pagamento.dados_pagador"
     estado.salvar(conversa)
-    nome = t.get("pagador_nome") or (conversa.nome if conversa.nome and " " in conversa.nome
-                                     else None)
-    await enviar_texto_fixo(conversa, "pagamento.dados_pagador" if nome
-                            else "pagamento.dados_pagador_sobrenome" if conversa.nome
+    await enviar_texto_fixo(conversa, "pagamento.dados_pagador" if " " in nome_do_pagador(conversa)
+                            else "pagamento.dados_pagador_nome_completo" if estado.para_si(t)
                             else "pagamento.dados_pagador_sem_nome")
 
 
-async def registrar_pagador(conversa, nome_completo: str | None, cpf: str) -> dict:
+def nome_do_pagador(conversa) -> str:
+    t = estado.de(conversa)
+    return t.get("pagador_nome") or conversa.nome or ""
+
+
+async def registrar_pagador(conversa, nome_completo: str | None, cpf: str,
+                            outra_pessoa_paga: bool = False) -> dict:
     """Gera a mensalidade no Hamilton e entrega o link (ou o Pix Automático: copia e cola e QR)."""
     t = estado.de(conversa)
     forma = (t.get("pagamento") or {}).get("forma")
     if not forma:
         return {"erro": "a forma de pagar ainda não foi escolhida"}
-    nome = (nome_completo or "").strip() or t.get("pagador_nome") or conversa.nome or ""
+    anotado = t.get("pagador_nome") if t.get("outra_pessoa_paga") else None
+    nome = (nome_completo or "").strip() or anotado or (
+        "" if outra_pessoa_paga else nome_do_pagador(conversa))
+    outra_pessoa_paga = outra_pessoa_paga or nome == anotado
     if " " not in nome:
         return {"erro": "falta o nome completo de quem vai pagar"}
     if not cpf_valido(cpf):
         return {"erro": "CPF inválido: peça para conferir os números"}
-    if t.get("faixa") and not await faixas.reserva_valida(conversa.id):
-        return {"erro": "a reserva da faixa venceu", "instrucao": "não diga nada: o sistema "
-                "confere a vaga de novo"}
     clinica, faixa = clinica_e_faixa(t)
     try:
         entrega = await hamilton.criar_mensalidade(
@@ -106,11 +167,13 @@ async def registrar_pagador(conversa, nome_completo: str | None, cpf: str) -> di
     except (hamilton.FalhaAsaas, hamilton.ForaDoAr):
         await nucleo.chamar_coordenadora(conversa, "outro", "o pagamento não pôde ser gerado")
         return {"erro": "não deu para gerar o pagamento agora; a coordenadora foi chamada"}
-    t["pagador_nome"] = nome
-    quem_escreve = estado.primeiro_nome(conversa).casefold()
-    if estado.para_si(t) and quem_escreve and nome.split(" ")[0].casefold() == quem_escreve:
+    t["pagador_nome"], t["outra_pessoa_paga"] = nome, outra_pessoa_paga
+    quem_escreve = (conversa.nome or nome).split(" ")[0].casefold()
+    if estado.para_si(t) and not outra_pessoa_paga \
+            and nome.split(" ")[0].casefold() == quem_escreve:
         # Quem paga é quem faz a terapia: os dados aproveitam o nome completo do pagamento.
         t["pagador_e_paciente"] = True
+        conversa.nome = nome[:120]
     else:
         t.pop("pagador_e_paciente", None)
     t["pagamento"] = {"mensalidade": entrega.mensalidade, "forma": forma,
@@ -158,17 +221,24 @@ async def pago(conversa) -> bool:
     return bool(mensalidade) and (await hamilton.situacao_mensalidade(mensalidade)).pago
 
 
-async def olhar_pagamento(conversa, seguir) -> None:
+async def olhar_pagamento(conversa) -> None:
     """Enquanto há mensalidade gerada e não paga (nem em conferência, que tem a sua), o código
     confere de minuto em minuto na primeira hora e depois a cada 15 minutos, até passar um dia,
-    em qualquer etapa da terapia; fora dela (a conversa foi para outro fluxo), para."""
+    em qualquer etapa da terapia; fora dela (a conversa foi para outro fluxo), para. Com o
+    Hamilton fora do ar, conta como não paga, e a próxima tenta de novo."""
     t = estado.de(conversa)
     cobranca = t.get("pagamento") or {}
     if conversa.fluxo != "terapia" or not cobranca.get("mensalidade") or \
             cobranca.get("confirmado") or t.get("comprovante_em_conferencia"):
         return
-    if await pago(conversa):
-        await confirmar(conversa, seguir)
+    try:
+        caiu = await pago(conversa)
+        cobranca.pop("sem_resposta", None)
+    except hamilton.ErroHamilton as erro:
+        log.warning("conversa %s: pagamento não conferido (%s)", conversa.id, erro.status)
+        caiu, cobranca["sem_resposta"] = False, True
+    if caiu:
+        await confirmar(conversa)
         return
     inicio = t.setdefault("pagamento", {}).setdefault("olhando_desde", nucleo.agora().isoformat())
     decorrido = nucleo.agora() - datetime.fromisoformat(inicio)
@@ -178,7 +248,7 @@ async def olhar_pagamento(conversa, seguir) -> None:
         await nucleo.agendar(conversa, nucleo.agora() + passo, "olhar_pagamento", {})
 
 
-async def confirmar(conversa, seguir) -> None:
+async def confirmar(conversa) -> None:
     """O pagamento caiu: a reserva da faixa sai, e a venda segue para os dados. Com a janela
     fechada, o aviso vai pelo modelo `pagamento_recebido`; sem ele aprovado (decisão 17), a
     coordenadora é avisada na hora, porque a pessoa pagou e não tem como saber."""
@@ -187,12 +257,13 @@ async def confirmar(conversa, seguir) -> None:
     t["passo"] = None
     estado.salvar(conversa)
     await faixas.sair(conversa.id)
-    await nucleo.cancelar_agendamentos(conversa, "lembrete_pagamento")
+    for tipo in ("lembrete_pagamento", "espera_pagamento"):
+        await nucleo.cancelar_agendamentos(conversa, tipo)
     await nucleo.registrar_evento(conversa, "pagamento", {"forma": t["pagamento"]["forma"]})
     if t.get("comprovante_em_conferencia"):
         return
-    if estado.janela_aberta(conversa):
-        await seguir(conversa)
+    if estado.janela_aberta(conversa) or presencial.de(t).get("escolhido"):
+        await seguir(conversa, recebido=True)
         return
     t["passo"] = "pagamento.recebido"
     estado.salvar(conversa)
@@ -203,14 +274,16 @@ async def confirmar(conversa, seguir) -> None:
     await agendar_sem_resposta(conversa)
 
 
-async def conferir_pagamento(conversa, seguir, ja_paciente: bool = False) -> dict:
+async def conferir_pagamento(conversa, ja_paciente: bool = False) -> dict:
     """A pessoa diz que pagou: caiu, segue; não caiu, `comprovante.em_conferencia`, a venda
     segue para os dados, e o código confere de novo em 15 minutos."""
     t = estado.de(conversa)
     if not (t.get("pagamento") or {}).get("mensalidade"):
         return {"pago": False, "erro": "ainda não há pagamento gerado nesta conversa"}
+    if t["pagamento"].get("confirmado"):
+        return {"pago": True}
     if await pago(conversa):
-        await confirmar(conversa, seguir)
+        await confirmar(conversa)
         return {"pago": True}
     t["comprovante_em_conferencia"] = True
     estado.salvar(conversa)
@@ -223,11 +296,33 @@ async def conferir_pagamento(conversa, seguir, ja_paciente: bool = False) -> dic
     return {"pago": False}
 
 
+async def seguir(conversa, recebido: bool = False) -> None:
+    """Depois do pagamento (ou do comprovante): os dados que faltam e o horário. Quem pediu
+    presencial passa por aqui também antes de pagar, até o pedido chegar à coordenadora."""
+    t = estado.de(conversa)
+    if t.get("horario"):
+        return
+    presencial.de(t).pop("antes", None)
+    if presencial.de(t).get("escolhido"):
+        await presencial.marcar(conversa)
+    elif not dados_completos(t):
+        await pedir_dados(conversa, recebido)
+    elif presencial.esperando(t):
+        await presencial.entrar_na_fila(conversa)
+    else:
+        await horario.perguntar_disponibilidade(conversa)
+        await agendar_sem_resposta(conversa)
+
+
 async def reconferir(conversa) -> None:
     t = estado.de(conversa)
     if (t.get("pagamento") or {}).get("confirmado"):
         return
-    if await pago(conversa):
+    try:
+        caiu = await pago(conversa)
+    except hamilton.ErroHamilton:
+        caiu = False  # sem resposta do Hamilton, a coordenadora confere
+    if caiu:
         t["pagamento"]["confirmado"] = True
         estado.salvar(conversa)
         await faixas.sair(conversa.id)
@@ -237,28 +332,37 @@ async def reconferir(conversa) -> None:
 
 # ---------------------------------------------------------------- dados
 
-async def pedir_dados(conversa) -> None:
-    """Etapa 10: a confirmação do pagamento é dita uma vez, aqui; depois, só o que falta."""
+def dados_completos(t: dict) -> bool:
+    d = t.get("dados") or {}
+    if not d.get("nome_completo") or estado.idade_paciente(t) is None:
+        return False
+    if estado.menor(t):
+        return bool(d.get("responsavel_nome"))
+    return estado.para_si(t) or t.get("quem_chama") == "quem_marcou" \
+        or bool(t.get("quem_chama") and d.get("whatsapp_paciente"))
+
+
+async def pedir_dados(conversa, recebido: bool = False) -> None:
+    """Etapa 10: só o que falta. `recebido`: a confirmação do pagamento é dita uma vez, aqui."""
     t = estado.de(conversa)
     await nucleo.mudar_etapa(conversa, "dados")
     dados = t.setdefault("dados", {})
+    if estado.para_si(t) and " " not in dados.get("nome_completo", ""):
+        nome_completo = (t.get("pagador_nome") if t.get("pagador_e_paciente") else None) or \
+            (conversa.nome if conversa.nome and " " in conversa.nome else None)
+        if nome_completo:
+            dados["nome_completo"] = nome_completo
+    sem_nome, sem_idade = not dados.get("nome_completo"), estado.idade_paciente(t) is None
+    if not sem_nome and not sem_idade:
+        await pedir_o_resto(conversa)
+        return
     if estado.para_si(t):
-        nome_completo = dados.get("nome_completo") or (t.get("pagador_nome")
-                                                       if t.get("pagador_e_paciente") else None)
-        if nome_completo or (conversa.nome and " " in conversa.nome):
-            dados.setdefault("nome_completo", nome_completo or conversa.nome)
-            if estado.idade_paciente(t) is not None:
-                dados.setdefault("idade", estado.idade_paciente(t))
-                await mandar_resumo(conversa)
-                await agendar_sem_resposta(conversa)
-                return
-            nome = "dados.abertura"
-        elif estado.idade_paciente(t) is not None:
-            nome = "dados.abertura_so_nome"
-        else:
-            nome = "dados.abertura_nome_e_idade"
+        nome = "dados.abertura_nome_e_idade" if sem_nome and sem_idade \
+            else "dados.abertura_so_nome" if sem_nome \
+            else "dados.pago_idade" if recebido else "dados.abertura"
     else:
-        nome = "dados.abertura_outra_pessoa_so_nome" if estado.idade_paciente(t) is not None \
+        nome = "dados.abertura_outra_pessoa_so_nome" if not sem_idade \
+            else "dados.pago_outra_pessoa" if recebido and sem_nome \
             else "dados.abertura_outra_pessoa"
     t["passo"] = "dados.abertura"
     estado.salvar(conversa)
@@ -267,27 +371,62 @@ async def pedir_dados(conversa) -> None:
 
 
 async def registrar_dados(conversa, args: dict) -> dict:
+    """Ditos antes da hora (a venda ainda está no pagamento) ou corrigidos depois de completos, os
+    dados só ficam anotados: a pergunta pendente continua."""
     t = estado.de(conversa)
     dados = t.setdefault("dados", {})
-    for campo in ("nome_completo", "idade", "genero", "whatsapp_paciente"):
+    args = dict(args)
+    ja_completos = dados_completos(t) and t.get("passo") != "dados.resumo"
+    if args.get("para_quem"):
+        t["para_quem"] = args["para_quem"]
+        if not estado.para_si(t) and conversa.nome == dados.get("nome_completo"):
+            conversa.nome = None  # o nome dado era o do paciente, não o de quem escreve
+    if args.get("nome_completo") and not pagou(conversa) and (
+            args.get("outra_pessoa_paga")
+            or not estado.para_si(t) and t.get("passo") == "pagamento.dados_pagador"):
+        t["pagador_nome"], t["outra_pessoa_paga"] = args.pop("nome_completo"), True
+    for campo in ("nome_completo", "idade", "genero", "whatsapp_paciente", "responsavel_nome"):
         if args.get(campo) not in (None, ""):
             dados[campo] = args[campo]
+    if estado.para_si(t) and dados.get("nome_completo"):
+        conversa.nome = dados["nome_completo"][:120]
     estado.salvar(conversa)
-    if estado.para_si(t) and estado.menor(t):
-        return {"registrado": True, "instrucao": "É menor de idade procurando para si: peça que o "
-                "responsável entre em contato e chame a coordenadora (motivo outro). Não siga."}
+    anotado = {"registrado": True, "instrucao": "confirme em meia frase e retome a pergunta que "
+               "estava pendente, sem repetir o texto pronto"}
+    if not pagou(conversa) and not presencial.esperando(t):
+        return anotado
     if not dados.get("nome_completo") or estado.idade_paciente(t) is None:
         return {"registrado": True, "falta": "nome completo e idade"}
-    if not estado.para_si(t) and not estado.menor(t) and not t.get("quem_chama"):
+    if dados_completos(t) and (ja_completos or "volta" in t):
+        t["passo"] = t.pop("volta", t.get("passo"))
+        return anotado
+    if ja_completos:
+        t["volta"] = t.get("passo")
+    await pedir_o_resto(conversa)
+    return {"registrado": True}
+
+
+async def pedir_o_resto(conversa) -> None:
+    """Com o nome e a idade: o responsável pelo menor ou quem o terapeuta chama; com tudo, a venda
+    segue."""
+    t = estado.de(conversa)
+    if dados_completos(t):
+        t.pop("volta", None)
+        await seguir(conversa)
+        return
+    if estado.menor(t):
+        t["passo"] = "dados.responsavel"
+        estado.salvar(conversa)
+        await enviar_texto_fixo(conversa, "dados.responsavel" if estado.para_si(t)
+                                else "dados.responsavel_outra_pessoa")
+    elif not t.get("quem_chama"):
         await perguntar_quem_chama(conversa)
-        return {"registrado": True}
-    if t.get("quem_chama") == "paciente" and not dados.get("whatsapp_paciente"):
+    else:
         t["passo"] = "dados.whatsapp_paciente"
         estado.salvar(conversa)
         await enviar_texto_fixo(conversa, "dados.whatsapp_paciente")
-        return {"registrado": True}
-    await mandar_resumo(conversa)
-    return {"registrado": True}
+    if not t.get("horario"):
+        await agendar_sem_resposta(conversa)
 
 
 async def perguntar_quem_chama(conversa) -> None:
@@ -305,28 +444,7 @@ async def escolher_quem_chama(conversa, botao: str) -> None:
     t = estado.de(conversa)
     t["quem_chama"] = "quem_marcou" if botao == "Falar comigo" else "paciente"
     estado.salvar(conversa)
-    await registrar_dados(conversa, {})
-
-
-async def mandar_resumo(conversa) -> None:
-    t = estado.de(conversa)
-    d = t["dados"]
-    # A idade pode ter vindo na identificação (fica em `paciente`) e não ser repetida nos dados.
-    marc = {"nome completo": d["nome_completo"], "idade": estado.idade_paciente(t)}
-    if estado.para_si(t):
-        nome = "dados.resumo"
-    elif t.get("quem_chama") == "paciente":
-        nome = "dados.resumo_outra_pessoa_chama_paciente"
-        marc |= {"primeiro nome": d["nome_completo"].split(" ")[0],
-                 "WhatsApp do paciente": d["whatsapp_paciente"]}
-    else:
-        nome = "dados.resumo_outra_pessoa_fala_com_quem_marcou"
-    t["passo"] = "dados.resumo"
-    estado.salvar(conversa)
-    if not await enviar_texto_fixo(conversa, nome, marc):
-        # O fluxo que usa a etapa não confere os dados num resumo: segue para o horário.
-        await horario.perguntar_disponibilidade(conversa)
-        await agendar_sem_resposta(conversa)
+    await pedir_o_resto(conversa)
 
 
 async def agendar_sem_resposta(conversa) -> None:
@@ -337,11 +455,16 @@ async def agendar_sem_resposta(conversa) -> None:
     await nucleo.cancelar_agendamentos(conversa, "pagou_e_parou")
     lembrete = nucleo.regra_das_23_horas(conversa.ultima_mensagem_pessoa or nucleo.agora())
     if t.get("passo") == "pagamento.recebido" or lembrete <= nucleo.agora():
-        await nucleo.agendar(conversa, nucleo.agora() + timedelta(hours=24), "pagou_e_parou",
-                             {"passo": t.get("passo"), "fase": "coordenadora"})
+        await agendar_pendencia(conversa)
         return
     await nucleo.agendar(conversa, lembrete, "pagou_e_parou",
                          {"passo": t.get("passo"), "fase": "lembrete"})
+
+
+async def agendar_pendencia(conversa) -> None:
+    if pagou(conversa):
+        await nucleo.agendar(conversa, nucleo.agora() + timedelta(hours=24), "pagou_e_parou",
+                             {"passo": estado.de(conversa).get("passo"), "fase": "coordenadora"})
 
 
 async def pagou_e_parou(conversa, dados: dict) -> None:
@@ -354,7 +477,7 @@ async def pagou_e_parou(conversa, dados: dict) -> None:
         return
     if estado.janela_aberta(conversa):
         para_si = estado.para_si(t)
-        nome = {"dados.abertura": "dados.lembrete", "dados.resumo": "dados.lembrete",
+        nome = {"dados.abertura": "dados.lembrete", "dados.responsavel": "dados.lembrete",
                 "dados.quem_chama": "dados.lembrete", "dados.whatsapp_paciente": "dados.lembrete",
                 "horario.disponibilidade": "horario.lembrete_disponibilidade",
                 "horario.lista": "horario.lembrete_lista"}.get(t.get("passo"))
@@ -367,5 +490,4 @@ async def pagou_e_parou(conversa, dados: dict) -> None:
             elif nome == "dados.lembrete" and pendente:
                 conversa.pergunta_pendente = pendente
                 await nucleo.repetir_pergunta(conversa)
-    await nucleo.agendar(conversa, nucleo.agora() + timedelta(hours=24), "pagou_e_parou",
-                         {"passo": t.get("passo"), "fase": "coordenadora"})
+    await agendar_pendencia(conversa)

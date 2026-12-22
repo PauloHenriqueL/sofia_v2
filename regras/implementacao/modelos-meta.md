@@ -29,6 +29,7 @@ Regras das variáveis (`nucleo/especificacao.md`, Variáveis dos modelos): nenhu
 
 | Modelo | Texto | Para quem | Variáveis | Botões | Quando sai |
 |---|---|---|---|---|---|
+| `paciente_menor_de_idade` (a aprovar, decisão 40) | `equipe.menor_de_idade` | o terapeuta | paciente, idade, responsável | nenhum | junto com o aviso de paciente novo, quando o paciente tem menos de 18 anos |
 | `paciente_novo` | `equipe.paciente_novo` | o terapeuta | nome, paciente, dia, hora, primeira data, quem chamar, telefone | [Vou chamar] [Não posso atender] | junto com o horário reservado, com o pagamento confirmado |
 | `paciente_novo_sem_pagamento` | `equipe.paciente_novo`, sem "e já pagou a primeira mensalidade" | o terapeuta | as mesmas | as mesmas | com o pagamento em conferência, e na troca de terapeuta |
 | `paciente_novo_sem_resposta` | `equipe.paciente_novo_sem_resposta` | a coordenadora e o supervisor, juntos | nome, Ontem, terapeuta, paciente, horário reservado, ele | [Vou ver] | 24 horas sem toque no aviso de paciente novo |

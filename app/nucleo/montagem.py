@@ -37,23 +37,20 @@ ARGUMENTOS_NA_RESPOSTA = "sistema/argumentos_na_resposta"
 TEXTOS_DA_EQUIPE = "sistema/textos_da_equipe"
 ABERTURA = "identificacao.abertura"
 OPCOES = "identificacao.opcoes"
-# Textos do pacote que o modelo escolhe pelo nome na identificação, como os textos novos dela: o
-# código manda o texto exato (decisão 37).
-NOME_E_IDADE = "identificacao.nome_e_idade"
-TEXTOS_DA_IDENTIFICACAO = [NOME_E_IDADE]
-# O pedido pronto de nome e idade sai uma vez por conversa: depois, se for preciso perguntar de
-# novo, o modelo pergunta com palavras dele (o texto repetido soa como robô).
-PEDIDO_FEITO = "pedido_nome_e_idade"
 # `o_que_procura`: o que o modelo lê da pessoa na identificação; sem saber, o texto pronto sai
 # pelo código.
 PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimento"]
 SEM_PROCURA = "ainda_nao_disse"
 RESPONDA_COM = "responda_com"
+# Depois destas, o modelo ainda volta à pergunta da etapa; depois das outras, o texto pronto basta.
+DEIXAM_FALAR = {"enviar_mensagem_preco", "enviar_valores"}
+JA_ENVIADO = "o texto pronto já foi enviado: não repita, não peça nem diga mais nada"
+_APRESENTACAO = re.compile(r"(?:(?:Oi|Olá)[^.!?]*[.!?]\s*)?(?:Aqui é|Eu sou|Sou) a Sofia[^.!?]*[.!?]\s*")
 VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES, NOME_E_IDADE)
+            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
 
 
 class SemResposta(Exception):
@@ -96,20 +93,20 @@ DA_VENDA_SEM_PARCEIROS = [DA_VENDA[0], _ferramenta(
     "mudar_caminho", "A pessoa passou a procurar outro serviço.",
     {"outro_servico": {"type": "string", "enum": ["terapia", "neuro"]}}, ["outro_servico"])]
 DA_IDENTIFICACAO = [
-    _ferramenta("registrar_identificacao", "O que a pessoa procura, para quem e como se chama.", {
+    _ferramenta("registrar_identificacao", "O que a pessoa procura e o mais que ela já disse.", {
         "servico": {"type": "string", "enum": ["terapia", "neuro", "parceiros"]},
         "para_quem": {"type": "string", "enum": ["si", "outra_pessoa"]},
         "nome": {"type": "string"},
         "paciente": {"type": "string", "description": "como chamar quem vai ser atendido, com o "
                                                       "possessivo: \"a sua filha\""},
         "idade": {"type": "integer"},
-        "menor_de_idade": {"type": "boolean"},
+        "presencial": {"type": "boolean", "description": "se ela já pediu atendimento presencial"},
         "mudou": {"type": "boolean", "description": "para quem volta: se o que a traz mudou"},
         "parceiro": {"type": "string", "description": "em parceiros, o nome do parceiro, como na "
                                                       "lista dos ativos"},
         "vinculo": {"type": "string", "description": "em parceiros, quando a pessoa já disse que "
                                                      "trabalha lá: as palavras dela"}},
-        ["servico", "nome"]),
+        ["servico"]),
     _ferramenta("como_botao", "A resposta escrita à pergunta sobre o atendimento vale como o toque.",
                 {"botao": {"type": "string", "description": "o nome ou Outro assunto"}},
                 ["botao"]),
@@ -233,22 +230,6 @@ def _escolhas(conversa: Conversa) -> tuple[list[str], str | None]:
     return f.escolhas(conversa) if f else ([], None)
 
 
-def _na_identificacao(conversa: Conversa) -> bool:
-    return not conversa.fluxo and conversa.modo == "venda"
-
-
-def _pedido_feito(conversa: Conversa) -> bool:
-    return bool((conversa.estado or {}).get("nucleo", {}).get(PEDIDO_FEITO))
-
-
-def _textos_da_etapa(conversa: Conversa) -> list[str]:
-    """Os textos que o modelo escolhe pelo nome fora os do fluxo: na identificação, os do pacote
-    (`TEXTOS_DA_IDENTIFICACAO`), até um deles sair; e os textos novos da equipe (decisão 36)."""
-    pacote = TEXTOS_DA_IDENTIFICACAO if _na_identificacao(conversa) \
-        and not _pedido_feito(conversa) else []
-    return pacote + textos_novos_da_etapa(conversa)
-
-
 def _argumento(nome: str) -> str:
     """Como o modelo vê um texto que escolhe pelo nome: identificador, objeção e texto."""
     t = texto(nome)
@@ -266,7 +247,7 @@ async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
     if fixos := _escolhas(conversa)[0]:
         partes.append(_prompt(ARGUMENTOS_NA_RESPOSTA) + "\n"
                       + "\n".join(_argumento(n) for n in fixos))
-    if novos := _textos_da_etapa(conversa):
+    if novos := textos_novos_da_etapa(conversa):
         partes.append(_prompt(TEXTOS_DA_EQUIPE) + "\n" + "\n".join(_argumento(n) for n in novos))
     return [{"role": "system", "content": "\n\n".join(partes)}] + await _recentes(conversa)
 
@@ -276,7 +257,11 @@ async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
 async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
     f = fluxo_da(conversa)
     if f is not None and nome in {x["name"] for x in f.ferramentas(conversa)}:
-        return await f.executar(conversa, nome, args)
+        antes, etapa = await saidas(conversa), conversa.etapa
+        resultado = await f.executar(conversa, nome, args)
+        if await saidas(conversa) > antes and (nome not in DEIXAM_FALAR or conversa.etapa != etapa):
+            resultado = {"instrucao": JA_ENVIADO, **resultado}
+        return resultado
     if nome == "acionar_crise":
         await acionar_crise(conversa, args.get("trecho") or await _ultima_da_pessoa(conversa))
         return {"ok": True}
@@ -367,7 +352,7 @@ def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
 
 def _formato_da_vez(conversa: Conversa) -> dict:
     fixos, botoes = _escolhas(conversa)
-    return _formato(_classifica(conversa), tuple(fixos + _textos_da_etapa(conversa)),
+    return _formato(_classifica(conversa), tuple(fixos + textos_novos_da_etapa(conversa)),
                     bool(botoes))
 
 
@@ -408,12 +393,6 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
         for m in resposta["mensagens"]:
-            if m["tipo"] == "fixo" and m["nome"] in TEXTOS_DA_IDENTIFICACAO:
-                if not _pedido_feito(conversa):
-                    await enviar_texto_fixo(conversa, m["nome"])
-                    conversa.estado.setdefault("nucleo", {})[PEDIDO_FEITO] = True
-                    marcar_estado(conversa)
-                continue
             if m["tipo"] == "fixo" and texto(m["nome"]).tipo == "novo":
                 await enviar_texto_fixo(conversa, m["nome"])
                 continue
@@ -448,10 +427,10 @@ async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None)
 
 
 def _adia_a_troca(conversa: Conversa) -> bool:
-    """A fala antes da troca de fluxo muda a entrada da terapia e da neuro para todo mundo: vai ao
-    ar junto com parceiros (`parceiros_no_ar`); antes disso, só no simulador e nos números de
-    teste."""
-    return bool(valores.valor("parceiros_no_ar")
+    """Na identificação, a fala do modelo (a apresentação, a resposta curta) sai antes de o fluxo
+    entrar (decisão 40). Nas outras etapas, a fala antes da troca vai ao ar junto com parceiros
+    (`parceiros_no_ar`); antes disso, só no simulador e nos números de teste."""
+    return bool(not conversa.fluxo or valores.valor("parceiros_no_ar")
                 or valores.numero_de_teste(conversa.telefone or ""))
 
 
@@ -464,8 +443,12 @@ async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], ante
     if not conversa.com_coordenadora:
         fixos, botoes = _escolhas(conversa)
         final = await openai.responder(mensagens, [], formato=_formato(
-            False, tuple(fixos + _textos_da_etapa(conversa)), bool(botoes)))
-        await _enviar(conversa, json.loads(final.texto or VAZIA), antes)
+            False, tuple(fixos + textos_novos_da_etapa(conversa)), bool(botoes)))
+        resposta = json.loads(final.texto or VAZIA)
+        for m in resposta["mensagens"]:
+            if antes and m["tipo"] == "fala":  # ela já se apresentou
+                m["texto"] = _APRESENTACAO.sub("", m["texto"])
+        await _enviar(conversa, resposta, antes)
     await mudar_fluxo(conversa, pedido["fluxo"], pedido["origem"])
 
 

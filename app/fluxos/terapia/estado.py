@@ -161,6 +161,16 @@ async def enviar_texto_fixo(conversa, nome: str, extra: dict | None = None,
     return bool(saem)
 
 
+async def falar_ou_chamar(conversa, nome: str, extra: dict | None = None) -> None:
+    """O texto; com a janela fechada, sai o `inicio_contato_allos`, e o texto vai na resposta dela."""
+    if janela_aberta(conversa):
+        await enviar_texto_fixo(conversa, nome, extra)
+        return
+    await nucleo.enviar_modelo_meta(conversa.telefone, "inicio_contato_allos",
+                                    [primeiro_nome(conversa)])
+    nucleo.mandar_ao_responder(conversa, nome, marcadores(conversa, extra))
+
+
 async def falta_texto(conversa, nome: str) -> None:
     """Decisão 25: faltou o texto para o caso, e o caso vai para a coordenadora."""
     log.warning("texto não disponível: %s", nome)

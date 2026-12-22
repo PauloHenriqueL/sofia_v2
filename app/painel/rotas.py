@@ -213,19 +213,33 @@ async def por_na_etapa(conversa_id: int, destino: str = Form(), usuario: Usuario
 # ---------------------------------------------------------------- pendências
 
 @router.get("/painel/pendencias")
-async def pendencias(request: Request, resolvidas: bool = False, usuario: Usuario = Depends(usuario_atual)):
+async def pendencias(request: Request, resolvidas: bool = False, usuario: Usuario = Depends(usuario_atual),
+                     erro: str | None = None):
     lista = await nucleo.listar_pendencias({"aberta": not resolvidas})
+    horarios = {p.id: await nucleo.opcoes_da_pendencia(p) for p in lista if p.aberta and p.tipo == "presencial"}
     grupos: dict[str, list] = {}
     for p in sorted(lista, key=lambda p: (p.prazo is None, p.prazo or p.aberta_em)):
         grupos.setdefault(rotulos.grupo_da_pendencia(p), []).append(p)
     ordem = list(rotulos.GRUPOS_PENDENCIA)
     return await pagina(request, "pendencias.html", usuario, "pendencias", resolvidas=resolvidas,
+                        horarios=horarios, aviso=("erro", erro) if erro else None,
                         grupos=sorted(grupos.items(), key=lambda g: ordem.index(g[0])))
 
 
 @router.post("/painel/pendencias/{pendencia_id}/resolver")
 async def resolver(pendencia_id: int, nota: str = Form(), usuario: Usuario = Depends(usuario_atual)):
     await nucleo.resolver_pendencia(pendencia_id, usuario.login, nota.strip())
+    return _ir("/painel/pendencias")
+
+
+@router.post("/painel/pendencias/{pendencia_id}/presencial")
+async def presencial(request: Request, pendencia_id: int, horario: str = Form(""),
+                     usuario: Usuario = Depends(usuario_atual)):
+    """"Enviar", com o horário escolhido, ou "Não achei", sem ele."""
+    try:
+        await nucleo.responder_pendencia(pendencia_id, horario or None, usuario.login)
+    except ValueError as erro:
+        return await pendencias(request, False, usuario, str(erro))
     return _ir("/painel/pendencias")
 
 
@@ -501,7 +515,8 @@ async def simulador(request: Request, telefone: str = "", usuario: Usuario = Dep
     conversa, mensagens = await _conversa_do_telefone(telefone)
     estado = rotulos.estado(conversa) if conversa else {}
     return await pagina(request, "simulador.html", usuario, "simulador", telefone=telefone,
-                        novo_telefone=_telefone_ficticio(), conversa=conversa, mensagens=mensagens,
+                        novo_telefone=_telefone_ficticio(),
+                        telefone_terapeuta=whatsapp.TERAPEUTA_NO_SIMULADOR, conversa=conversa, mensagens=mensagens,
                         clicavel=True, digitando=_digitando(conversa, mensagens), **estado)
 
 
@@ -524,11 +539,12 @@ async def simulador_estado(request: Request, telefone: str, usuario: Usuario = D
 async def simulador_enviar(telefone: str = Form(), texto: str = Form(""), botao: str = Form(""),
                            usuario: Usuario = Depends(_pode_simular)):
     _do_simulador(telefone)
-    botao_id, _, titulo = botao.partition("|")
+    resposta_a, botao_id, titulo = botao.split("|", 2) if botao else ("", "", "")
     await nucleo.receber(nucleo.MensagemRecebida(
         telefone=telefone, wamid=f"simulador.{secrets.token_hex(8)}", quando=nucleo.agora(),
         tipo="botao" if botao else "texto", texto=titulo if botao else texto.replace("\r\n", "\n"),
         botao_id=botao_id or None, midia_id=None, mime=None, nome_perfil="Pessoa Simulada",
+        resposta_a=resposta_a or None,
     ))
     return _ir(f"/painel/simulador?telefone={telefone}")
 

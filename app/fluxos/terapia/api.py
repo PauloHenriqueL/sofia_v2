@@ -5,7 +5,7 @@ from datetime import date, datetime, time
 
 from app.fluxos import ficha
 from app.fluxos.terapia import (acompanhamento, avisos, equipe, estado, faixas, fora, horario, mensalidades, paciente,
-                                pagamento, venda)
+                                pagamento, presencial, venda)
 from app.fluxos.terapia import ferramentas as f
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -22,6 +22,9 @@ BOTOES_DO_AVISO = ["Pode perguntar", "Só pelo horário", "Não entendi"]
 BOTOES_DAS_FAIXAS = ["R$ 200 por mês", "R$ 150 por mês", "Até R$ 100 por mês", "Fico na fila",
                      "R$ 250, sem fila", "Opções fora da Allos", *venda.QUERO_COMECAR,
                      "Agora não dá", "Não preciso mais", "Clínica-escola"]
+# Tocados por quem já pagou (numa mensagem antiga), não cobram de novo nem mudam a clínica.
+DA_ESCOLHA = {"Clínica Allos", "Clínica-escola", "R$ 250, sem fila", *venda.FAIXAS,
+              *pagamento.FORMAS}
 BOTOES_DO_PASSO = {
     "pagamento.forma": list(pagamento.FORMAS), "paciente.forma": list(pagamento.FORMAS),
     "dados.resumo": ["Tudo certo", "Corrigir"], "dados.quem_chama": ["Falar comigo"],
@@ -33,7 +36,7 @@ ENTRADAS = {
     "apresentacao": venda.apresentar, "decisao": venda.mostrar_decisao,
     "objecoes": lambda conversa: nucleo.mudar_etapa(conversa, "objecoes"),
     "fora": venda.opcoes_fora, "faixas": venda.perguntar_faixas,
-    "pagamento": pagamento.comecar, "dados": pagamento.pedir_dados,
+    "pagamento": pagamento.cobrar, "dados": pagamento.pedir_dados,
     "horario": horario.perguntar_disponibilidade,
 }
 
@@ -47,10 +50,10 @@ nucleo.usar_textos(
     "custo_de_nao_fazer_sem_descoberta_outra_pessoa", "dados.abertura",
     "dados.abertura_nome_e_idade", "dados.abertura_so_nome", "dados.abertura_outra_pessoa",
     "dados.abertura_outra_pessoa_so_nome", "dados.lembrete", "dados.lembrete_outra_pessoa",
-    "dados.resumo", "dados.resumo_outra_pessoa_chama_paciente",
-    "dados.resumo_outra_pessoa_fala_com_quem_marcou", "decisao.escolha",
+    "dados.pago_idade", "dados.pago_outra_pessoa", "dados.responsavel",
+    "dados.responsavel_outra_pessoa", "decisao.escolha",
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
-    "descoberta.formulacao", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
+    "descoberta.formulacao", "equipe.menor_de_idade", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
     "faixas.sem_vaga", "faixas.sem_vaga_fila_desligada", "faixas.vaga_aberta_agora_nao",
     "faixas.vaga_aberta_nao_preciso", "fora.motivo", "fora.presencial_instituicao_cidade",
     "fora.presencial_instituicao_cidade_sem_sede", "fora.presencial_nenhuma_1",
@@ -59,12 +62,18 @@ nucleo.usar_textos(
     "fora.presencial_pessoa_e_instituicao_cidade_sem_sede", "horario.disponibilidade",
     "horario.disponibilidade_outra_pessoa", "horario.lembrete_disponibilidade",
     "horario.lembrete_disponibilidade_outra_pessoa", "horario.lembrete_lista",
+    "horario.preenchido_pago", "horario.reservado", "horario.reservado_outro_adulto",
     "imposto_de_renda_outra_pessoa", "mensalidade.ja_foi_pago",
     "mensalidade.ja_foi_pago_coordenadora", "objecoes.lembrete", "objecoes.lembrete_outra_pessoa",
     "objecoes.lembrete_sem_frase", "objecoes.lembrete_sem_frase_outra_pessoa",
     "online_funciona_sem_videos", "paciente.valor", "paciente.valor_outra_pessoa",
-    "pagamento.dados_pagador", "pagamento.dados_pagador_sem_nome", "pagamento.link_cartao",
+    "pagamento.dados_pagador", "pagamento.dados_pagador_nome_completo",
+    "pagamento.dados_pagador_sem_nome", "pagamento.espera_cpf", "pagamento.espera_forma",
+    "pagamento.espera_link", "pagamento.espera_link_pix_automatico", "pagamento.link_cartao",
     "pagamento.link_pix_automatico_sem_link", "pagamento.link_pix_mes", "pagamento.recebido",
+    "pagamento.valor", "pagamento.valor_com_horario", "presencial.achamos",
+    "presencial.como_funciona", "presencial.na_fila", "presencial.nao_achamos",
+    "presencial.pago_na_fila", "presencial.primeiro_pedido", "presencial.vou_esperar",
     "valor.fechamento_com_frase", "valor.lembrete_fechamento", "valor.lembrete_motivo",
     "vinculo_ja_fez_terapia",
 )
@@ -75,6 +84,8 @@ def _da_identificacao(conversa) -> dict:
     dados = {"para_quem": ident.get("para_quem", "si")}
     if ident.get("paciente") or ident.get("idade") is not None:
         dados["paciente"] = {"como_chamar": ident.get("paciente"), "idade": ident.get("idade")}
+    if ident.get("presencial"):
+        dados["quer_presencial"] = True
     return dados
 
 
@@ -95,7 +106,10 @@ class Terapia:
 
     def preparar(self, conversa) -> None:
         """Os dados da identificação passam ao estado da terapia."""
-        estado.de(conversa).update(_da_identificacao(conversa))
+        t, novos = estado.de(conversa), _da_identificacao(conversa)
+        if t.get("para_quem", novos["para_quem"]) != novos["para_quem"]:
+            t.pop("dados", None)  # os dados eram de outra pessoa
+        t.update(novos)
         estado.salvar(conversa)
 
     # ------------------------------------------------------------ a coordenadora escolhe a etapa
@@ -109,7 +123,6 @@ class Terapia:
         if conversa.fluxo != self.nome:
             t = {**t, **_da_identificacao(conversa)}
         idade = estado.idade_paciente(t)
-        crianca = idade is not None and idade < 11
         ja_pagou = self.prende(conversa)
         reserva = t.get("reserva_ate")
         sem_pagamento = None if ja_pagou else "o pagamento ainda não foi confirmado"
@@ -127,14 +140,14 @@ class Terapia:
             cobranca = None
         espera = estado.comeca_mais_adiante(t) and not t.get("desvio_feito")
         return [
-            nucleo.Etapa("aviso", ja_pagou, not crianca),
+            nucleo.Etapa("aviso", ja_pagou, True),
             nucleo.Etapa("descoberta", ja_pagou, estado.para_si(t)),
             nucleo.Etapa("apresentacao", ja_pagou, True),
             nucleo.Etapa("decisao", ja_pagou, True),
             nucleo.Etapa("objecoes", ja_pagou, False),
             nucleo.Etapa("fora", ja_pagou, True),
             nucleo.Etapa("faixas", ja_pagou, True),
-            nucleo.Etapa("pagamento", cobranca, not crianca and not espera),
+            nucleo.Etapa("pagamento", cobranca, not espera),
             nucleo.Etapa("dados", sem_pagamento or marcado, True),
             nucleo.Etapa("horario", sem_pagamento or sem_dados or marcado, True),
         ]
@@ -155,7 +168,8 @@ class Terapia:
         for campo in ("passo", "opcoes", "botoes_de", "formulacao_proposta"):
             t.pop(campo, None)
         estado.salvar(conversa)
-        for tipo in ("retomada_venda", "verificar_faixa", "lembrete_pagamento", "pagou_e_parou"):
+        for tipo in ("retomada_venda", "verificar_faixa", "lembrete_pagamento", "pagou_e_parou",
+                     "espera_pagamento"):
             await nucleo.cancelar_agendamentos(conversa, tipo)
 
     async def ir_para(self, conversa, etapa: str, entrando: bool) -> None:
@@ -180,6 +194,18 @@ class Terapia:
         if conversa.modo == "equipe":
             return [f.como_botao(list(equipe.TOQUES)), f.REGISTRAR_PRIMEIRA_SESSAO,
                     f.CONFIRMAR_SESSAO, f.RESOLVER_PENDENCIA, f.REGISTRAR_PEDIDO_FERIAS]
+        t = estado.de(conversa)
+        saida = self._da_etapa(conversa)
+        if conversa.modo != "venda" or conversa.etapa in ACOMPANHAMENTO or t.get("horario"):
+            return saida
+        if t.get("presencial"):
+            botoes = presencial.botoes(t) + [b for x in saida if x["name"] == "como_botao"
+                                             for b in x["parameters"]["properties"]["botao"]["enum"]]
+            saida = [x for x in saida if x["name"] not in ("como_botao", "indicar_fora")] + [
+                f.como_botao(list(dict.fromkeys(botoes))), f.INDICAR_FORA]
+        return saida + [f.PRESENCIAL]
+
+    def _da_etapa(self, conversa) -> list[dict]:
         t = estado.de(conversa)
         etapa = conversa.etapa
         if etapa in ACOMPANHAMENTO:
@@ -244,6 +270,10 @@ class Terapia:
         if pago:
             linhas.append(f"Pagamento: {pago.get('forma')}, "
                           f"{'confirmado' if pago.get('confirmado') else 'aguardando'}")
+        if t.get("presencial"):
+            p = t["presencial"]
+            linhas.append(f"Pediu presencial; dias para a sede: {p.get('dias') or 'ainda não disse'}"
+                          + ("; a coordenadora está procurando" if p.get("pendencia") else ""))
         if t.get("horario"):
             h = t["horario"]
             linhas.append(f"Horário reservado: {horario.DIAS[h['dia']]}, {horario.hora(h['hora'])}"
@@ -262,6 +292,12 @@ class Terapia:
             return await acompanhamento.tocou_sessenta(conversa, botao)
         t = estado.de(conversa)
         etapa, passo = conversa.etapa, t.get("passo")
+        if botao in DA_ESCOLHA and passo != "paciente.forma" and self.prende(conversa):
+            return False
+        if t.get("presencial"):
+            tratado = await self.tocou_presencial(conversa, botao)
+            if tratado is not None:
+                return tratado
         if etapa == "aviso" and botao in BOTOES_DO_AVISO:
             segundo = botao == "Não entendi" and t.get("nao_entendi")
             await venda.escolha_do_aviso(conversa, botao, escrito)
@@ -283,8 +319,8 @@ class Terapia:
             await venda.mostrar_decisao(conversa)
             return True
         if botao in ("Clínica Allos", "Clínica-escola"):
-            t["clinica"] = "allos" if botao == "Clínica Allos" else "escola"
-            t["faixa"] = None
+            await venda.escolher_valor(
+                conversa, "allos" if botao == "Clínica Allos" else "escola", None)
             await faixas.sair(conversa.id)
             return await pagamento.comecar(conversa)
         if botao == "Opções fora da Allos":
@@ -326,20 +362,65 @@ class Terapia:
                 await pagamento.escolher_forma(conversa, botao)
             return True
         if botao == "Vamos lá" and passo == "pagamento.recebido":
-            await pagamento.pedir_dados(conversa)
+            t["passo"] = None
+            await pagamento.seguir(conversa)
             return True
         if botao == "Tudo certo" and passo == "dados.resumo":
-            await horario.perguntar_disponibilidade(conversa)
+            # Numa mensagem de antes de 22/12, quando os dados eram conferidos num resumo.
+            await pagamento.seguir(conversa)
             return True
         if passo == "dados.quem_chama" and (botao.startswith("Chamar") or botao == "Falar comigo"):
             await pagamento.escolher_quem_chama(conversa, botao)
             return True
         if any(horario.botao(o) == botao for o in t.get("opcoes", [])):
             resultado = await horario.escolher(conversa, botao)
+            if "erro" not in resultado and t.get("presencial"):
+                await presencial.seguir_online(conversa)
             return "erro" not in resultado
         if botao == "Vamos retomar":
             return await self.retomar(conversa)
         return False
+
+    async def tocou_presencial(self, conversa, botao: str) -> bool | None:
+        """Os botões dos textos `presencial.*`. None: o botão não é deles."""
+        t = estado.de(conversa)
+        p = t["presencial"]
+        if botao == "Prefiro presencial":
+            await presencial.dizer(conversa, presencial.COMO_FUNCIONA)
+        elif botao in ("Vou esperar", "Continuar na fila"):
+            if not p.get("pendencia"):
+                await presencial.abrir_pendencia(conversa)
+            await presencial.dizer(conversa, "presencial.vou_esperar")
+        elif botao == "Serve" and p.get("achado"):
+            if await presencial.aceitar(conversa):
+                return await self.depois_da_escolha(conversa)
+        elif botao == "Quero a devolução":
+            await self.executar(conversa, "chamar_coordenadora", {"motivo": "devolucao"})
+        elif botao in presencial.ONLINE:
+            antes = await presencial.seguir_online(conversa)
+            if antes and conversa.etapa not in presencial.DEPOIS_DA_CLINICA:
+                return False
+            pergunta = antes.get("pergunta") or {}
+            if pergunta.get("fala") or estado.existe(pergunta.get("texto_fixo")):
+                conversa.pergunta_pendente = pergunta
+                await nucleo.repetir_pergunta(conversa)
+            elif antes.get("passo") == "pagamento.link":
+                await pagamento.dizer_o_que_falta(conversa)
+            else:
+                return await self.depois_da_escolha(conversa)
+        else:
+            return None
+        return True
+
+    async def depois_da_escolha(self, conversa) -> bool:
+        """A cobrança; nas faixas, com a reserva já vencida, a vaga é conferida antes."""
+        if await self.faixa_vencida(conversa):
+            return await venda.escolher_faixa(conversa, estado.de(conversa)["faixa"])
+        return await pagamento.comecar(conversa)
+
+    async def faixa_vencida(self, conversa) -> bool:
+        return bool(estado.de(conversa).get("faixa")) and not self.prende(conversa) \
+            and not await faixas.reserva_valida(conversa.id)
 
     async def retomar(self, conversa) -> bool:
         """[Vamos retomar]: antes da escolha, `decisao.vamos_retomar`; quem só esperava a data,
@@ -418,23 +499,36 @@ class Terapia:
                 return await paciente.valor(conversa)
             await venda.enviar_valores(conversa)
             return {"enviado": True}
+        if nome == "registrar_pagador" and await self.faixa_vencida(conversa):
+            await self.depois_da_escolha(conversa)
+            return {"erro": "a reserva da faixa venceu, e o pagamento não foi gerado"}
         if nome == "registrar_pagador":
             return await pagamento.registrar_pagador(conversa, args.get("nome_completo"),
-                                                     args["cpf"])
+                                                     args["cpf"],
+                                                     bool(args.get("outra_pessoa_paga")))
         if nome == "conferir_pagamento":
-            return await pagamento.conferir_pagamento(conversa, pagamento.pedir_dados,
+            return await pagamento.conferir_pagamento(conversa,
                                                       ja_paciente=conversa.modo == "paciente")
         if nome == "registrar_dados":
             return await pagamento.registrar_dados(conversa, args)
+        if nome == "presencial":
+            return await self.presencial(conversa, args.get("dias"))
+        if nome == "registrar_disponibilidade" and t.get("passo") in presencial.ESPERA_DIAS:
+            return await self.presencial(conversa, args["texto"])
         if nome == "registrar_disponibilidade":
-            return await horario.registrar_disponibilidade(
+            resultado = await horario.registrar_disponibilidade(
                 conversa, args.get("dias") or [], args.get("periodos") or [], args["texto"],
                 args.get("depois_das"), args.get("termina_ate"))
+            if resultado.get("horarios") and not t.get("troca"):
+                await pagamento.agendar_sem_resposta(conversa)
+            return resultado
         if nome == "iniciar_troca":
             return await paciente.iniciar_troca(conversa, args.get("o_que_quer_diferente"))
         if nome == "chamar_coordenadora":
             if args["motivo"] == "devolucao":
                 await enviar_texto_fixo(conversa, "paciente.devolucao")
+                await presencial.fechar_pendencia(conversa, "A pessoa pediu a devolução.")
+                t.pop("presencial", None)
             await nucleo.chamar_coordenadora(conversa, args["motivo"], args.get("resumo", ""))
             return {"chamada": True}
         if nome == "enviar_segunda_via":
@@ -443,14 +537,19 @@ class Terapia:
             return await paciente.perguntar_forma(conversa)
         return {"erro": f"ferramenta desconhecida: {nome}"}
 
+    async def presencial(self, conversa, dias: str | None) -> dict:
+        resultado = await presencial.registrar(conversa, dias)
+        if resultado is None:
+            await pagamento.comecar(conversa)
+        return resultado or presencial.JA_FOI
+
     async def anexo(self, conversa) -> dict:
         """Com a cobrança aberta, o arquivo é tratado como comprovante: o código confere o
         pagamento e responde."""
         pago = estado.de(conversa).get("pagamento") or {}
         if not pago.get("mensalidade") or pago.get("confirmado"):
             return {"tratado": False}
-        await pagamento.conferir_pagamento(conversa, pagamento.pedir_dados,
-                                           ja_paciente=conversa.modo == "paciente")
+        await pagamento.conferir_pagamento(conversa, ja_paciente=conversa.modo == "paciente")
         return {"tratado": True, "respondido": True}
 
     async def registrar_condicao(self, conversa, args: dict) -> dict:
@@ -516,6 +615,15 @@ class Terapia:
             return await equipe.registrar_pedido_ferias(conversa, args)
         return {"erro": f"ferramenta desconhecida: {nome}"}
 
+    # ------------------------------------------------------------ a pendência do presencial, no painel
+
+    async def opcoes_da_pendencia(self, conversa) -> list[tuple[str, str]]:
+        return await presencial.horarios(conversa)
+
+    async def responder_pendencia(self, conversa, chave: str, opcao: str | None,
+                                  usuario: str) -> None:
+        await presencial.responder(conversa, chave, opcao, usuario)
+
     # ------------------------------------------------------------ relógios
 
     async def tarefa(self, conversa, tipo: str, dados: dict) -> None:
@@ -525,8 +633,10 @@ class Terapia:
             await venda.responder_vaga(conversa, dados["faixa"], pagamento.comecar)
         elif tipo == "lembrete_pagamento":
             await pagamento.lembrete(conversa, dados)
+        elif tipo == "espera_pagamento":
+            await pagamento.espera(conversa)
         elif tipo == "olhar_pagamento":
-            await pagamento.olhar_pagamento(conversa, pagamento.pedir_dados)
+            await pagamento.olhar_pagamento(conversa)
         elif tipo == "reconferir_pagamento":
             await pagamento.reconferir(conversa)
         elif tipo == "pagou_e_parou":

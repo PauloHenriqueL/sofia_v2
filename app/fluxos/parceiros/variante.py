@@ -82,7 +82,6 @@ class VarianteParceiros(Variante):
             "dados.abertura": [("parceiros.dados_abertura", {}), (nome, {})],
             "dados.abertura_nome_e_idade": [("parceiros.dados_abertura", {}), (nome, {})],
             "dados.abertura_so_nome": [("parceiros.dados_abertura", {}), (nome, {})],
-            "dados.resumo": [],
             "equipe.paciente_novo": [("parceiros.paciente_novo", {})],
             "pos_sessao.paciente": [("parceiros.pos_sessao", {})],
             "decisao.retomada_1": [],

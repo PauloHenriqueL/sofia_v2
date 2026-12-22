@@ -23,7 +23,6 @@ Cada item é uma informação que o pacote não tem e que a implementação prec
   Resposta:
 - [ ] **Cadastro do paciente menor:** se tem o campo do responsável (nome e WhatsApp). Disso depende o cumprimento pelo nome de quem tem o número. (terapia, Hamilton)
   Resposta:
-- [ ] **Quem atende criança:** se o Hamilton tem esse dado. Se tiver, criança com menos de 11 deixa de ir para a coordenadora e entra no filtro da escolha de quem atende. (terapia, Hamilton)
   Resposta:
 - [ ] **Tags:** se falta alguma importante. (terapia, Hamilton)
   Resposta:

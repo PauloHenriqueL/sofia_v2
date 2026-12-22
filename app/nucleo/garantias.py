@@ -87,6 +87,11 @@ def _frase_barrada(frase: str, conversa: Conversa, fixos: set) -> bool:
     return bool(_gramas(_normal(frase)) & fixos)
 
 
+def diz_algo(bolha: str) -> bool:
+    """Tem letra, número ou emoji: um pedaço de JSON que sobrou ("{") não sai."""
+    return any(c.isalnum() or unicodedata.category(c) == "So" for c in bolha)
+
+
 def limpar(conversa: Conversa, fala: str, conhecidos: set[str] = frozenset()) -> str:
     """A fala sem JSON, marcadores, formatação que o WhatsApp não lê, valor em reais, nome da
     equipe, vocativo com nome errado e trecho grande copiado de um texto fixo."""

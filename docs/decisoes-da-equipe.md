@@ -248,6 +248,35 @@ está em `docs/revisao-dos-89-itens.md`.
     A migração 0005 fica, porque o banco já passou por ela; a tabela
     `terapia_horarios_guardados` não é usada.
 
+40. **Sete ajustes na venda da terapia** (22/12, Thainá). A ordem não muda: clínica, pagamento,
+    dados, horário.
+    - **A IA** não fala depois de um texto pronto (menos na pergunta de preço), não manda fala sem
+      letra, número ou emoji, não se apresenta duas vezes e, com o CPF na mão e o nome já dito, gera
+      o pagamento na hora. Os textos contraem o artigo ("da sua filha").
+    - **Nome e idade depois do pagamento.** A identificação só os registra, se a pessoa disser; sai
+      o `identificacao.nome_e_idade` (decisão 37), também para parceiros, que já pedem os dois nos
+      dados. O nome completo vem com o CPF (`pagamento.dados_pagador_nome_completo`), e o que falta,
+      quando o pagamento cai (`dados.pago_idade`, `dados.pago_outra_pessoa`). Sai o `dados.resumo`:
+      uma correção por escrito é registrada, e a conversa retoma de onde estava. A neuro continua
+      pedindo o nome.
+    - **Menor de 18 anos:** uma regra só. Saem a que chamava a coordenadora para menos de 11 anos e
+      a que parava a venda do menor que procura para si; a Sofia pede o nome do responsável, e o
+      terapeuta pede o termo (`equipe.menor_de_idade`, modelo a aprovar na Meta). Muda o Fato 20 e a
+      A18 da decisão 38 (o menor com vínculo também informa o responsável e segue).
+    - **Presencial com a coordenadora** (`docs/presencial/proposta.md`): a Sofia pergunta "pode ser
+      online?" uma vez, junta a clínica, o nome, a idade e os dias, e abre a pendência; quem acha o
+      horário na sede é a coordenadora, no painel. [Serve] leva ao pagamento, sem reservar; o horário
+      é marcado quando ele cai. Quem paga enquanto ela procura recebe `presencial.pago_na_fila`, com
+      [Quero a devolução], que a chama para o estorno, como no pedido por escrito. Em parceiros, quem só pode presencial vai direto para ela. Muda o
+      Fato 17 ("e costuma ter fila").
+    - **Faixas de R$ 200 e R$ 150:** uma conferência de vaga por vez, e a resposta em 60
+      segundos, no lugar de 5 minutos (`verificacao_faixa_minutos`, no painel).
+    - **15 minutos sem pagar:** um aviso por cobrança (`pagamento.espera_*`). O lembrete do dia
+      seguinte continua.
+    - **Simulador:** os avisos à terapeuta de teste vão sempre para o número dela no simulador
+      (`5500900000088`), nunca a um WhatsApp de verdade, com texto e botões. As vagas, reservas e
+      filas das faixas em conversas de teste contam só a terapeuta de teste.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

@@ -13,7 +13,7 @@
       {% for b in m.botoes %}
       {% set titulo = b.titulo if b is mapping else b %}
       {% if clicavel and m.autor == "sofia" %}
-      <button class="ent__botao" form="tocar" name="botao" value="{{ (b.id if b is mapping else b) }}|{{ titulo }}">{{ titulo }}</button>
+      <button class="ent__botao" form="tocar" name="botao" value="{{ m.wamid }}|{{ (b.id if b is mapping else b) }}|{{ titulo }}">{{ titulo }}</button>
       {% else %}<span class="ent__botao">{{ titulo }}</span>{% endif %}
       {% endfor %}
     </p>
