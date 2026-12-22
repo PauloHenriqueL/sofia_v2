@@ -35,7 +35,7 @@ ETAPAS = {
 }
 
 O_QUE_FAZ = {
-    "identificacao": "Entende o que a pessoa procura e leva ao fluxo certo.",
+    "identificacao": "Pergunta o nome, o que a pessoa procura e para quem.",
     "aviso": "Avisa que é uma IA e pergunta se a pessoa topa algumas perguntas ou prefere ir direto ao horário.",
     "descoberta": "Entende o que trouxe a pessoa, com as notas e a formulação do problema.",
     "apresentacao": "Apresenta a Allos e a nota do Google e pergunta se a pessoa quer ver as opções.",
@@ -44,8 +44,8 @@ O_QUE_FAZ = {
     "fora": "Diz que ajuda a achar a melhor opção, mesmo fora da Allos, e pergunta o motivo.",
     "faixas": "Pergunta qual valor cabe, entre as faixas, e confere se há vaga.",
     "pagamento": "Diz o valor, pergunta a forma de pagamento e manda o link.",
-    "dados": "Pede o nome e a idade de quem vai fazer a terapia (e o responsável, se for menor) e confirma num resumo.",
-    "horario": "Pergunta a disponibilidade, oferece até três horários livres e reserva o escolhido.",
+    "dados": "Pede os dados que faltam para o cadastro e confirma num resumo.",
+    "horario": "Pergunta a disponibilidade e oferece até três horários livres.",
     "neuro": "Explica a avaliação, tira dúvidas e convida para o encontro de apresentação com a diretora.",
     "parceiros": "Confirma o vínculo com a instituição parceira e apresenta o benefício.",
 }
@@ -66,6 +66,7 @@ MOTIVOS = {
     "audio": "Áudio que não abriu",
     "anexo": "Arquivo",
     "falha": "Falha da Sofia",
+    "menor_11": "Criança com menos de 11",
     "devolucao": "Devolução",
     "risco": "Paciente em risco",
     "problema": "Problema no atendimento",
@@ -88,8 +89,6 @@ TIPOS_TEXTO = {"texto": "Texto fixo", "argumento": "Argumento", "motivo": "Motiv
 
 GRUPOS_PENDENCIA = {
     "Chamados da coordenadora": ("chamado_coordenadora",),
-    "Presencial": ("presencial",),
-    "Escolheu o horário e não pagou": ("horario_sem_pagamento",),
     "Quem pagou e só pode começar mais tarde": ("comeca_mais_tarde",),
     "Pedidos de férias": ("pedido_ferias",),
     "Pendências da Sofia": (),
@@ -159,7 +158,6 @@ CAMPOS = {
     "clinica": "Clínica", "objecoes": "Objeções", "argumentos_usados": "Argumentos usados",
     "preferencias": "Preferências", "terapia_anterior": "Terapia anterior", "obrigatorio": "Obrigatório",
     "comeca_a_partir_de": "Começa a partir de", "horario": "Horário", "reserva_ate": "Reserva até",
-    "guardado": "Reservado até o pagamento", "guardado_vencido": "Reserva vencida sem pagamento",
     "aviso_60_dias": "Avisado dos 60 dias", "formulacao": "Formulação", "condicao": "Condição",
     "situacao_hamilton": "Situação no Hamilton", "passa": "Passa a conversa", "pedido": "Pedido", "nivel": "Nível", "inicio": "Início", "ate": "Até",
     "nucleo": "Núcleo", "terapia": "Terapia", "neuro": "Neuro", "parceiros": "Parceiros",

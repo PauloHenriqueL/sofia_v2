@@ -29,11 +29,11 @@ ENVIAR_VALORES = _f("enviar_valores", "Envia o texto pronto com os valores que a
 ENVIAR_MENSAGEM_PRECO = _f("enviar_mensagem_preco", "Envia a mensagem pronta de preço.")
 REGISTRAR_CONDICAO = _f(
     "registrar_condicao",
-    "Registra uma condição prática (período do dia, gênero ou abordagem de quem "
+    "Registra uma condição prática (presencial, período do dia, gênero ou abordagem de quem "
     "atende, a cidade onde a pessoa está), dizendo se é obrigatória ou só preferência; ou a "
     "data a partir da qual ela pode começar.",
     {"tipo": {"type": "string",
-              "enum": ["periodo", "genero", "abordagem", "cidade", "outra",
+              "enum": ["presencial", "periodo", "genero", "abordagem", "cidade", "outra",
                        "comeca_a_partir_de"]},
      "valor": _texto("a condição; para gênero, 'M' ou 'F'; para a data, AAAA-MM-DD"),
      "obrigatorio": {"type": "boolean"}},
@@ -84,11 +84,6 @@ FECHAR_PITCH = _f("fechar_pitch", "Envia o fechamento fixo do pitch.")
 INDICAR_FORA = _f("indicar_fora", "Envia as indicações fora da Allos.",
                   {"motivo": {"type": "string", "enum": ["presencial", "plano"]}}, ["motivo"])
 
-PRESENCIAL = _f("presencial",
-                "A pessoa pede ou pergunta pelo atendimento presencial; ou, depois da pergunta do "
-                "sistema, diz em que dias pode ir à sede. O sistema manda os textos.",
-                {"dias": _texto("os dias e horários em que pode ir à sede, como ela disse")})
-
 CONFERIR_PAGAMENTO = _f("conferir_pagamento", "Confere no Asaas o pagamento que ela diz que fez.")
 REGISTRAR_PAGADOR = _f(
     "registrar_pagador",
@@ -102,11 +97,7 @@ REGISTRAR_DADOS = _f(
      "idade": {"type": "integer"},
      "genero": {"type": "string", "enum": ["F", "M"],
                 "description": "de quem vai fazer a terapia, quando o nome ou o vínculo deixa claro"},
-     "whatsapp_paciente": _texto("o WhatsApp do paciente, com DDD"),
-     "responsavel_nome": _texto("menor de 18: nome completo do responsável"),
-     "para_quem": {"type": "string", "enum": ["si", "outra_pessoa"],
-                   "description": "só se ela disser agora que a terapia é para outra pessoa, ou "
-                                  "que é para ela"}})
+     "whatsapp_paciente": _texto("o WhatsApp do paciente, com DDD")})
 REGISTRAR_DISPONIBILIDADE = _f(
     "registrar_disponibilidade",
     "Registra os dias e períodos em que ela pode; cada chamada é uma busca de horários.",

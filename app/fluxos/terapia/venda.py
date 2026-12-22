@@ -3,7 +3,7 @@ retomadas, objeções com o banco e o pitch, opções fora da Allos e faixas (et
 
 from datetime import datetime, timedelta
 
-from app.fluxos.terapia import acompanhamento, estado, faixas, horario, variante
+from app.fluxos.terapia import acompanhamento, estado, faixas, variante
 from app.fluxos.terapia.ferramentas import TIPOS_DE_OBJECAO
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -62,8 +62,7 @@ async def retomada(conversa, dados: dict) -> None:
     if dados["qual"] == 1:
         t["retomada_1_feita"] = True
         estado.salvar(conversa)
-        if estado.primeiro_nome(conversa):  # o texto começa pelo nome
-            await enviar_texto_fixo(conversa, "decisao.retomada_1")
+        await enviar_texto_fixo(conversa, "decisao.retomada_1")
         return
     t["lembrete_da_etapa"] = conversa.etapa
     t["botoes_de"] = "lembrete"
@@ -83,10 +82,15 @@ async def retomada(conversa, dados: dict) -> None:
 # ---------------------------------------------------------------- aviso e descoberta
 
 async def comecar(conversa) -> None:
-    """Etapa 3: o aviso da IA e a escolha."""
+    """Etapa 3: o aviso da IA e a escolha. Antes, criança com menos de 11 anos vai à coordenadora."""
+    t = estado.de(conversa)
+    idade = estado.idade_paciente(t)
+    if idade is not None and idade < 11:
+        await nucleo.chamar_coordenadora(conversa, "menor_11", marcadores={"idade": idade})
+        return
     await nucleo.mudar_etapa(conversa, "aviso")
     await enviar_texto_fixo(conversa, "aviso.ia")
-    await enviar_texto_fixo(conversa, outra(estado.de(conversa), "aviso.escolha"))
+    await enviar_texto_fixo(conversa, outra(t, "aviso.escolha"))
 
 
 async def escolha_do_aviso(conversa, botao: str, escrito: str | None = None) -> None:
@@ -354,40 +358,29 @@ async def perguntar_faixas(conversa) -> None:
 
 async def escolher_faixa(conversa, faixa: str) -> bool:
     """R$ 200 ou R$ 150: `faixas.verificando`, e a resposta 5 minutos depois. Quem só pode começar
-    mais adiante passa antes ao modelo (False), sem conferir a vaga; e também quem pede de novo a
-    faixa que já está em conferência."""
+    mais adiante passa antes ao modelo (False), sem conferir a vaga."""
     t = estado.de(conversa)
-    repetida = (t.get("faixa"), t.get("passo")) == (faixa, "faixas.verificando")
-    await horario.escolher_valor(conversa, "escola", faixa)
+    t["faixa"], t["clinica"] = faixa, "escola"
     if await estado.desviar_para_depois(conversa):
         return False
     t["passo"] = "faixas.verificando"
     estado.salvar(conversa)
     await nucleo.cancelar_agendamentos(conversa, "retomada_venda")
-    if not repetida:
-        await enviar_texto_fixo(conversa, "faixas.verificando")
-    await nucleo.cancelar_agendamentos(conversa, "verificar_faixa")
+    await enviar_texto_fixo(conversa, "faixas.verificando")
     await nucleo.agendar(conversa, nucleo.agora() + timedelta(
         minutes=nucleo.valor("verificacao_faixa_minutos")), "verificar_faixa", {"faixa": faixa})
-    return not repetida
+    return True
 
 
 async def responder_vaga(conversa, faixa: str, comecar_pagamento) -> None:
     t = estado.de(conversa)
-    if await faixas.tem_vaga(faixa, nucleo.numero_de_teste(conversa.telefone)):
+    if await faixas.tem_vaga(faixa):
         t["reserva_ate"] = (await faixas.entrar(conversa.id, faixa, "reserva")).isoformat()
         t["passo"] = None
         estado.salvar(conversa)
         await enviar_texto_fixo(conversa, "faixas.tem_vaga", {"faixa": estado.valor_da_escolha(t)})
         await comecar_pagamento(conversa)
         return
-    await sem_vaga(conversa, faixa)
-
-
-async def sem_vaga(conversa, faixa: str) -> None:
-    t = estado.de(conversa)
-    if conversa.etapa != "faixas":
-        await nucleo.mudar_etapa(conversa, "faixas")
     await faixas.entrar(conversa.id, faixa, "fila")
     t["passo"] = "faixas.sem_vaga"
     estado.salvar(conversa)
@@ -408,8 +401,8 @@ async def sem_fila(conversa, comecar_pagamento) -> bool:
     """[R$ 250, sem fila]: sai da fila e paga o valor normal da clínica-escola."""
     t = estado.de(conversa)
     await faixas.sair(conversa.id)
-    t["passo"] = None
-    await horario.escolher_valor(conversa, "escola", None)
+    t["faixa"], t["passo"], t["clinica"] = None, None, "escola"
+    estado.salvar(conversa)
     return await comecar_pagamento(conversa)
 
 

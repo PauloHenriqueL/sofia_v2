@@ -1,11 +1,9 @@
-"""Tabelas próprias da terapia: as filas e reservas das faixas, os horários reservados de quem ainda
-não pagou (decisão 39), os avisos à equipe (para ler os toques dela) e os pedidos de férias
-(decisão 22)."""
+"""Tabelas próprias da terapia: as filas e reservas das faixas, os avisos à equipe (para ler os
+toques dela) e os pedidos de férias (decisão 22)."""
 
 from datetime import date, datetime
 
-from sqlalchemy import (Boolean, Date, DateTime, Integer, String, Text, UniqueConstraint,
-                        func)
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -14,7 +12,7 @@ from app.db import Base
 
 class FilaFaixa(Base):
     """Quem está na fila de uma faixa, ou com a vaga reservada até as 21h do dia seguinte
-    ou, escolhido o horário, até o prazo dele (terapia, etapas 8 e 9). A linha some quando a pessoa paga, sai da fila ou a reserva vence."""
+    (terapia, etapa 8). A linha some quando a pessoa paga, sai da fila ou a reserva vence."""
 
     __tablename__ = "terapia_fila_faixa"
 
@@ -26,23 +24,8 @@ class FilaFaixa(Base):
     desde: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-class HorarioGuardado(Base):
-    """O horário que a pessoa escolheu e ainda não pagou (decisão 39), só dentro da Sofia: até o
-    prazo, nenhuma outra conversa o vê. Um por conversa, e cada horário com uma conversa só."""
-
-    __tablename__ = "terapia_horarios_guardados"
-    __table_args__ = (UniqueConstraint("terapeuta", "dia", "hora"),)
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    conversa_id: Mapped[int] = mapped_column(Integer, unique=True)
-    terapeuta: Mapped[int] = mapped_column(Integer)                # id no Hamilton
-    dia: Mapped[int] = mapped_column(Integer)                      # 0 = segunda
-    hora: Mapped[str] = mapped_column(String(5))                   # HH:MM
-    ate: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
 class AvisoEquipe(Base):
-    """Cada mensagem à equipe que espera um toque (confirmar o horário, paciente novo, confirmação da primeira
+    """Cada mensagem à equipe que espera um toque (paciente novo, confirmação da primeira
     sessão, mensalidade em aberto, paciente novo sem resposta): é por ela que o toque de quem
     é da equipe chega à pendência e ao paciente certos."""
 

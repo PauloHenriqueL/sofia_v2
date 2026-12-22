@@ -35,10 +35,10 @@ Todo fato tem fonte e data (no fim do arquivo), e número sem fonte datada não 
 ### Como é o atendimento
 
 16. Cada sessão dura 50 minutos, uma vez por semana, em dia e horário fixos, reservados para a pessoa.
-17. Os atendimentos são online, por vídeo, no Google Meet, seguindo a regulamentação do Conselho Federal de Psicologia para o atendimento online. Há atendimento presencial na sede, com poucas vagas de horário, para quem mora em Belo Horizonte, e costuma ter fila.
+17. Os atendimentos são online, por vídeo, no Google Meet, seguindo a regulamentação do Conselho Federal de Psicologia para o atendimento online. Há atendimento presencial na sede, com poucas vagas de horário, para quem mora em Belo Horizonte.
 18. A equipe atende de manhã, à tarde e à noite. Há terapeutas que atendem no sábado e no domingo.
 19. A equipe tem terapeutas de praticamente todas as abordagens. A pessoa pode pedir uma abordagem, e a preferência entra na escolha de quem vai atender, dentro dos horários com vaga.
-20. Menores de 18 anos, de qualquer idade, precisam de um termo de autorização assinado pelos pais ou por um responsável, que o terapeuta pede antes da primeira sessão.
+20. No online, a Allos atende a partir dos 11 anos. Menores de 18 anos precisam do consentimento dos pais ou do responsável.
 21. O que a pessoa fala em sessão fica entre ela e quem atende. O caso pode ser discutido na supervisão, também com sigilo, só para cuidar da qualidade do atendimento. O sigilo é dever ético e legal (art. 9º do Código de Ética Profissional do Psicólogo) e só pode ser quebrado em situações extremas, como risco à vida, ou quando a lei obriga.
 23. A Allos também faz avaliação neuropsicológica, com laudo no fim. Costuma levar de 6 a 10 sessões, conforme o caso. Antes, há um encontro de apresentação com a diretora de neuropsicologia, gratuito e rápido, para tirar dúvidas sobre o processo e o pagamento.
 
@@ -55,7 +55,7 @@ Todo fato tem fonte e data (no fim do arquivo), e número sem fonte datada não 
 
 ### Horário
 
-32. O horário se escolhe antes do pagamento: a pessoa diz quando pode, e a Sofia mostra os horários livres que batem, com o nome de quem atende. A equipe é grande e, com o atendimento online, praticamente sempre há um horário que serve; quando não há, a coordenadora da clínica encontra um.
+32. O horário se combina depois do pagamento: a pessoa diz quando pode, e a Sofia mostra os horários livres que batem. A equipe é grande e, com o atendimento online, praticamente sempre há um horário que serve; quando não há, a coordenadora da clínica encontra um.
 
 ### Avaliação no Google
 
@@ -156,7 +156,7 @@ Todo fato tem fonte e data (no fim do arquivo), e número sem fonte datada não 
 | 37 | `decisao.escolha` e `online_funciona` (a frase dos vídeos) |
 | 12 a 15 | `preco.na_apresentacao`, `preco.antes_da_apresentacao`, `preco.valores`, `decisao.escolha`, `decisao.retomada_1`, `garantia_clinica_allos`, `clinica_allos_opcao`, `troca_na_hora`, `vinculo`, `acompanhamento`, prompt das objeções (limites e "Me ajuda a escolher") |
 | 24 a 30 | `decisao.escolha`, `decisao.retomada_2`, `valor.lembrete_fechamento`, `objecoes.lembrete`, `sem_fidelidade`, `imposto_de_renda`, `garantia_sem_prazo` |
-| 16 a 21, 23 e 31 | Respostas a perguntas de fato, nos prompts das objeções e da descoberta; 20, o menor de idade, na etapa dos dados; 23, fluxo da neuro |
+| 16 a 21, 23 e 31 | Respostas a perguntas de fato, nos prompts das objeções e da descoberta; 20, criança com menos de 11 anos, na identificação; 23, fluxo da neuro |
 | 32 | Prompt das objeções ("Horário e presencial"), descoberta ("Restrições práticas"), voz (horário) e textos do horário (`horario.*`) |
 | 17 | `fora.presencial_*` ("Na Allos, o presencial é só na sede") |
 | 26 e 28 | `pagamento.valor` e `pagamento.forma` |

@@ -51,6 +51,14 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 > Posso te ajudar com terapia ou com avaliação neuropsicológica. O que você procura?
 
+### `identificacao.nome_e_idade`
+
+**Quando:** a pessoa procura terapia, ainda não disse o nome nem a idade, e não disse que a terapia é para outra pessoa. A fala do modelo vem antes, com o que a mensagem dela pede: a apresentação, na primeira mensagem; a resposta curta a uma pergunta; meia frase de acolhimento.
+
+O modelo escolhe pelo nome, e o código manda o texto exato (decisão 37); quando ela já disse um dos dois, o modelo pergunta só o outro, com palavras dele. Sai uma vez por conversa: depois, o código o tira da lista, e o modelo pergunta de novo com palavras dele. Texto do Victor (18/12). A primeira versão começava com "Com certeza, posso te ajudar com isso!", que nos testes do laboratório só encaixava no pedido simples: depois de um sofrimento, de uma pergunta de preço ou de um "não" ficava sem objeto ou no tom errado.
+
+> Pra gente começar, me conta qual é o seu nome e a sua idade, por favor?
+
 ## 3. Crise
 
 ### `crise.pessoa` · a revisar na implementação

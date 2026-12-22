@@ -14,7 +14,7 @@ Vão em toda chamada ao modelo (`nucleo/especificacao.md`, Como cada chamada ao 
 | `chamar_coordenadora` | `motivo` (os da etapa, seção 3) e `resumo`, de uma linha, com a primeira letra minúscula | Manda `coordenadora.chamado` com a frase do motivo (modelo fora da janela, com {{quem}} e {{motivo}} numa variável só; das 9h às 21h, menos `risco`), abre a pendência e aplica a regra de quem fica com a conversa (seção 3). No motivo `devolucao`, manda também `paciente.devolucao` à pessoa | núcleo, Passagem para a coordenadora |
 | `registrar_pedido_dados` | o tipo (ver, corrigir, apagar) e o que a pessoa pediu | Abre a pendência no Hamilton para o encarregado de dados, com prazo de 15 dias. Se o pedido é apagar o que a pessoa contou na conversa, o código para na hora de mandar isso ao modelo | núcleo, Pendências; `nucleo/lgpd.md` |
 | `programar_retomada` | o dia (o que ela escreveu, ou amanhã, semana que vem, mês que vem) | Agenda a retomada (regras em `relogios.md`) e manda `retomada.combinado`. No dia, `retomada.chamada` (modelo `retomada_combinada`); [Vamos retomar] volta à pergunta pendente, salvo o que o fluxo define. | núcleo, Retomada combinada |
-| `mudar_caminho` | `outro_servico` | `outro_servico`: passa a conversa ao fluxo de destino pela entrada da ficha dele, levando o estado. | núcleo, De um fluxo para outro; `prompts/descoberta.md` |
+| `mudar_caminho` | `outro_servico` (e, na descoberta, também `menor_de_idade`) | `outro_servico`: passa a conversa ao fluxo de destino pela entrada da ficha dele, levando o estado. `menor_de_idade`: a Sofia pede que o responsável entre em contato, e a venda não segue | núcleo, De um fluxo para outro; `prompts/descoberta.md` |
 
 ---
 
@@ -26,7 +26,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 | Ferramenta | Argumentos | O que o sistema faz |
 |---|---|---|
-| `registrar_identificacao` | `servico`; se a pessoa disse, `para_quem`, `nome`, `idade` e, quando a terapia é para outra pessoa, `paciente` (como chamá-lo até saber o nome: "a sua filha"); para quem volta depois de um fechamento, se o que a traz mudou | Leva a conversa ao fluxo, pela entrada da ficha, depois da fala do modelo. Na terapia, quem volta segue para a apresentação ou, se mudou, para o aviso |
+| `registrar_identificacao` | `servico`, `para_quem`, `nome`; quando a terapia é para outra pessoa, `paciente` (como chamá-lo até saber o nome: "a sua filha") e `idade`; `menor_de_idade`, para quem procura para si e é menor; para quem volta depois de um fechamento, se o que a traz mudou | Leva a conversa ao fluxo, pela entrada da ficha. Na terapia: com criança com menos de 11 anos, o aviso não sai, e o chamado (`menor_11`) é do modelo, como o prompt diz; o código só abre um se ainda não houver; com menor que procura para si, a venda não segue; quem volta segue para a apresentação ou, se mudou, para o aviso |
 | `como_botao` | o nome ou Outro assunto | A resposta escrita a `reconhecimento.qual_atendimento` |
 | `enviar_opcoes` | nenhum | Manda `identificacao.opcoes` |
 | `enviar_mensagem_preco` | nenhum | Manda `preco.antes_da_apresentacao` (ou `preco.na_apresentacao`, durante a apresentação); a conversa segue na etapa |
@@ -45,7 +45,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 | `registrar_formulacao` | o texto e o status | Registra; para quem procura para si, manda `descoberta.nota_problema`; para outra pessoa, devolve a vez ao modelo para a ponte |
 | `enviar_mensagem_preco` | nenhum | Como na identificação |
 | `enviar_ponte` | o texto da ponte | Manda a ponte e, em seguida, `apresentacao`; marca `aviso_60_dias` quando a terapia é para quem escreve |
-| `mudar_caminho` | `outro_servico` | Seção 1 |
+| `mudar_caminho` | `outro_servico` ou `menor_de_idade` | Seção 1 |
 
 ### Objeções (terapia, `prompts/objecoes.md`)
 
@@ -59,7 +59,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 | `como_botao` | o botão | Clínica Allos, Clínica-escola, Opções fora da Allos, Quero outras opções, Me chama depois, Me relembra |
 | `programar_retomada` | o dia | Seção 1 |
 | `enviar_valores` | nenhum | Manda `preco.valores`, com os valores que a pessoa viu |
-| `registrar_condicao` | a condição (período do dia, cidade; obrigatória ou preferência) ou a data a partir da qual ela pode começar | Registra. Com a data a mais de duas semanas, a escolha da clínica não cobra: passa a vez a este prompt, uma vez só por venda (terapia, Etapa 9) |
+| `registrar_condicao` | a condição (presencial, período do dia, cidade; obrigatória ou preferência) ou a data a partir da qual ela pode começar | Registra. Com a data a mais de duas semanas, a escolha da clínica não cobra: passa a vez a este prompt, uma vez só por venda (terapia, Etapa 9) |
 | `indicar_fora` | `presencial` ou `plano` | Manda os textos `fora.*` com os itens da planilha e, para quem recebeu o aviso dos 60 dias, `faixas.ate_100_bolha_3` |
 | `chamar_coordenadora` | `pedido_humano` ou `outro` | Seção 1 |
 
@@ -71,12 +71,11 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 | Ferramenta | Argumentos | O que o sistema faz |
 |---|---|---|
-| `como_botao` | o botão | Pix Automático, Pix todo mês, Cartão, Clínica Allos, Clínica-escola, Tudo certo, Corrigir, Chamar {{paciente}}, Falar comigo, Me chama depois, Vamos retomar (quando a reserva venceu) e os horários da lista |
+| `como_botao` | o botão | Pix Automático, Pix todo mês, Cartão, Clínica Allos, Clínica-escola, Tudo certo, Corrigir, Chamar {{paciente}}, Falar comigo, Me chama depois e os horários da lista |
 | `oferecer_escolha` | o texto | Com os botões do passo pendente |
 | `enviar_valores` | nenhum | `preco.valores`; numa faixa, `preco.valores_faixa` |
-| `conferir_pagamento` | nenhum | Confere no Asaas. Caiu: confirma e segue. Não caiu: `comprovante.em_conferencia`, o horário reservado é marcado e a venda segue, e o código confere de novo em 15 minutos; se ainda não caiu, abre `pagamento_nao_aparece` |
-| `registrar_dados` | nome do paciente, idade, gênero (quando o nome ou o vínculo deixa claro), WhatsApp do paciente, `responsavel_nome` (menor de 18), `para_quem` (se ela só disse agora) e o que mais a lista da equipe pedir | Registra; para menor sem responsável, `dados.responsavel` ou `dados.responsavel_outra_pessoa`; com tudo, `dados.resumo` |
-| `presencial` (em todas as etapas da venda da terapia, até a marcação) | os dias em que pode ir à sede, depois da pergunta do sistema | O pedido: `presencial.primeiro_pedido` ou, se o estudo do online já saiu, `presencial.como_funciona`. Os dias: registra, e a venda segue para o que falta; no lugar de `horario.dias`, `presencial.na_fila` e a pendência `presencial`. No painel, "Enviar" manda `presencial.achamos`, e "Não achei", `presencial.nao_achamos` |
+| `conferir_pagamento` | nenhum | Confere no Asaas. Caiu: confirma e segue. Não caiu: `comprovante.em_conferencia`, a venda segue para os dados, e o código confere de novo em 15 minutos; se ainda não caiu, abre `pagamento_nao_aparece` |
+| `registrar_dados` | nome do paciente, idade, gênero (quando o nome ou o vínculo deixa claro), WhatsApp do paciente e o que mais a lista da equipe pedir | Registra e manda `dados.resumo`. Menor que procura para si: não manda o resumo (o modelo chama a coordenadora, `outro`) |
 | `registrar_disponibilidade` | os dias e períodos | Cada chamada é uma busca: manda `horario.lista` com até 3 horários pela ordem da escolha, sem data antes de `comeca_a_partir_de`. Busca sem nenhum horário não manda a lista e pede um texto ao modelo; conta como rodada. Depois da terceira busca sem nada que sirva, `horario.coordenadora` e o chamado |
 | `registrar_condicao` | o que filtra a escolha (obrigatório ou preferência) ou a data a partir da qual ela pode começar | Registra; a lista de horários começa na data. Com a data a mais de duas semanas: antes de pagar, a escolha não cobra (uma vez só por venda); depois de pagar e antes da marcação, a data acerta o vencimento, e o modelo marca a chamada com `programar_retomada`, uma semana antes da data ou no dia que a pessoa pedir; depois da marcação, a data acerta o vencimento |
 | `programar_retomada` | o dia | Seção 1 |
@@ -140,11 +139,12 @@ A frase de cada motivo entra em `coordenadora.chamado` depois do nome da pessoa 
 | Áudio que não abriu | sistema (`audio.sem_transcricao`) | mandou um áudio que não deu para abrir | passa |
 | Arquivo | sistema (`anexo.recebido`) | mandou um arquivo | passa |
 | Falha da Sofia | sistema (`falha.ia`) | ficou sem resposta, porque a Sofia teve um problema | passa (equipe: só avisa) |
+| `menor_11` (terapia) | modelo, ou o código antes de cobrar | procura terapia para uma criança de {{idade}} anos | passa |
 | `devolucao` (terapia) | modelo | pediu a devolução da primeira mensalidade. O protocolo: estorno no Asaas, assinatura cancelada e o comprovante para a pessoa, com o convite para a ligação | passa |
 | `risco` (terapia, modo equipe) | modelo | avisou que um paciente está em risco: {{resumo}} | só avisa; sai a qualquer hora |
 | `problema` (terapia) | modelo, nos contatos de acompanhamento | contou um problema no atendimento: {{resumo}} | só avisa |
 | Parou na marcação com tudo pago pelo parceiro (parceiros) | sistema, como o de quem pagou e não terminou, com o vínculo confirmado no lugar do pagamento | veio pela parceria com {{parceiro}} e parou antes de terminar a marcação | só avisa |
-| Pagou e não terminou (terapia) | sistema: 24 horas depois do lembrete ou, com a janela fechada, do `pagamento_recebido_horario` | pagou e parou antes de terminar a marcação | só avisa |
+| Pagou e não terminou (terapia) | sistema: 24 horas depois do lembrete ou, com a janela fechada, do `pagamento_recebido` | pagou e parou antes de terminar a marcação | só avisa |
 | Terapeuta que não pode atender (terapia) | sistema (`equipe.nao_posso_atender`, que já liberou o horário) | precisa de outro terapeuta, porque o escolhido não pode atender | só avisa |
 | Troca de terapeuta (terapia) | sistema (`iniciar_troca`) | vai trocar de terapeuta, e quem atendia precisa saber | só avisa |
 | Horário que não bate em três buscas (terapia) | sistema (`horario.coordenadora`) | não achou horário em três buscas | passa |

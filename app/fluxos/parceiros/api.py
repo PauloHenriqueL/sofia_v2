@@ -37,7 +37,7 @@ FORA_DO_PROMPT = {"fatos": {24, 25, 29, 32}, VOZ_DA_TERAPIA: ["A frase do trabal
 # Ferramentas e botões da terapia que não existem para parceiros (5.2 e bloco das objeções).
 FERRAMENTAS_FORA = {"pitch_do_valor", "fechar_pitch", "indicar_fora", "enviar_mensagem_preco",
                     "registrar_pagador", "conferir_pagamento", "enviar_segunda_via",
-                    "trocar_forma_pagamento", "presencial"}
+                    "trocar_forma_pagamento"}
 BOTOES_FORA = {"Clínica Allos", "Clínica-escola", "Opções fora da Allos", "Quero outras opções",
                "Me relembra", "Quero ver as opções"}
 QUERO_COMECAR = "Quero começar"

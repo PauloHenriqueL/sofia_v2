@@ -25,7 +25,7 @@ Cada fase só está pronta com os testes dela passando, rodados pelo Claude Code
 
 ### T2 · Mecanismos do núcleo
 - T2.1 Reconhecimento: uma ficha retoma pelo nome de quem tem o número (paciente, responsável ou quem marcou; sem nome, "Oi!"); mais de uma ficha manda a pergunta sobre o atendimento, com os primeiros nomes e [Outro assunto] (lista com mais de duas).
-- T2.2 Identificação: roteia para terapia, neuro, parceiros e quem não procura atendimento; a idade não desvia ninguém (decisão 39); menor que procura para si recebe o pedido do responsável, e a venda não segue; a resposta escrita à pergunta sobre o atendimento vale como o toque; quem volta depois de um fechamento recebe a confirmação em uma frase e segue para a apresentação ou, se mudou, para o aviso.
+- T2.2 Identificação: roteia para terapia, neuro, parceiros e quem não procura atendimento; criança com menos de 11 vai para a coordenadora antes de qualquer cobrança, e o aviso de IA não sai; menor que procura para si recebe o pedido do responsável, e a venda não segue; a resposta escrita à pergunta sobre o atendimento vale como o toque; quem volta depois de um fechamento recebe a confirmação em uma frase e segue para a apresentação ou, se mudou, para o aviso.
 - T2.3 Lembrete de cada etapa: 23 horas depois da última mensagem; os exemplos 9h, 14h, 23h30 e 2h da tabela da decisão dão os horários da tabela. Nenhum lembrete, nem retomada da decisão, sai com a conversa na coordenadora, com retomada combinada marcada, depois de "não vou seguir" ou sem pergunta pendente.
 - T2.4 Retomada combinada: amanhã, semana que vem, mês que vem (dia 10), dia escrito, fim de semana só se a pessoa escreveu, mesmo horário da resposta, e 18h fora das 9h às 21h.
 - T2.5 Pendências: abrem com dono e prazo, sobem de nível no prazo e fecham pela resposta, pelo Hamilton ou pelo que a pessoa conta à Sofia.
@@ -58,7 +58,7 @@ Cada fase só está pronta com os testes dela passando, rodados pelo Claude Code
 - T4.13 Horário: a lista segue a ordem da escolha (restrições fortes; clínica, com a equipe da Clínica Allos por último para quem é da clínica-escola, inclusive nas faixas; preferências; Prioridade antes, Poucos horários por último; impressão da descoberta); nunca duas opções no mesmo dia e hora; nenhuma data antes da data de começo; busca sem horário não manda lista e conta como rodada; três buscas e a coordenadora.
 - T4.14 Marcação: reserva no Hamilton; `horario.reservado` com o gênero do terapeuta; aviso ao terapeuta (com ou sem o trecho do pagamento); [Vou chamar] fecha a pendência, e a primeira sessão fica no horário reservado até o terapeuta contar outro dia; 24 horas sem toque escalam. [Não posso atender] e troca antes da primeira sessão liberam o horário e cancelam a confirmação e as pendências dele; troca depois da primeira sessão não abre confirmação.
 - T4.15 Até a primeira sessão, o que a pessoa escreve vai para o prompt de pagamento, dados e horário: "ninguém me chamou" chama a coordenadora; não conseguiu combinar recomeça a escolha; começar mais tarde depois da marcação registra a data e acerta o vencimento.
-- T4.16 Pagou e não terminou: a pendência abre 24 horas depois do lembrete ou, com a janela fechada, do `pagamento_recebido_horario`.
+- T4.16 Pagou e não terminou: a pendência abre 24 horas depois do lembrete ou, com a janela fechada, do `pagamento_recebido`.
 - T4.17 Devolução e fim do vínculo encerram a venda: quem volta a escrever recomeça pela apresentação ou pelo aviso, e o pitch e os argumentos recomeçam.
 
 ### T5 · Terapia: depois da venda
@@ -92,12 +92,12 @@ Cada cenário roda de ponta a ponta no laboratório, com relógio simulado. O re
 6. "Só posso começar depois das férias" antes de escolher a clínica: retomada combinada, escolha no dia, pagamento.
 7. Pagou e depois diz que só começa em março (antes da marcação): chamada uma semana antes, vencimento acertado.
 8. Já com horário reservado, diz que só começa no mês que vem: combina com o terapeuta, vencimento acertado.
-9. Mãe para a filha de 15 anos: idade e responsável nos dados, terapeuta fala com a mãe, resumo certo, cumprimento da mãe pelo nome dela quando ela volta.
+9. Mãe para a filha de 15 anos: idade na identificação, terapeuta fala com a mãe, resumo certo, cumprimento da mãe pelo nome dela quando ela volta.
 10. Para outro adulto que o terapeuta chama direto: WhatsApp do paciente, mensagem do horário para outro adulto, nenhum contato depois da sessão.
-11. Criança de 8 anos: a Sofia avisa do termo, pede o nome do responsável e segue; o terapeuta recebe o aviso do termo.
-12. Menina de 16 anos para si: a Sofia pede o nome do responsável e segue; se ela não quer dar, a coordenadora é chamada.
+11. Criança de 8 anos: coordenadora antes de qualquer cobrança.
+12. Menina de 16 anos para si, descoberto só nos dados, depois de pagar: o resumo não sai, e a coordenadora é chamada.
 13. Comprovante de Pix na chave antiga: pagamento em conferência, venda segue, pendência em 15 minutos, coordenadora registra o pagamento por fora e nenhuma mensagem de "agora só faltam uns dados" sai.
-14. Pagamento cai com a janela fechada antes dos dados: `pagamento_recebido_horario` e o pedido dos dados.
+14. Pagamento cai com a janela fechada antes dos dados: `pagamento_recebido` e o pedido dos dados.
 15. Nada bate em três buscas: a coordenadora encontra o horário.
 16. Terapeuta toca em [Não posso atender]; outro terapeuta é escolhido pela coordenadora.
 17. "Ninguém me chamou" um dia depois da marcação.

@@ -4,8 +4,6 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import case, delete, func, or_, select
 
-from app.adaptadores.hamilton.api import ErroHamilton
-from app.adaptadores.whatsapp.api import ErroWhatsApp
 from app.db import sessao
 from app.nucleo.chegada import esquecer
 from app.nucleo.conversas import fluxos, trava
@@ -56,38 +54,6 @@ async def enviar_como_coordenadora(conversa_id: int, usuario: str, texto: str) -
             conversa.assumida_por = conversa.assumida_por or usuario
             conversa.aviso_coordenadora_enviado = True
             await enviar_como_pessoa_da_equipe(conversa, usuario, texto)
-            await s.commit()
-
-
-def _fluxo_que_responde():
-    """O fluxo com os ganchos da pendência (a conversa pode ter ido a outro)."""
-    return next(f for f in fluxos().values() if hasattr(f, "responder_pendencia"))
-
-
-async def opcoes_da_pendencia(p: Pendencia) -> list[tuple[str, str]] | None:
-    """O que a coordenadora pode escolher na pendência que se responde no painel: valor e rótulo.
-    None: o Hamilton não respondeu."""
-    async with sessao() as s:
-        conversa = await s.get(Conversa, p.conversa_id)
-    try:
-        return await _fluxo_que_responde().opcoes_da_pendencia(conversa)
-    except ErroHamilton:
-        return None
-
-
-async def responder_pendencia(pendencia_id: int, opcao: str | None, usuario: str) -> None:
-    """A resposta da coordenadora (`opcao`; None: não achou) vai ao fluxo da conversa. `ValueError`:
-    não deu, e o que ela precisa ler."""
-    async with sessao() as s:
-        p = await s.get(Pendencia, pendencia_id)
-        conversa = await s.get(Conversa, p.conversa_id)
-        async with trava(conversa.telefone):
-            await s.refresh(conversa)
-            try:
-                await _fluxo_que_responde().responder_pendencia(conversa, p.chave, opcao,
-                                                                usuario)
-            except (ErroHamilton, ErroWhatsApp) as erro:
-                raise ValueError("O Hamilton ou o WhatsApp não respondeu. Tente de novo.") from erro
             await s.commit()
 
 

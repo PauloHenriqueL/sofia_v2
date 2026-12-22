@@ -241,44 +241,12 @@ está em `docs/revisao-dos-89-itens.md`.
       captações `is_parceria` no Hamilton, a página de detalhes de parceiros e as lacunas D1 e
       D3 a D7 (D2 foi decidida em 18/12).
 
-39. **O horário e o terapeuta antes do pagamento** (22/12, Thainá; a proposta aprovada, com cada
-    texto, está em `docs/horario-antes-do-pagamento/proposta.md`). Muda a ordem do pacote na venda
-    da terapia: clínica, dados, horário, pagamento.
-    - **A identificação não pergunta nome nem idade.** O que a pessoa disser fica registrado; sem
-      dizer para quem é, é para ela. Sai o `identificacao.nome_e_idade` (decisão 37), também para
-      parceiros, que já pedem os dois nos dados. A neuro continua pedindo o nome. A fala do modelo
-      (a apresentação) passa a sair antes da troca de fluxo para todo mundo.
-    - **O horário fica reservado só na Sofia** até o fim do dia seguinte, e vai para o
-      Hamilton quando o pagamento cai. Os textos falam do dia, nunca da hora.
-    - **Faixas de R$ 200 e R$ 150** (ajustes aprovados em 22/12): escolhido o horário, a vaga vale
-      até o mesmo prazo dele e sai junto se ele vencer; vencida antes da escolha, é conferida ali.
-      Sai o `pagamento.reserva_faixa`. Uma conferência de vaga por vez. Valores, fila, tags e quem
-      atende cada faixa não mudam.
-    - **O terapeuta responde antes:** `equipe.confirmar_horario`; quem pode já recebe o contato.
-      Os cinco modelos novos dependem da Meta. Até lá, o `equipe.pode_chamar` é trocado pelo
-      `equipe.paciente_novo`, e os outros não saem.
-    - **O pagamento que cai com a janela fechada** sai pelo modelo novo `pagamento_recebido_horario`;
-      o `pagamento_recebido` tem o texto antigo e fica sem uso. Até a aprovação, a coordenadora é
-      avisada.
-    - **Menor de 18 anos:** uma regra só. Sai a que chamava a coordenadora para menos de 11 anos e a
-      que parava a venda do menor que procura para si; a Sofia pede o nome do responsável, e o
-      terapeuta pede o termo. Muda o Fato 20 e a A18 da decisão 38 (o menor com vínculo também
-      informa o responsável e segue).
-    - **A lista mostra quem atende,** também em parceiros e na troca de terapeuta.
-    - **Nos testes,** os avisos à terapeuta de teste vão sempre para o número dela no simulador
-      (`5500900000088`), nunca a um WhatsApp de verdade, e aparecem com texto e botões. As vagas,
-      reservas e filas das faixas em conversas de teste contam só a terapeuta de teste e não se
-      misturam com as de verdade.
-    - Parceiros continua sem reserva, sem prazo e sem cobrança: vínculo, dados, horário e
-      coordenadora.
-
-40. **Presencial com a coordenadora** (22/12, Thainá; a proposta aprovada está em
-    `docs/presencial/proposta.md`). O caminho normal é o online; o presencial só aparece se a pessoa
-    pedir. A Sofia pergunta "pode ser online?" uma vez, junta os dias e abre a pendência; quem acha o
-    terapeuta e o horário na sede é a coordenadora, no painel. O horário só fica preso no [Serve], e
-    daí em diante vale a decisão 39. A Sofia deixa de procurar sozinha entre os terapeutas marcados
-    como presencial. Em parceiros, a coordenadora já marca o horário: quem só pode presencial vai
-    direto para ela. Muda o Fato 17 ("e costuma ter fila").
+39. **O horário continua depois do pagamento** (22/12, Thainá, a partir de um comentário do Alan). A
+    ordem com o horário e o terapeuta antes do pagamento ficou no ar por algumas horas (commit
+    ed126da) e saiu: mais passos até pagar, mais atrito e mais complexidade; e o que a Sofia
+    apresenta é a Allos, não um terapeuta. Volta tudo como estava antes, inclusive textos e pitch.
+    A migração 0005 fica, porque o banco já passou por ela; a tabela
+    `terapia_horarios_guardados` não é usada.
 
 ## Em aberto
 

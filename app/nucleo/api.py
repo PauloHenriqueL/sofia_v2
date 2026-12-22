@@ -39,8 +39,6 @@ Além das assinaturas da arquitetura:
   `parceiros_no_ar`); `fora_do_prompt(conversa) -> {"fatos": {números}, "<prompt>": [títulos]}`
   (os Fatos e as seções de prompt que a montagem tira para a conversa); e
   `para_a_identificacao(conversa) -> str | None` (uma linha a mais no estado da identificação).
-- A pendência que a coordenadora responde no painel (o presencial): `opcoes_da_pendencia` e
-  `responder_pendencia` chamam os ganchos de mesmo nome do fluxo da conversa.
 - `entrar_no_fluxo(conversa, fluxo, origem)`: a conversa passa ao fluxo sem a entrada dele (o fluxo
   segue de uma etapa sua, como a coordenadora faz em `colocar_na_etapa`).
 - Dentro de um turno do modelo, a troca de fluxo (`mudar_fluxo`) espera a fala do modelo sair
@@ -51,8 +49,7 @@ Além das assinaturas da arquitetura:
 """
 
 from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendamentos,
-                               hora_do_lembrete, lembrete_pode_sair, mandar_ao_responder,
-                               programar_retomada,
+                               hora_do_lembrete, lembrete_pode_sair, programar_retomada,
                                repetir_pergunta)
 from app.nucleo.chegada import MensagemRecebida, receber
 from app.nucleo.conversas import (Etapa, Fluxo, com_conversa, entrar_no_fluxo, marcar_estado,
@@ -65,8 +62,7 @@ from app.nucleo.modelos import Conversa, Mensagem, Pendencia
 from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
 from app.nucleo.porta_painel import (apagar_conversa, enviar_como_coordenadora, funil,
-                                     listar_conversas, obter_conversa, opcoes_da_pendencia,
-                                     responder_pendencia)
+                                     listar_conversas, obter_conversa)
 from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
@@ -86,8 +82,8 @@ __all__ = [
     "enviar_modelo_meta",
     "enviar_texto_fixo", "entrar_no_fluxo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
     "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",
-    "listar_textos", "mandar_ao_responder", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "numero_de_teste",
-    "obter_conversa", "opcoes_da_pendencia", "responder_pendencia",
+    "listar_textos", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "numero_de_teste",
+    "obter_conversa",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
     "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "usar_textos", "valor",

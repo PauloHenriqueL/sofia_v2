@@ -18,7 +18,7 @@ Regras das variáveis (`nucleo/especificacao.md`, Variáveis dos modelos): nenhu
 | Modelo | Texto | Variáveis | Botões | Quando sai |
 |---|---|---|---|---|
 | `vaga_aberta` | `faixas.vaga_aberta` | nome, faixa | [Quero começar] [Agora não dá] [Não preciso mais] | quando os casos livres cobrem a fila da faixa, para todos dela, das 9h às 21h |
-| `pagamento_recebido_horario` (a aprovar, decisão 39; o `pagamento_recebido`, com o texto antigo, fica sem uso) | `pagamento.recebido` | nome | [Vamos lá] | o pagamento cai com a janela fechada e a conversa ainda espera por ele |
+| `pagamento_recebido` | `pagamento.recebido` | nome | [Vamos lá] | o pagamento cai com a janela fechada e a conversa ainda espera por ele |
 | `pos_primeira_sessao` | `pos_sessao.paciente` | nome | [Tudo certo] [Teve, sim] | depois de "Aconteceu" ou do registro da sessão no Hamilton, uma vez; não sai quando a terapia é para outro adulto |
 | `sessenta_dias` | `sessenta.abertura` | nome | nenhum (a pessoa responde com o número) | no dia do contato dos 60 dias |
 | `sessenta_dias_lembrete` | `sessenta.lembrete` | nome | [Topo ajudar] [Prefiro não] | 3 dias depois, para quem não respondeu, uma vez |
@@ -29,12 +29,7 @@ Regras das variáveis (`nucleo/especificacao.md`, Variáveis dos modelos): nenhu
 
 | Modelo | Texto | Para quem | Variáveis | Botões | Quando sai |
 |---|---|---|---|---|---|
-| `confirmar_horario` (a aprovar, decisão 39) | `equipe.confirmar_horario` | o terapeuta | nome, paciente com a idade, dia, hora, primeira data | [Posso atender] [Não posso atender] | a pessoa escolhe o horário, antes de pagar |
-| `pode_chamar` (a aprovar, decisão 39) | `equipe.pode_chamar` | o terapeuta | nome, paciente, dia, hora, quem chamar, telefone, primeira data, quem chamar de novo (a Meta não aceita repetir a variável) | [Já entrei em contato] [Não posso atender] | o pagamento do horário reservado cai; até a aprovação, sai o `paciente_novo` |
-| `pode_chamar_em_conferencia` (a aprovar, decisão 39) | `equipe.pode_chamar_em_conferencia` | o terapeuta | as mesmas | os mesmos | o mesmo, com o pagamento em conferência; até a aprovação, sai o `paciente_novo_sem_pagamento` |
-| `paciente_menor_de_idade` (a aprovar, decisão 39) | `equipe.menor_de_idade` | o terapeuta | paciente, idade, responsável | nenhum | junto com o aviso de paciente novo, quando o paciente tem menos de 18 anos |
-| `horario_liberado` (a aprovar, decisão 39) | `equipe.horario_liberado` | o terapeuta | nome, paciente, dia, hora | nenhum | a pessoa não pagou no prazo ou escolheu outro horário |
-| `paciente_novo` | `equipe.paciente_novo` | o terapeuta | nome, paciente, dia, hora, primeira data, quem chamar, telefone | [Vou chamar] [Não posso atender] | o horário é marcado, com o pagamento confirmado |
+| `paciente_novo` | `equipe.paciente_novo` | o terapeuta | nome, paciente, dia, hora, primeira data, quem chamar, telefone | [Vou chamar] [Não posso atender] | junto com o horário reservado, com o pagamento confirmado |
 | `paciente_novo_sem_pagamento` | `equipe.paciente_novo`, sem "e já pagou a primeira mensalidade" | o terapeuta | as mesmas | as mesmas | com o pagamento em conferência, e na troca de terapeuta |
 | `paciente_novo_sem_resposta` | `equipe.paciente_novo_sem_resposta` | a coordenadora e o supervisor, juntos | nome, Ontem, terapeuta, paciente, horário reservado, ele | [Vou ver] | 24 horas sem toque no aviso de paciente novo |
 | `confirmacao_primeira_sessao` | `pos_sessao.confirmacao` | o terapeuta; depois o supervisor; depois a coordenadora | nome, paciente, terapeuta, data e hora | [Aconteceu] [Não aconteceu] [Foi remarcada] | 2 horas depois do horário marcado; 24 horas depois; 3 dias depois |

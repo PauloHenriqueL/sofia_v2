@@ -19,8 +19,7 @@ from app.nucleo import garantias, valores
 from app.nucleo.conversas import obter_ou_criar, sessao_de
 from app.nucleo.modelos import Agendamento, Conversa, Mensagem
 from app.nucleo.tempo import agora, dentro_do_horario, janela_aberta, proximo_inicio
-from app.nucleo.textos import (ConferenciaFalhou, conferir_botoes, conferir_envio,
-                               montar_modelo, texto)
+from app.nucleo.textos import ConferenciaFalhou, conferir_botoes, conferir_envio, texto
 from app.painel.api import notificar
 
 log = logging.getLogger(__name__)
@@ -31,9 +30,7 @@ MAX_BOTOES = 3
 DO_CHAMADO = {"conversa.na_coordenadora", "crise.pessoa", "coordenadora.chamado_janela_aberta"}
 # Avisos à equipe: saem também no modo lista, para quem não está na lista; e também as respostas
 # na conversa em modo equipe (o toque no aviso volta para cá pelo context.id).
-MODELOS_DA_EQUIPE = {"alerta_thaina", "confirmar_horario", "horario_liberado", "pode_chamar",
-                     "pode_chamar_em_conferencia", "paciente_menor_de_idade",
-                     "paciente_novo", "paciente_novo_sem_pagamento",
+MODELOS_DA_EQUIPE = {"alerta_thaina", "paciente_novo", "paciente_novo_sem_pagamento",
                      "confirmacao_primeira_sessao", "mensalidade_em_aberto"}
 TEXTO_DA_EQUIPE = "coordenadora.chamado_janela_aberta"
 # Os prompts do turno do modelo em curso: cada fala guarda os seus em `Mensagem.dados`, e o painel
@@ -154,16 +151,14 @@ async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[st
                              botoes: list[whatsapp.BotaoModelo] | None = None) -> bool:
     """Modelo da Meta. False se o modelo não está aprovado (decisão 17): nada sai. Fora do
     horário de envio (e sem `a_qualquer_hora`), fica agendado para o próximo início e devolve
-    True. `botoes`: os parâmetros dos botões do modelo (o final do link do `pix_do_mes`). No
-    simulador, nada vai à Meta: sai na hora, sem depender da aprovação, com o texto na tela."""
-    simulado = whatsapp.simulado(telefone)
-    if nome_modelo not in valores.valor("modelos_aprovados") and not simulado:
+    True. `botoes`: os parâmetros dos botões do modelo (o final do link do `pix_do_mes`)."""
+    if nome_modelo not in valores.valor("modelos_aprovados"):
         log.warning("modelo %s não aprovado: não saiu", nome_modelo)
         return False
     if nome_modelo not in MODELOS_DA_EQUIPE and _fora_da_lista(telefone):
         return False
     inicio, fim = valores.valor("horario_envio_inicio"), valores.valor("horario_envio_fim")
-    if not a_qualquer_hora and not simulado and not dentro_do_horario(agora(), inicio, fim):
+    if not a_qualquer_hora and not dentro_do_horario(agora(), inicio, fim):
         async with sessao() as s:
             s.add(Agendamento(tipo="modelo_meta", quando=proximo_inicio(agora(), inicio, fim),
                               dados={"telefone": telefone, "modelo": nome_modelo,
@@ -173,11 +168,10 @@ async def enviar_modelo_meta(telefone: str, nome_modelo: str, variaveis: list[st
         return True
     wamid = await whatsapp.enviar_modelo(telefone, nome_modelo, valores.valor("idioma_modelos"),
                                          variaveis, botoes)
-    na_tela, tocaveis = montar_modelo(nome_modelo, variaveis) if simulado else (None, None)
     async with sessao() as s:
         conversa = await obter_ou_criar(s, re.sub(r"\D", "", telefone))
         s.add(Mensagem(conversa_id=conversa.id, direcao="saida", autor="sofia", tipo="modelo",
-                       texto=na_tela, botoes=tocaveis, wamid=wamid, fora_do_modelo=simulado,
+                       texto=None, wamid=wamid,
                        dados={"modelo": nome_modelo, "variaveis": variaveis}))
         await s.commit()
     return True

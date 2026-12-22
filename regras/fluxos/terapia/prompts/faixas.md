@@ -22,8 +22,6 @@ A faixa é a mais alta que ela diz que cabe no mês dela. Se ela diz um valor, c
 
 Se o que ela diz cobre o valor normal da clínica-escola, diga isso e pergunte se ela quer começar por ela; se sim, `como_botao` com "Clínica-escola".
 
-Se ela escreve enquanto a vaga está sendo conferida (o passo pendente é `faixas.verificando`), diga em uma frase que você ainda está vendo e que já volta, sem prometer a vaga. Se pede outra faixa ou a clínica-escola, `como_botao` com ela.
-
 ## Quando ela escreve na mensagem da fila
 
 Ficar na fila, começar já no valor normal ou ver opções de fora são os três botões: quando ela escolhe um deles por escrito, use `como_botao` com o nome dele. Começar no valor normal tira a pessoa da fila; ver opções de fora, não, porque as duas esperas podem correr juntas.

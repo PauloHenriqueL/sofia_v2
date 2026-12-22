@@ -8,53 +8,27 @@ from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
 from app.db import sessao
-from app.fluxos.terapia import acompanhamento, avisos, estado, horario, pagamento
+from app.fluxos.terapia import acompanhamento, avisos, estado, horario
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.fluxos.terapia.avisos import digitos
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
 from app.nucleo import api as nucleo
 
-# O toque e o aviso que ele responde. O [Posso atender] de quem só respondeu depois do pagamento
-# cai no aviso de paciente novo, que já saiu.
-ANTES_E_DEPOIS = ("confirmar_horario", "paciente_novo")
-TOQUES = {"Posso atender": ANTES_E_DEPOIS, "Não posso atender": ANTES_E_DEPOIS,
-          "Vou chamar": "paciente_novo", "Já entrei em contato": "paciente_novo",
+# O toque e o aviso que ele responde.
+TOQUES = {"Vou chamar": "paciente_novo", "Não posso atender": "paciente_novo",
           "Aconteceu": "confirmacao", "Não aconteceu": "confirmacao",
           "Foi remarcada": "confirmacao", "Vou ver": "paciente_novo_sem_resposta",
           "Tô ciente": "mensalidade_em_aberto", "Já foi pago": "mensalidade_em_aberto"}
 
 
-async def aviso_aberto(telefone: str, tipo: str | tuple | None = None,
-                       tocado: AvisoEquipe | None = None) -> AvisoEquipe | None:
-    """O aviso mais recente, ainda aberto, para quem escreve; com `tocado`, só o do mesmo paciente
-    no mesmo horário."""
+async def aviso_aberto(telefone: str, tipo: str | None = None) -> AvisoEquipe | None:
+    """O aviso mais recente, ainda aberto, para quem escreve."""
     async with sessao() as s:
         filtros = [AvisoEquipe.telefone == digitos(telefone), AvisoEquipe.aberto.is_(True)]
         if tipo:
-            filtros.append(AvisoEquipe.tipo.in_([tipo] if isinstance(tipo, str) else tipo))
-        if tocado:
-            filtros += [AvisoEquipe.conversa_id == tocado.conversa_id,
-                        AvisoEquipe.dados["vaga"] == tocado.dados["vaga"]]
+            filtros.append(AvisoEquipe.tipo == tipo)
         return await s.scalar(select(AvisoEquipe).where(*filtros)
                               .order_by(AvisoEquipe.criado_em.desc()).limit(1))
-
-
-async def aviso_do_toque(conversa) -> AvisoEquipe | None:
-    """O aviso, aberto ou não, da mensagem em que o terapeuta tocou, pela referência que a Meta
-    manda (`resposta_a`)."""
-    async with sessao() as s:
-        ultima = await s.scalar(select(nucleo.Mensagem.dados).where(
-            nucleo.Mensagem.conversa_id == conversa.id, nucleo.Mensagem.direcao == "entrada")
-            .order_by(nucleo.Mensagem.id.desc()).limit(1))
-        if not (ultima or {}).get("resposta_a"):
-            return None
-        tocada = await s.scalar(select(nucleo.Mensagem.dados).where(
-            nucleo.Mensagem.wamid == ultima["resposta_a"]))
-        if not (tocada or {}).get("variaveis"):
-            return None
-        return await s.scalar(select(AvisoEquipe).where(
-            AvisoEquipe.dados["variaveis"] == tocada["variaveis"])
-            .order_by(AvisoEquipe.id.desc()).limit(1))
 
 
 async def avisos_de(telefone: str) -> list[AvisoEquipe]:
@@ -72,30 +46,15 @@ async def cancelar_do_paciente(conversa_id: int, tipo: str) -> None:
 
 async def ao_tocar(conversa, botao: str) -> bool:
     await avisos.atualizar(conversa.telefone, conversa)
-    aviso = await aviso_aberto(conversa.telefone, TOQUES.get(botao),
-                               await aviso_do_toque(conversa))
+    aviso = await aviso_aberto(conversa.telefone, TOQUES.get(botao))
     if aviso is None:
         return False
     nome_paciente = aviso.dados.get("paciente_nome", "o paciente")
-    if aviso.tipo == "confirmar_horario" and botao == "Posso atender":
-        quem = aviso.dados["quem"]
-        await enviar_texto_fixo(conversa, "equipe.posso_atender", {
-            "quem chamar": f"{quem}," if "," in quem else quem,
-            "telefone": aviso.dados["telefone"]})
-    elif aviso.tipo == "confirmar_horario" and botao == "Não posso atender":
-        await avisos.fechar(aviso.chave, conversa)
-        async with estado.conversa_por_id(aviso.conversa_id) as paciente:
-            pago = await pagamento.terapeuta_nao_pode(paciente, aviso.dados["vaga"])
-        if pago:  # o pagamento acabou de marcar este horário: vale o aviso de paciente novo
-            return await ao_tocar(conversa, botao)
-        await enviar_texto_fixo(conversa, "equipe.nao_posso_neste_horario")
-    elif botao in ("Vou chamar", "Posso atender", "Já entrei em contato"):
+    if botao == "Vou chamar":
         await avisos.fechar(aviso.chave, conversa)
         await nucleo.fechar_pendencia(aviso.chave)
         await cancelar_do_paciente(aviso.conversa_id, "paciente_novo_sem_resposta")
-        await enviar_texto_fixo(conversa, "equipe.ja_entrei_em_contato"
-                                if botao == "Já entrei em contato" else "equipe.vou_chamar",
-                                {"paciente": nome_paciente})
+        await enviar_texto_fixo(conversa, "equipe.vou_chamar", {"paciente": nome_paciente})
     elif botao == "Não posso atender":
         await avisos.fechar(aviso.chave, conversa)
         await nucleo.fechar_pendencia(aviso.chave)
@@ -137,7 +96,7 @@ async def paciente_novo_sem_resposta(conversa, dados: dict) -> None:
         return
     h = estado.de(conversa)["horario"]
     await nucleo.chamar_coordenadora(conversa, "paciente_novo_sem_resposta", marcadores={
-        "terapeuta": horario.marcador_do_terapeuta(h),
+        "terapeuta": f"{'a' if h['genero'] == 'F' else 'o'} {h['nome']}",
         "paciente_id": aviso.dados.get("paciente"),
         "terapeuta_id": aviso.dados.get("terapeuta")})
 

@@ -22,18 +22,15 @@ Tudo no fuso de São Paulo (America/Sao_Paulo). "Janela" é a de 24 horas do Wha
 | Retomadas da decisão | Primeira: 40 minutos depois da última mensagem da pessoa, a qualquer hora. Segunda: 23 horas depois; entre 22h e 6h, às 18h. Se ela responder, a pendente cai; se voltar a ficar em silêncio na mesma etapa, as que faltam contam da nova mensagem | terapia, Etapa 6 |
 | Lembrete das objeções | Um só, no horário da segunda retomada | terapia, Etapa 7 |
 | Lembrete do caminho do valor | Um só, no horário da segunda retomada | terapia, Etapa 8 |
-| Verificação da faixa | Resposta 5 minutos depois de [R$ 200 por mês] ou [R$ 150 por mês]; uma por vez: pedir a mesma faixa não recomeça, e pedir outra, ou a clínica, cancela | terapia, Etapa 8 |
-| Reserva da faixa | Até as 21h do dia seguinte ao "Tem vaga, sim!" ou ao aviso de vaga aberta; escolhido o horário, até o mesmo prazo dele, e sai junto quando ele vence sem pagamento; o link da faixa vence junto; cada reserva aberta desconta dos casos livres até vencer | terapia, Etapas 8 e 9 |
+| Verificação da faixa | Resposta 5 minutos depois de [R$ 200 por mês] ou [R$ 150 por mês] | terapia, Etapa 8 |
+| Reserva da faixa | Até as 21h do dia seguinte ao "Tem vaga, sim!" ou ao aviso de vaga aberta; o link da faixa vence junto; cada reserva aberta desconta dos casos livres até vencer | terapia, Etapas 8 e 9 |
 | Aviso de vaga aberta | Só entre 9h e 21h; quem responde até as 21h do dia seguinte tem a vaga | terapia, Etapa 8 |
-| Horário reservado até o pagamento | Até o fim do dia seguinte à escolha; escolher de novo o mesmo horário não renova. Vencido: o horário é solto, `equipe.horario_liberado` ao terapeuta e pendência no painel; à pessoa, nada | terapia, Etapa 9 |
-| Espera do pagamento | 15 minutos depois da última mensagem, com o horário reservado e sem pagar: a forma, o CPF ou o link, uma vez por reserva | terapia, Etapa 9 |
-| Conferência do pagamento | Com o link enviado: de minuto em minuto na primeira hora, a cada 15 minutos até dois dias, de hora em hora até uma semana | terapia, Etapa 9 |
-| Lembrete do pagamento | Um só, 23 horas depois da última mensagem (entre 22h e 6h, às 18h), no máximo às 18h do dia em que a reserva vence | terapia, Etapa 9 |
+| Lembrete do pagamento | Um só, 23 horas depois da última mensagem (entre 22h e 6h, às 18h); nas faixas, no máximo às 18h do dia em que a reserva vence | terapia, Etapa 9 |
 | Valor que a pessoa viu | Vale para ela por 60 dias depois do primeiro preço mostrado | terapia, O que o código garante |
 | Quem só pode começar mais tarde, antes de pagar | Com a data a mais de duas semanas, a escolha não cobra: a Sofia combina o dia de chamá-la, perto da data. O desvio acontece uma vez só por venda; a escolha seguinte vai direto ao pagamento ou à conferência da vaga | terapia, Etapa 9 |
-| Parou nos dados ou no horário | Lembrete dentro das 24 horas (regra das 23 horas). De quem já pagou, sem resposta até 24 horas depois do lembrete, pendência da coordenadora. Com a janela fechada, as 24 horas contam do `pagamento_recebido_horario` | terapia, Etapa 11 |
+| Pagou e não terminou | Lembrete dentro das 24 horas (regra das 23 horas); sem resposta até 24 horas depois do lembrete, pendência da coordenadora. Com a janela fechada, as 24 horas contam do `pagamento_recebido` | terapia, Etapa 11 |
 | Pagou e só pode começar mais tarde (data a mais de duas semanas), antes da marcação | O modelo marca a chamada uma semana antes da data (`programar_retomada`), ou no dia que a pessoa pedir; a lista de horários não mostra data antes da data de começo | terapia, Etapa 11 |
-| Aviso de paciente novo (`equipe.pode_chamar` ou `equipe.paciente_novo`) | O terapeuta tem 24 horas para tocar no aviso; sem toque, `equipe.paciente_novo_sem_resposta` para a coordenadora e o supervisor. {{Ontem}}: "Ontem" quando o modelo sai 24 horas depois do aviso; se a janela das 9h às 21h o empurrou para a manhã seguinte, o dia do aviso ("Na segunda-feira") | terapia, Etapa 11; textos |
+| Aviso de paciente novo | O terapeuta tem 24 horas para tocar no aviso; sem toque, `equipe.paciente_novo_sem_resposta` para a coordenadora e o supervisor. {{Ontem}}: "Ontem" quando o modelo sai 24 horas depois do aviso; se a janela das 9h às 21h o empurrou para a manhã seguinte, o dia do aviso ("Na segunda-feira") | terapia, Etapa 11; textos |
 | [Não posso atender] ou troca antes da primeira sessão | Libera o horário reservado na hora; caem a confirmação e as pendências dele | terapia, Etapa 11 |
 
 ## Depois da venda

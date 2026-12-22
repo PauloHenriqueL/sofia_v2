@@ -35,20 +35,7 @@
   </div>
   <div class="pend__acoes">
     {% if p.conversa_id %}<a class="ligacao" href="/painel/conversas/{{ p.conversa_id }}">{{ icone("conversas") }}Abrir a conversa</a>{% endif %}
-    {% if p.id in horarios %}
-    {% if horarios[p.id] is none %}<p class="nota" role="status">Não deu para carregar os horários do Hamilton. Atualize a página daqui a pouco.</p>
-    {% elif not horarios[p.id] %}<p class="nota">Nenhum horário livre no Hamilton agora.</p>
-    {% else %}
-    <form class="resolver" method="post" action="/painel/pendencias/{{ p.id }}/presencial">
-      <select class="entrada" name="horario" aria-label="Terapeuta, dia e hora" required>
-        <option value="">Terapeuta, dia e hora</option>
-        {% for valor, rotulo in horarios[p.id] %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
-      </select>
-      <button class="botao">{{ icone("enviar") }}Enviar</button>
-    </form>
-    {% endif %}
-    <form method="post" action="/painel/pendencias/{{ p.id }}/presencial"><button class="botao botao--linha">Não achei</button></form>
-    {% elif p.aberta %}
+    {% if p.aberta %}
     <form class="resolver" method="post" action="/painel/pendencias/{{ p.id }}/resolver">
       <input class="entrada" name="nota" placeholder="Nota: o que foi feito" aria-label="Nota" required maxlength="255">
       <button class="botao botao--linha">{{ icone("check") }}Resolver</button>
