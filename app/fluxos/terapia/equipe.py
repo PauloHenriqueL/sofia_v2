@@ -152,7 +152,7 @@ async def confirmar_sessao(conversa, dados: dict) -> None:
             "data e hora": f"{quando.strftime('%d/%m')}, às {horario.hora(quando.strftime('%H:%M'))}",
             "paciente_id": t["paciente_id"], "terapeuta_id": t["horario"]["terapeuta"]})
         return
-    contatos = await horario.contatos_do_terapeuta(t["horario"]["terapeuta"])
+    contatos = await horario.contatos_do_terapeuta(conversa, t["horario"]["terapeuta"])
     contato = contatos and (contatos.terapeuta if nivel == "terapeuta" else contatos.supervisor)
     quando = datetime.fromisoformat(dados["quando"])
     if contato and contato.whatsapp:
@@ -237,10 +237,10 @@ async def resposta_confirmacao(conversa, situacao: str, nova_data: str | None,
 
 
 async def resolver_pendencia(conversa, resumo: str, fecha: bool) -> dict:
-    avisos = await avisos_de(conversa.telefone)
-    if not avisos:
+    abertos = await avisos_de(conversa.telefone)
+    if not abertos:
         return {"erro": "não há pendência aberta para quem escreve"}
-    aviso = avisos[-1]
+    aviso = abertos[-1]
     if fecha:
         await avisos.fechar(aviso.chave, conversa)
         await nucleo.fechar_pendencia(aviso.chave)

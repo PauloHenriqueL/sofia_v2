@@ -39,6 +39,7 @@ SEMENTES: dict[str, object] = {
     # Fluxo de parceiros (decisão 38): desligado, só o simulador e os números de teste entram nele;
     # quem chega de verdade por parceiro vai para a coordenadora, como antes.
     "parceiros_no_ar": False,
+    "neuro_no_ar": False,  # o mesmo, para o fluxo da neuro (decisão 41)
     # Horário de envio das mensagens que a Sofia inicia.
     "horario_envio_inicio": 9,
     "horario_envio_fim": 21,

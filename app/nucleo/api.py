@@ -39,6 +39,9 @@ Além das assinaturas da arquitetura:
   `parceiros_no_ar`); `fora_do_prompt(conversa) -> {"fatos": {números}, "<prompt>": [títulos]}`
   (os Fatos e as seções de prompt que a montagem tira para a conversa); e
   `para_a_identificacao(conversa) -> str | None` (uma linha a mais no estado da identificação).
+- Os atalhos do simulador, também opcionais no `Fluxo`: `atalhos(conversa) -> [Atalho(chave, rotulo,
+  impedimento, nota)]`, os passos que no atendimento real vêm de fora, e `usar_atalho(conversa,
+  chave)`. O painel os lê por `atalhos(conversa)` e os roda por `usar_atalho(telefone, chave)`.
 - A pendência que a coordenadora responde no painel (o presencial): `opcoes_da_pendencia` e
   `responder_pendencia` chamam os ganchos de mesmo nome do fluxo da conversa.
 - `entrar_no_fluxo(conversa, fluxo, origem)`: a conversa passa ao fluxo sem a entrada dele (o fluxo
@@ -55,7 +58,7 @@ from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendam
                                programar_retomada,
                                repetir_pergunta)
 from app.nucleo.chegada import MensagemRecebida, receber
-from app.nucleo.conversas import (Etapa, Fluxo, com_conversa, entrar_no_fluxo, marcar_estado,
+from app.nucleo.conversas import (Atalho, Etapa, Fluxo, com_conversa, entrar_no_fluxo, marcar_estado,
                                   mudar_etapa, mudar_fluxo, registrar_evento, registrar_fluxo)
 from app.nucleo.coordenadora import (Destino, acionar_crise, assumir, chamar_coordenadora,
                                      colocar_na_etapa, destinos, devolver)
@@ -64,9 +67,9 @@ from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
 from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
-from app.nucleo.porta_painel import (POR_PAGINA, apagar_conversa, enviar_como_coordenadora, funil,
-                                     listar_conversas, obter_conversa, opcoes_da_pendencia,
-                                     responder_pendencia, ultimas_mensagens)
+from app.nucleo.porta_painel import (POR_PAGINA, apagar_conversa, atalhos, enviar_como_coordenadora,
+                                     funil, listar_conversas, obter_conversa, opcoes_da_pendencia,
+                                     responder_pendencia, ultimas_mensagens, usar_atalho)
 from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
@@ -76,10 +79,10 @@ from app.nucleo.textos_novos import (criar_texto_novo, etapas_de_texto_novo, mud
 from app.nucleo.valores import ValorInvalido, ler_valores, numero_de_teste, salvar_valor, valor
 
 __all__ = [
-    "Conversa", "ConferenciaFalhou", "Destino", "Etapa", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
+    "Atalho", "Conversa", "ConferenciaFalhou", "Destino", "Etapa", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
     "POR_PAGINA", "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
     "abrir_pendencia", "acionar_crise", "apagar_conversa", "agendar", "agendar_lembrete_geral", "agora",
-    "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
+    "argumentos", "assumir", "atalhos", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
     "criar_texto_novo", "etapas_de_texto_novo", "mudar_texto_novo", "textos_novos_da_etapa",
     "destinos", "devolver",
     "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
@@ -90,5 +93,5 @@ __all__ = [
     "obter_conversa", "opcoes_da_pendencia", "responder_pendencia",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
-    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "ultimas_mensagens", "usar_textos", "valor",
+    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "ultimas_mensagens", "usar_atalho", "usar_textos", "valor",
 ]

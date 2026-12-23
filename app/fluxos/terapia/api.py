@@ -4,8 +4,8 @@ modo equipe (`regras/fluxos/terapia/`)."""
 from datetime import date, datetime, time
 
 from app.fluxos import ficha
-from app.fluxos.terapia import (acompanhamento, avisos, equipe, estado, faixas, fora, horario, mensalidades, paciente,
-                                pagamento, presencial, venda)
+from app.fluxos.terapia import (acompanhamento, atalhos, avisos, equipe, estado, faixas, fora, horario,
+                                mensalidades, paciente, pagamento, presencial, venda)
 from app.fluxos.terapia import ferramentas as f
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -623,6 +623,14 @@ class Terapia:
     async def responder_pendencia(self, conversa, chave: str, opcao: str | None,
                                   usuario: str) -> None:
         await presencial.responder(conversa, chave, opcao, usuario)
+
+    # ------------------------------------------------------------ os atalhos do simulador
+
+    def atalhos(self, conversa) -> list[nucleo.Atalho]:
+        return atalhos.lista(conversa)
+
+    async def usar_atalho(self, conversa, chave: str) -> None:
+        await atalhos.usar(conversa, chave)
 
     # ------------------------------------------------------------ relógios
 

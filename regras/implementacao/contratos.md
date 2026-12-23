@@ -122,7 +122,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 ### Neuro e parceiros
 
-Neuro: `chamar_coordenadora` (com `neuro_reuniao`), `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou ou recusou); o prompt é escrito pela equipe (`fluxos/neuro/`). Parceiros: `registrar_vinculo` (com o parceiro), `seguir_sem_beneficio`, `mudar_caminho` (com `outro_servico`) e as das etapas da terapia que o fluxo usa, sem as de pagamento e de preço, com `enviar_valores` mandando `parceiros.valor_paga_tudo` ou `parceiros.valor_desconto_em_folha`, pelo modelo de pagamento da ficha (`fluxos/parceiros/ficha.md`; decisão 38).
+Neuro: `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou, recusou ou voltou a perguntar o próximo passo), com o nome e a idade de quem vai fazer a avaliação e a fala da Sofia: em aceitou e voltou, manda a fala e faz o chamado `neuro_reuniao`; faltando o nome ou a idade, devolve o que falta (`fluxos/neuro/`; decisão 41). Parceiros: `registrar_vinculo` (com o parceiro), `seguir_sem_beneficio`, `mudar_caminho` (com `outro_servico`) e as das etapas da terapia que o fluxo usa, sem as de pagamento e de preço, com `enviar_valores` mandando `parceiros.valor_paga_tudo` ou `parceiros.valor_desconto_em_folha`, pelo modelo de pagamento da ficha (`fluxos/parceiros/ficha.md`; decisão 38).
 
 ---
 

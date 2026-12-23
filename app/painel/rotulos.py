@@ -298,6 +298,8 @@ ROTULOS = {
     "frase_google_ativa": ("Frase do Google", None),
     "frase_videos_ativa": ("Frase dos vídeos", None),
     "frase_fila_ativa": ("Frase da fila (“costuma andar bem rápido”)", None),
+    "parceiros_no_ar": ("Fluxo de parceiros no ar", None),
+    "neuro_no_ar": ("Fluxo da neuro no ar", None),
     "numeros_teste": ("Números de teste", "um por linha, só dígitos com 55"),
     "terapeuta_teste": ("Terapeuta de teste", "id no Hamilton"),
     "sinais_crise": ("Sinais de crise", "uma expressão por linha"),
@@ -315,6 +317,10 @@ AJUDAS = {
                       "lista ligado, só estes números falam com a Sofia nova."),
     "sinais_crise": "Mensagem com uma destas expressões tem o mesmo efeito da crise.",
     "frase_fila_ativa": "Desligada, a mensagem da fila sai sem a frase.",
+    "parceiros_no_ar": ("Desligado, só o simulador e os números de teste entram no fluxo; as outras "
+                        "pessoas vão para a coordenadora."),
+    "neuro_no_ar": ("Desligado, só o simulador e os números de teste entram no fluxo; as outras "
+                    "pessoas vão para a coordenadora da clínica."),
     "modelos_aprovados": "O que depende de um modelo fora desta lista não sai.",
 }
 

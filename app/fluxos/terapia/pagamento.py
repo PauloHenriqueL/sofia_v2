@@ -254,7 +254,6 @@ async def confirmar(conversa) -> None:
     coordenadora é avisada na hora, porque a pessoa pagou e não tem como saber."""
     t = estado.de(conversa)
     t["pagamento"]["confirmado"] = True
-    t["passo"] = None
     estado.salvar(conversa)
     await faixas.sair(conversa.id)
     for tipo in ("lembrete_pagamento", "espera_pagamento"):
@@ -262,6 +261,8 @@ async def confirmar(conversa) -> None:
     await nucleo.registrar_evento(conversa, "pagamento", {"forma": t["pagamento"]["forma"]})
     if t.get("comprovante_em_conferencia"):
         return
+    t["passo"] = None
+    estado.salvar(conversa)
     if estado.janela_aberta(conversa) or presencial.de(t).get("escolhido"):
         await seguir(conversa, recebido=True)
         return

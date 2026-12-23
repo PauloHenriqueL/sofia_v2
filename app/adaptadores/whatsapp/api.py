@@ -26,7 +26,13 @@ MAX_TITULO_OPCAO = 24
 MAX_VARIAVEL = 1024
 JANELA_FECHADA = 131047      # código da Meta: mais de 24 h desde a última mensagem da pessoa
 PREFIXO_SIMULADOR = "5500"
-TERAPEUTA_NO_SIMULADOR = "5500900000088"  # o número da terapeuta de teste, para os avisos a ela
+# Os números da equipe no simulador: os avisos de uma conversa simulada vão para eles.
+TERAPEUTA_NO_SIMULADOR = "5500900000088"
+COORDENADORA_NO_SIMULADOR = "5500900000001"
+COORDENADORA_NEURO_NO_SIMULADOR = "5500900000002"
+EQUIPE_NO_SIMULADOR = {TERAPEUTA_NO_SIMULADOR: "Terapeuta de teste",
+                       COORDENADORA_NO_SIMULADOR: "Coordenadora de teste",
+                       COORDENADORA_NEURO_NO_SIMULADOR: "Coordenadora da neuro de teste"}
 
 _cliente = httpx.AsyncClient(timeout=30)
 

@@ -33,7 +33,7 @@ fluxos/terapia/             venda, paciente, equipe, acompanhamento, mensalidade
                             equipe (escritos, a revisar na implementação)
 
 fluxos/neuro/               avaliação neuropsicológica
-  ficha.md, especificacao.md, textos-fixos.md, prompts/neuro.md (a equipe escreve)
+  ficha.md, especificacao.md, textos-fixos.md, prompts/neuro.md
 
 fluxos/parceiros/           prefeituras e empresas que pagam o atendimento de quem tem vínculo
   ficha.md, especificacao.md

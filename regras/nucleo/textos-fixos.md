@@ -91,6 +91,12 @@ O {{trecho}} é a mensagem que motivou a crise, numa linha só, cortada no taman
 
 > Aqui é a Sofia, da Allos. {{quem}} {{motivo}}. A conversa está no painel.
 
+### `coordenadora.chamado_modelo`
+
+**Quando:** no lugar de `coordenadora.chamado`, quando a janela com a coordenadora está fechada (decisão A33). É o corpo aprovado na Meta (`docs/modelos-meta-conta.md`), que a Meta manda; aqui, ele serve para o simulador mostrar a mensagem. Mudar este texto não muda o da Meta. **Modelo da Meta:** `alerta_thaina`.
+
+> Atenção: paciente {{quem}} precisa da sua atenção no painel da Sofia. Motivo: {{motivo}}. Acesse para responder.
+
 ---
 
 ## 5. Lembrete das primeiras etapas

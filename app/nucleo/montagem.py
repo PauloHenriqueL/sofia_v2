@@ -5,6 +5,7 @@ ferramentas, a decisão 5 e a barreira do valor em reais."""
 import json
 import logging
 import re
+from contextvars import ContextVar
 from datetime import date
 from functools import lru_cache
 
@@ -51,6 +52,10 @@ VAZIA = '{"mensagens": []}'
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
             REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
             TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
+
+
+# Dentro da abertura de um fluxo pela fala do modelo (`_abrir_pelo_modelo`).
+_abrindo: ContextVar[bool] = ContextVar("abrindo", default=False)
 
 
 class SemResposta(Exception):
@@ -276,6 +281,9 @@ async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
         await programar_retomada(conversa, args.get("quando", "amanha"), data)
         return {"ok": True}
     if nome == "mudar_caminho":
+        if args["outro_servico"] == conversa.fluxo and not args.get("parceiro") \
+                and atende(conversa.fluxo, conversa):
+            return {"erro": "a conversa já está nesse serviço: responda à pessoa daqui"}
         if args.get("parceiro"):
             conversa.estado.setdefault("nucleo", {}).setdefault("identificacao", {})[
                 "parceiro"] = args["parceiro"]
@@ -378,6 +386,12 @@ async def _enviadas(conversa: Conversa, antes: int) -> list[str]:
         .order_by(Mensagem.id).offset(antes))).all())
 
 
+def _tirar_apresentacao(resposta: dict) -> None:
+    for m in resposta["mensagens"]:
+        if m["tipo"] == "fala":
+            m["texto"] = _APRESENTACAO.sub("", m["texto"])
+
+
 async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
     """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
     o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
@@ -385,6 +399,8 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
     texto novo, o núcleo), e a fala, pelas garantias. Da fala não sai a frase que repete um texto
     da mesma resposta (a pergunta com os botões sai inteira), nem a que uma ferramenta já mandou
     neste turno."""
+    if antes and _abrindo.get():
+        _tirar_apresentacao(resposta)
     procura = resposta.get("o_que_procura")
     if procura == SEM_PROCURA and await saidas(conversa) == antes:
         await enviar_texto_fixo(conversa, OPCOES if antes else ABERTURA)
@@ -445,11 +461,27 @@ async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], ante
         final = await openai.responder(mensagens, [], formato=_formato(
             False, tuple(fixos + textos_novos_da_etapa(conversa)), bool(botoes)))
         resposta = json.loads(final.texto or VAZIA)
-        for m in resposta["mensagens"]:
-            if antes and m["tipo"] == "fala":  # ela já se apresentou
-                m["texto"] = _APRESENTACAO.sub("", m["texto"])
+        if antes:
+            _tirar_apresentacao(resposta)
         await _enviar(conversa, resposta, antes)
+    enviadas = await saidas(conversa)
     await mudar_fluxo(conversa, pedido["fluxo"], pedido["origem"])
+    await _abrir_pelo_modelo(conversa, enviadas)
+
+
+async def _abrir_pelo_modelo(conversa: Conversa, enviadas: int) -> None:
+    """O fluxo que entra sem mandar nada (a neuro, que não tem texto de abertura) começa pela fala
+    do modelo, já com o prompt dele: a pessoa não fica sem resposta. Uma vez por turno: se a
+    abertura também não disser nada, `SemResposta`."""
+    if conversa.com_coordenadora or await saidas(conversa) > enviadas:
+        return
+    if _abrindo.get():
+        raise SemResposta(f"conversa {conversa.id}")
+    marca = _abrindo.set(True)
+    try:
+        await responder(conversa)
+    finally:
+        _abrindo.reset(marca)
 
 
 async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
@@ -483,6 +515,7 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
                 return
             if conversa.fluxo != fluxo_antes or conversa.com_coordenadora \
                     or conversa.motivo_coordenadora == "crise":
+                await _abrir_pelo_modelo(conversa, antes)
                 return
             continue
         if r.texto and garantias.tem_valor(r.texto) and not refez:

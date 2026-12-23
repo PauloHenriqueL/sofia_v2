@@ -3,8 +3,7 @@
 {% block classe_corpo %}tela-conversa{% endblock %}
 {% macro acoes() %}
 <div class="acoes">
-  <a class="botao botao--linha" href="?telefone={{ telefone_terapeuta }}">Abrir como terapeuta de teste</a>
-  <a class="botao botao--linha" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Nova conversa</a>
+  <a class="botao botao--linha" href="/painel/simulador?telefone={{ novo_telefone }}">{{ icone("mais") }}Nova conversa</a>
   {% if conversa %}<button class="botao botao--linha" form="recomecar">{{ icone("recomecar") }}Recomeçar conversa</button>{% endif %}
 </div>
 {% endmacro %}
@@ -12,7 +11,7 @@
 <header class="cabeca">
   <div>
     <a class="voltar" href="/painel/simulador">{{ icone("voltar") }}<span>Todas as conversas</span></a>
-    <h1>{% if telefone == telefone_terapeuta %}Terapeuta de teste{% elif conversa %}{{ conversa.nome or "Sem nome ainda" }}{% else %}Nova conversa{% endif %}</h1>
+    <h1>{% if telefone in equipe_simulador %}{{ equipe_simulador[telefone] }}{% elif conversa %}{{ conversa.nome or "Sem nome ainda" }}{% else %}Nova conversa{% endif %}</h1>
     <p class="mono">{{ telefone | telefone }}</p>
   </div>
   {{ acoes() }}
@@ -28,7 +27,7 @@
     <div class="dialogo__cabeca"><h2 id="opcoes-simulador-titulo">Opções e estado</h2></div>
     <div class="dialogo__corpo">
       {{ acoes() }}
-      {% include "_estado_simulador.html" %}
+      <div class="estado-simulador" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</div>
     </div>
     <div class="dialogo__pe"><button type="button" class="botao botao--linha" data-fechar>Fechar</button></div>
   </div>
@@ -43,6 +42,6 @@
       <button class="botao">{{ icone("enviar") }}<span>Enviar</span></button>
     </form>
   </section>
-  <aside class="simulador__lado" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</aside>
+  <aside class="simulador__lado estado-simulador" data-atualizar="/painel/simulador/estado?telefone={{ telefone }}">{% include "_estado_simulador.html" %}</aside>
 </div>
 {% endblock %}

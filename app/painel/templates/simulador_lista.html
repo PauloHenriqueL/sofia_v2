@@ -8,7 +8,6 @@
     <p>Abra uma conversa para continuar de onde parou, ou comece outra. Nada sai para o WhatsApp e a marcação é só com a terapeuta de teste. Use só dados fictícios.</p>
   </div>
   <div class="acoes">
-    <a class="botao botao--linha" href="?telefone={{ telefone_terapeuta }}">Abrir como terapeuta de teste</a>
     <a class="botao" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Nova conversa</a>
   </div>
 </header>
@@ -17,14 +16,18 @@
     <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou telefone" aria-label="Buscar">
   </label>
 </form>
+<nav class="pontas-lista" aria-labelledby="pontas-titulo">
+  <span id="pontas-titulo">Ver o que a equipe recebe:</span>
+  {% for numero, nome in equipe_simulador.items() %}<a class="ligacao" href="?telefone={{ numero }}">{{ nome }}</a>{% endfor %}
+</nav>
 <div class="registro">
   {% if lista %}
   <div class="reg reg--cab" aria-hidden="true"><span>Última</span><span>Pessoa</span><span>Última mensagem</span><span>Modo · fluxo · etapa</span><span class="reg__fone">Telefone</span></div>
   {% for c in lista %}
   {% set m = ultimas.get(c.id) %}
   <a class="reg" href="?telefone={{ c.telefone }}">
-    <time>{{ c.ultima_mensagem | quando }}</time>
-    <strong>{% if c.telefone == telefone_terapeuta %}Terapeuta de teste{% else %}{{ c.nome or "Sem nome ainda" }}{% endif %}</strong>
+    <time>{{ (m.criada_em if m else None) | quando }}</time>
+    <strong>{{ equipe_simulador.get(c.telefone) or c.nome or "Sem nome ainda" }}</strong>
     <span class="reg__trecho">{% if m %}{{ {"sofia": "Sofia: ", "coordenadora": "Coordenadora: "}.get(m.autor, "") }}{{ m.texto or tipos.get(m.tipo, m.tipo) }}{% endif %}</span>
     <span class="reg__etapa">{{ modos.get(c.modo, c.modo) }}{% if c.fluxo %} · {{ c | fluxo }}{% endif %}{% if c.etapa %} · {{ c | etapa }}{% endif %}{% if c.com_coordenadora %} <span class="sinal">{{ motivos.get(c.motivo_coordenadora, "Com a coordenadora") }}</span>{% endif %}</span>
     <span class="reg__fone">{{ c.telefone | telefone }}</span>

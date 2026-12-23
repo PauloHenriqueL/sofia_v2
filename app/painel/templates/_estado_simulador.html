@@ -1,4 +1,23 @@
 {% from "_icones.html" import icone %}
+{% set passos = atalhos(conversa) if conversa else [] %}
+{% if passos %}
+<h2 class="faixa">Adiantar o atendimento</h2>
+<form class="atalhos" method="post" action="/painel/simulador/atalho" data-uma-vez>
+  <input type="hidden" name="telefone" value="{{ telefone }}">
+  {% for a in passos %}
+  <div>
+    <button class="botao botao--linha" name="chave" value="{{ a.chave }}"{% if a.impedimento %} disabled{% endif %}>{{ a.rotulo }}</button>
+    {% if a.impedimento or a.nota %}<p class="nota">{{ a.impedimento or a.nota }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</form>
+{% endif %}
+<h2 class="faixa">Ver o que a equipe recebe</h2>
+<ul class="pontas">
+  {% for numero, nome in equipe_simulador.items() %}
+  <li><a href="/painel/simulador?telefone={{ numero }}"{% if numero == telefone %} aria-current="page"{% endif %}>{{ nome }}{{ icone("seta") }}</a></li>
+  {% endfor %}
+</ul>
 <h2 class="faixa">No banco</h2>
 {% if conversa %}
 <dl class="celulas">{% for rotulo, valor in estado_nucleo %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}</dl>

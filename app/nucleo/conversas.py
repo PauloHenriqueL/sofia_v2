@@ -33,6 +33,15 @@ class Etapa(NamedTuple):
     fala: bool               # a entrada manda mensagem na hora
 
 
+class Atalho(NamedTuple):
+    """Um passo que no atendimento real vem de fora (o pagamento, a sessão, o tempo), para o
+    simulador do painel."""
+    chave: str
+    rotulo: str
+    impedimento: str | None  # o que falta, para quem testa ler; None = pode
+    nota: str | None = None  # o que quem testa precisa saber antes de usar
+
+
 class Fluxo(Protocol):
     nome: str
 

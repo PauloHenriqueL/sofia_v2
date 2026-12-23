@@ -157,9 +157,10 @@ async def _falha(conversa: Conversa) -> None:
 
 async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None:
     nucleo = conversa.estado.setdefault("nucleo", {})
-    if nucleo.get("robo"):
+    simulada = whatsapp.simulado(conversa.telefone)  # quem testa escreve depressa: sem a trava
+    if nucleo.get("robo") and not simulada:
         return
-    if await _parece_robo(conversa):
+    if not simulada and await _parece_robo(conversa):
         nucleo["robo"] = True
         log.warning("conversa %s: travada como robô", conversa.id)
         await notificar("Conversa travada", "Mensagens demais em pouco tempo: a Sofia parou de "
@@ -271,16 +272,20 @@ async def _reconhecer_equipe(conversa: Conversa) -> None:
     """Terapeuta, supervisor ou coordenação pelo telefone: modo equipe (fluxo de terapia)."""
     if conversa.modo == "equipe":
         return
+    if conversa.telefone in whatsapp.EQUIPE_NO_SIMULADOR \
+            or conversa.telefone in await _numeros_da_equipe():
+        conversa.modo = "equipe"
+        conversa.fluxo = "terapia"
+
+
+async def _numeros_da_equipe() -> set[str]:
     try:
         contatos = await contatos_da_equipe()
     except hamilton.ErroHamilton as erro:
         log.warning("contatos da equipe indisponíveis (%s)", erro.status)
-        return
-    numeros = {digitos(p.whatsapp) for item in contatos
-               for p in [item.terapeuta, item.supervisor, *item.coordenacao] if p and p.whatsapp}
-    if conversa.telefone in numeros | {whatsapp.TERAPEUTA_NO_SIMULADOR}:
-        conversa.modo = "equipe"
-        conversa.fluxo = "terapia"
+        return set()
+    return {digitos(p.whatsapp) for item in contatos
+            for p in [item.terapeuta, item.supervisor, *item.coordenacao] if p and p.whatsapp}
 
 
 async def _reconhecer(conversa: Conversa) -> bool:

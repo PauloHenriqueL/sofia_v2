@@ -32,13 +32,13 @@ async def em_aberto() -> None:
         chave = f"mensalidade_em_aberto:{c.cobranca}"
         if c.vencimento > limite or c.terapeuta_id is None or await equipe.aviso_por_chave(chave):
             continue
-        contatos = await horario.contatos_do_terapeuta(c.terapeuta_id)
-        if contatos is None:
-            continue
-        primeiro = c.paciente.split(" ")[0]
-        destinos = [("terapeuta", contatos.terapeuta), ("supervisor", contatos.supervisor)] + \
-            [("coordenacao", p) for p in contatos.coordenacao]
         async with estado.conversa_por_id(int(c.conversa)) as conversa:
+            contatos = await horario.contatos_do_terapeuta(conversa, c.terapeuta_id)
+            if contatos is None:
+                continue
+            primeiro = c.paciente.split(" ")[0]
+            destinos = [("terapeuta", contatos.terapeuta), ("supervisor", contatos.supervisor)] + \
+                [("coordenacao", p) for p in contatos.coordenacao]
             for papel, contato in destinos:
                 if not contato or not contato.whatsapp:
                     continue

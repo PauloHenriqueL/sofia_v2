@@ -277,6 +277,23 @@ está em `docs/revisao-dos-89-itens.md`.
       (`5500900000088`), nunca a um WhatsApp de verdade, com texto e botões. As vagas, reservas e
       filas das faixas em conversas de teste contam só a terapeuta de teste.
 
+41. **Testar os fluxos no simulador** (23/12; o pedido é da equipe, e o que estava em aberto foi
+    decidido pelo Claude, porque a equipe pediu para seguir sem perguntas: a revisar).
+    - **Três atalhos na conversa do simulador:** "Pagamento realizado", "Primeira sessão realizada"
+      e "Pular para os 60 dias". Cada um roda o caminho de verdade daquele momento. Nada muda na
+      cobrança, que continua em aberto no Hamilton e no Asaas.
+    - **Troca de terapeuta em conversa de teste** fica só na conversa: há uma terapeuta de teste só,
+      e o Hamilton recusa trocar um terapeuta por ele mesmo. A Sofia oferece de novo os horários
+      dela, e no Hamilton fica o horário antigo.
+    - **Os avisos de uma conversa simulada** vão para a coordenadora e a coordenadora da neuro do
+      simulador, nunca a um WhatsApp de verdade, em qualquer `ENVIRONMENT`.
+    - **Neuro:** o prompt foi escrito pelo Claude a partir da especificação do Alan e do pedido de
+      23/12 (muda a decisão 24). A Sofia responde o que sabe, pede nome e idade e chama a coordenadora
+      da neuro, no número de `contato_coordenadora_neuro`; o encontro é por chamada de vídeo. Sem
+      cobrança. **Até a equipe ligar o interruptor `neuro_no_ar` no painel, só o simulador e os
+      números de teste entram nesse fluxo;** quem chega de verdade continua indo para a coordenadora.
+    - **Devolução:** o texto do Alan (`paciente.devolucao`) fica como está.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

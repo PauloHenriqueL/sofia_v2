@@ -9,7 +9,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
-from app.adaptadores.whatsapp.api import limpar_variavel
+from app.adaptadores.whatsapp.api import COORDENADORA_NO_SIMULADOR, limpar_variavel, simulado
 from app.db import sessao
 from app.nucleo import valores
 from app.nucleo.agenda import cancelar_agendamentos
@@ -37,7 +37,8 @@ _em_andamento: set[asyncio.Task] = set()
 
 usar_textos(*(f"motivo.{m}" for m in ("crise", "pedido_humano", "nao_e_paciente", "outro",
                                       "pagamento_nao_aparece", "audio.sem_transcricao",
-                                      "anexo.recebido", "falha.ia")))
+                                      "anexo.recebido", "falha.ia")),
+            "coordenadora.chamado_modelo")
 
 
 async def contatos_da_equipe() -> list:
@@ -67,14 +68,17 @@ def quem_e(conversa: Conversa) -> str:
 
 
 async def chamar_coordenadora(conversa: Conversa, motivo: str, resumo: str = "", *,
-                              marcadores: dict | None = None) -> None:
+                              marcadores: dict | None = None,
+                              destinatario: str | None = None) -> None:
     """Abre o chamado: a frase do motivo vai à coordenação (direto, com a janela aberta; senão
     pelo `alerta_thaina`, das 9h às 21h, menos crise e risco), ao painel (notificação) e à
     pendência. Os motivos que passam a conversa param a Sofia até a devolução. Em `marcadores`:
     os marcadores da frase (`quem`, o nome completo com o terapeuta entre parênteses; `trecho`,
     `idade`, `data e hora`, `terapeuta` como nome) e `paciente_id` e `terapeuta_id` (ids do
-    Hamilton, para a pendência). O aviso à coordenação sai numa tarefa à parte, que espera a
-    trava da conversa dela sem segurar a desta; a notificação do painel é imediata."""
+    Hamilton, para a pendência). `destinatario`: o telefone de quem recebe no lugar da
+    coordenação. O chamado de uma conversa do simulador nunca vai a um número de verdade. O aviso
+    sai numa tarefa à parte, que espera a trava da conversa de quem recebe sem segurar a desta; a
+    notificação do painel é imediata."""
     dados = {"resumo": resumo, **(marcadores or {})}
     nome_frase = f"motivo.{motivo}"
     frase = texto(nome_frase).montar(dados)[0][0]
@@ -96,7 +100,10 @@ async def chamar_coordenadora(conversa: Conversa, motivo: str, resumo: str = "",
                               "terapeuta": dados.get("terapeuta_id")})
     url = f"/painel/conversas/{conversa.id}"
     await notificar(f"Chamado: {motivo}", f"{quem} {frase}", url)
-    tarefa = asyncio.create_task(_avisar_coordenacao(quem, frase, motivo in A_QUALQUER_HORA))
+    if simulado(conversa.telefone) and not simulado(destinatario or ""):
+        destinatario = COORDENADORA_NO_SIMULADOR
+    tarefa = asyncio.create_task(
+        _avisar_coordenacao(destinatario, quem, frase, motivo in A_QUALQUER_HORA))
     _em_andamento.add(tarefa)
     tarefa.add_done_callback(_em_andamento.discard)
 
@@ -110,17 +117,29 @@ async def _enviar_chamado_direto(conversa: Conversa, quem: str, frase: str) -> b
     return True
 
 
-async def _avisar_coordenacao(quem: str, frase: str, a_qualquer_hora: bool) -> None:
+def _com_o_55(telefone: str) -> str:
+    """O número escrito no painel como se fala ("31 7400-2976") ou já com o 55."""
+    numero = digitos(telefone)
+    return numero if len(numero) > 11 else f"55{numero}"
+
+
+async def _telefones_da_coordenacao() -> list[str]:
     try:
-        destinos = await coordenacao()
+        telefones = [digitos(c.whatsapp) for c in await coordenacao()]
     except hamilton.ErroHamilton as erro:
         log.warning("chamado: contatos do Hamilton indisponíveis (%s)", erro.status)
-        destinos = []
-    if not destinos:
+        telefones = []
+    if not telefones:
         log.warning("chamado sem destinatário: nenhuma pessoa na coordenação do Hamilton")
-    for c in destinos:
+    return telefones
+
+
+async def _avisar_coordenacao(destinatario: str | None, quem: str, frase: str,
+                              a_qualquer_hora: bool) -> None:
+    telefones = [_com_o_55(destinatario)] if destinatario else await _telefones_da_coordenacao()
+    for telefone in telefones:
         try:
-            await _avisar(digitos(c.whatsapp), quem, frase, a_qualquer_hora)
+            await _avisar(telefone, quem, frase, a_qualquer_hora)
         except Exception:
             log.exception("chamado: o aviso a uma pessoa da coordenação não saiu")
 

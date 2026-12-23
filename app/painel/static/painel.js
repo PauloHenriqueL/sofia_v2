@@ -65,6 +65,8 @@ function acompanhar(caixa) {
 document.addEventListener("submit", (evento) => {
   const pergunta = evento.target.dataset.confirmar;
   if (pergunta && !confirm(pergunta)) evento.preventDefault();
+  if ("enviado" in evento.target.dataset) evento.preventDefault();
+  if ("umaVez" in evento.target.dataset) evento.target.dataset.enviado = "";
 });
 
 const toque = matchMedia("(pointer: coarse)");

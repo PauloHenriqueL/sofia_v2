@@ -60,15 +60,18 @@ async def trocar_forma(conversa, botao: str) -> None:
 
 async def iniciar_troca(conversa, o_que_quer: str | None) -> dict:
     """Volta à escolha do horário; a coordenadora avisa o terapeuta anterior. No Hamilton, a troca
-    é pedida agora, e o vínculo novo nasce na marcação."""
+    é pedida agora, e o vínculo novo nasce na marcação. A conversa de teste só tem a terapeuta de
+    teste, e o Hamilton recusa trocá-la por ela mesma: ali a troca fica só na conversa, aqui e em
+    `horario.marcar`."""
     t = estado.de(conversa)
     pid = paciente_id(conversa)
     if pid is None:
         return {"erro": "não achei a ficha da pessoa no Hamilton"}
-    await hamilton.pedir_troca(pid)
-    anterior = (t.get("horario") or {}).get("terapeuta")
-    if anterior:
-        t.setdefault("excluir_terapeutas", []).append(anterior)
+    if not nucleo.numero_de_teste(conversa.telefone):
+        await hamilton.pedir_troca(pid)
+        anterior = (t.get("horario") or {}).get("terapeuta")
+        if anterior:
+            t.setdefault("excluir_terapeutas", []).append(anterior)
     t["paciente_id"], t["troca"] = pid, {"o_que_quer": o_que_quer}
     for campo in ("buscas", "oferecidos", "opcoes"):
         t.pop(campo, None)

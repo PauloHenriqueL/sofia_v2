@@ -5,7 +5,8 @@ import logging
 from datetime import date, time, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
-from app.adaptadores.whatsapp.api import TERAPEUTA_NO_SIMULADOR, ErroWhatsApp
+from app.adaptadores.whatsapp.api import (COORDENADORA_NO_SIMULADOR, TERAPEUTA_NO_SIMULADOR,
+                                           ErroWhatsApp, simulado)
 from app.fluxos.terapia import avisos, estado, faixas, variante
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -243,23 +244,27 @@ async def marcar(conversa, o: dict) -> dict:
         return {"erro": "o pagamento ainda não foi confirmado"}
     if (resultado := await v.marcar(conversa, o)) is not None:
         return resultado
+    primeira = date.fromisoformat(o["data"])
     try:
-        paciente_id = t["paciente_id"] if t.get("troca") else await cadastrar(conversa)
-        marcacao = await hamilton.marcar(paciente_id, o["terapeuta"], o["dia"], o["hora"],
-                                         date.fromisoformat(o["data"]))
+        if not t.get("troca"):
+            await cadastrar(conversa)
+        if not t.get("troca") or not nucleo.numero_de_teste(conversa.telefone):
+            primeira = (await hamilton.marcar(t["paciente_id"], o["terapeuta"], o["dia"], o["hora"],
+                                              primeira)).dat_primeira_sessao
     except hamilton.Conflito:
         t["opcoes"] = [x for x in t.get("opcoes", []) if x is not o]
         estado.salvar(conversa)
         return {"erro": "esse horário acabou de ser ocupado", "instrucao": "diga isso em uma "
                 "frase e peça para escolher outro da lista, ou outros dias"}
-    t["horario"] = {**o, "data": marcacao.dat_primeira_sessao.isoformat()}
+    t["horario"] = {**o, "data": primeira.isoformat()}
     t["passo"] = None
+    t.pop("troca", None)
     estado.salvar(conversa)
     await nucleo.cancelar_agendamentos(conversa, "pagou_e_parou")
     await nucleo.mudar_etapa(conversa, "marcado", {"terapeuta": o["terapeuta"]})
-    await avisar_reservado(conversa, o, marcacao.dat_primeira_sessao)
-    await avisar_terapeuta(conversa, o, marcacao.dat_primeira_sessao, bool(pago))
-    await agendar_confirmacao(conversa, o, marcacao.dat_primeira_sessao)
+    await avisar_reservado(conversa, o, primeira)
+    await avisar_terapeuta(conversa, o, primeira, bool(pago))
+    await agendar_confirmacao(conversa, o, primeira)
     return {"marcado": True}
 
 
@@ -280,14 +285,18 @@ async def avisar_reservado(conversa, o: dict, primeira: date) -> None:
         await estado.falar_ou_chamar(conversa, "horario.reservado", marc)
 
 
-async def contatos_do_terapeuta(terapeuta_id: int):
-    """Os da terapeuta de teste (e os de quem a supervisiona) são o número dela no simulador: um
-    teste nunca chega a um WhatsApp de verdade."""
+async def contatos_do_terapeuta(conversa, terapeuta_id: int):
+    """Na conversa do simulador, ou com a terapeuta de teste, os dela (e os de quem a supervisiona)
+    são o número dela no simulador, e os da coordenação, o da coordenadora: um teste nunca chega a
+    um WhatsApp de verdade."""
     contatos = next((c for c in await hamilton.contatos_equipe()
                      if c.terapeuta_id == terapeuta_id), None)
-    if contatos and terapeuta_id == nucleo.valor("terapeuta_teste"):
+    if contatos and (simulado(conversa.telefone)
+                     or terapeuta_id == nucleo.valor("terapeuta_teste")):
         for pessoa in filter(None, (contatos.terapeuta, contatos.supervisor)):
             pessoa.whatsapp = f"+{TERAPEUTA_NO_SIMULADOR}"
+        for pessoa in contatos.coordenacao:
+            pessoa.whatsapp = f"+{COORDENADORA_NO_SIMULADOR}"
     return contatos
 
 
@@ -319,7 +328,7 @@ async def avisar_terapeuta(conversa, o: dict, primeira: date, pago: bool) -> Non
     """`equipe.paciente_novo` pelo modelo da Meta, a pendência de 24 horas e o aviso que lê o
     toque do terapeuta."""
     t = estado.de(conversa)
-    contatos = await contatos_do_terapeuta(o["terapeuta"])
+    contatos = await contatos_do_terapeuta(conversa, o["terapeuta"])
     if contatos is None or not contatos.terapeuta.whatsapp:
         await nucleo.chamar_coordenadora(conversa, "outro", "o terapeuta do horário escolhido "
                                          "não tem WhatsApp válido no Hamilton")

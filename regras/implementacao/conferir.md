@@ -52,7 +52,7 @@ Cada item é uma informação que o pacote não tem e que a implementação prec
 
 ## Fase 6
 
-- [ ] **Neuro:** o prompt e o texto do valor, escritos pela equipe com os princípios do prompt de voz. (`fluxos/neuro/`)
+- [ ] **Neuro:** o prompt (escrito em 23/12, a revisar pela equipe) e o texto do valor, com os princípios do prompt de voz. (`fluxos/neuro/`)
   Resposta:
 - [ ] **Parceiros:** a revisão do desenho, as fichas dos parceiros ativos (as prefeituras conveniadas e a Profectum), o relatório, o desligamento do benefício, os dados de quem vem por parceiro, os pacientes atuais que vêm por parceiro, o link de WhatsApp por parceiro e se a Rede Cidadã de fato não existe mais. (`o-que-falta.md`, A equipe levanta)
   Resposta:

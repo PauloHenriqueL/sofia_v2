@@ -40,6 +40,7 @@ modelos.env.filters.update(rotulos.FILTROS)
 modelos.env.globals.update(
     papeis=PAPEIS, modos=rotulos.MODOS, motivos=rotulos.MOTIVOS, quem=rotulos.QUEM,
     tipos=rotulos.TIPOS_MENSAGEM, tipos_texto=rotulos.TIPOS_TEXTO, simulador=DESENVOLVIMENTO,
+    equipe_simulador=whatsapp.EQUIPE_NO_SIMULADOR, atalhos=nucleo.atalhos,
     vapid_publica=config.push_vapid_publica, prompt_da_fala=rotulos.prompt_da_fala,
 )
 
@@ -519,14 +520,17 @@ async def simulador(request: Request, telefone: str = "", busca: str = "",
             bool(await nucleo.listar_conversas({**filtro, "pagina": pag + 1}))
         return await pagina(request, "simulador_lista.html", usuario, "simulador", lista=lista,
                             ultimas=await nucleo.ultimas_mensagens(lista), busca=busca, pag=pag,
-                            tem_mais=tem_mais, novo_telefone=_telefone_ficticio(),
-                            telefone_terapeuta=whatsapp.TERAPEUTA_NO_SIMULADOR)
+                            tem_mais=tem_mais, novo_telefone=_telefone_ficticio())
+    return await _conversa_simulada(request, usuario, telefone)
+
+
+async def _conversa_simulada(request: Request, usuario: Usuario, telefone: str,
+                             erro: str | None = None) -> HTMLResponse:
     conversa, mensagens = await _conversa_do_telefone(telefone)
     estado = rotulos.estado(conversa) if conversa else {}
     return await pagina(request, "simulador.html", usuario, "simulador", telefone=telefone,
-                        novo_telefone=_telefone_ficticio(),
-                        telefone_terapeuta=whatsapp.TERAPEUTA_NO_SIMULADOR, conversa=conversa, mensagens=mensagens,
-                        clicavel=True, digitando=_digitando(conversa, mensagens), **estado)
+                        novo_telefone=_telefone_ficticio(), conversa=conversa, mensagens=mensagens,
+                        erro=erro, clicavel=True, digitando=_digitando(conversa, mensagens), **estado)
 
 
 @router.get("/painel/simulador/mensagens")
@@ -541,7 +545,8 @@ async def simulador_mensagens(request: Request, telefone: str, usuario: Usuario 
 async def simulador_estado(request: Request, telefone: str, usuario: Usuario = Depends(_pode_simular)):
     conversa, _ = await _conversa_do_telefone(_do_simulador(telefone))
     estado = rotulos.estado(conversa) if conversa else {}
-    return modelos.TemplateResponse(request, "_estado_simulador.html", {"conversa": conversa, **estado})
+    return modelos.TemplateResponse(request, "_estado_simulador.html", {
+        "telefone": telefone, "conversa": conversa, **estado})
 
 
 @router.post("/painel/simulador")
@@ -555,6 +560,16 @@ async def simulador_enviar(telefone: str = Form(), texto: str = Form(""), botao:
         botao_id=botao_id or None, midia_id=None, mime=None, nome_perfil="Pessoa Simulada",
         resposta_a=resposta_a or None,
     ))
+    return _ir(f"/painel/simulador?telefone={telefone}")
+
+
+@router.post("/painel/simulador/atalho")
+async def simulador_atalho(request: Request, telefone: str = Form(), chave: str = Form(),
+                           usuario: Usuario = Depends(_pode_simular)):
+    try:
+        await nucleo.usar_atalho(_do_simulador(telefone), chave)
+    except ValueError as erro:
+        return await _conversa_simulada(request, usuario, telefone, str(erro))
     return _ir(f"/painel/simulador?telefone={telefone}")
 
 

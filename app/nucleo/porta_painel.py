@@ -6,15 +6,16 @@ from datetime import datetime, timedelta
 from sqlalchemy import case, delete, false, func, or_, select
 
 from app.adaptadores.hamilton.api import ErroHamilton
-from app.adaptadores.whatsapp.api import PREFIXO_SIMULADOR, ErroWhatsApp
+from app.adaptadores.whatsapp.api import PREFIXO_SIMULADOR, ErroWhatsApp, simulado
 from app.db import sessao
 from app.nucleo.chegada import esquecer
-from app.nucleo.conversas import fluxos, trava
+from app.nucleo.conversas import Atalho, fluxo_da, fluxos, marcar_estado, trava
 from app.nucleo.envio import enviar_como_pessoa_da_equipe
 from app.nucleo.modelos import Agendamento, Conversa, Evento, Mensagem, Pendencia
 from app.nucleo.tempo import agora
 
 POR_PAGINA = 50
+SEM_RESPOSTA = "O Hamilton ou o WhatsApp não respondeu. Tente de novo."
 
 
 async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
@@ -22,14 +23,16 @@ async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
     `pagina`. A crise vem primeiro, depois as que estão com a coordenadora, depois as mais
     recentes. Com `simulador`, só as do simulador do painel, das mais recentes às mais antigas."""
     filtro = filtro or {}
-    recentes = Conversa.ultima_mensagem.desc().nulls_last()
     if filtro.get("simulador"):
-        consulta = select(Conversa).where(
-            Conversa.telefone.startswith(PREFIXO_SIMULADOR)).order_by(recentes, Conversa.id.desc())
+        # Pela mensagem: o aviso por modelo da Meta não muda `ultima_mensagem`.
+        ultima = select(func.max(Mensagem.criada_em)).where(
+            Mensagem.conversa_id == Conversa.id).scalar_subquery()
+        consulta = select(Conversa).where(Conversa.telefone.startswith(PREFIXO_SIMULADOR)).order_by(
+            ultima.desc().nulls_last(), Conversa.id.desc())
     else:
         consulta = select(Conversa).order_by(
             case((Conversa.motivo_coordenadora == "crise", 0), else_=1),
-            Conversa.com_coordenadora.desc(), recentes)
+            Conversa.com_coordenadora.desc(), Conversa.ultima_mensagem.desc().nulls_last())
     if busca := (filtro.get("busca") or "").strip():
         numero = re.sub(r"[\s().+-]", "", busca)  # como a tela o mostra: (31) 90000-0000
         consulta = consulta.where(or_(Conversa.nome.ilike(f"%{busca}%"),
@@ -103,8 +106,33 @@ async def responder_pendencia(pendencia_id: int, opcao: str | None, usuario: str
                 await _fluxo_que_responde().responder_pendencia(conversa, p.chave, opcao,
                                                                 usuario)
             except (ErroHamilton, ErroWhatsApp) as erro:
-                raise ValueError("O Hamilton ou o WhatsApp não respondeu. Tente de novo.") from erro
+                raise ValueError(SEM_RESPOSTA) from erro
             await s.commit()
+
+
+def atalhos(conversa: Conversa) -> list[Atalho]:
+    """Os atalhos do simulador que o fluxo da conversa tem."""
+    gancho = getattr(fluxo_da(conversa), "atalhos", None)
+    return gancho(conversa) if gancho else []
+
+
+async def usar_atalho(telefone: str, chave: str) -> None:
+    """Só em conversa do simulador. `ValueError`: não deu, e o que quem testa precisa ler."""
+    if not simulado(telefone):
+        raise ValueError("Os atalhos só valem no simulador.")
+    async with trava(telefone), sessao() as s:
+        conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
+        atalho = next((a for a in atalhos(conversa) if a.chave == chave), None) if conversa else None
+        if atalho is None:
+            raise ValueError("Esse atalho não existe para esta conversa.")
+        if atalho.impedimento:
+            raise ValueError(atalho.impedimento)
+        try:
+            await fluxo_da(conversa).usar_atalho(conversa, chave)
+        except (ErroHamilton, ErroWhatsApp) as erro:
+            raise ValueError(SEM_RESPOSTA) from erro
+        marcar_estado(conversa)
+        await s.commit()
 
 
 async def apagar_conversa(telefone: str) -> None:

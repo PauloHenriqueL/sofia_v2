@@ -84,6 +84,7 @@ h1 code { font-size: 22px; font-weight: 500; }
 .botao:active { transform: translateY(1px); }
 .botao--linha { background: var(--papel); border-color: var(--linha-forte); font-weight: 500; }
 .botao--linha:hover { background: var(--papel-2); border-color: var(--tinta-2); }
+.botao:disabled { border-color: var(--linha); background: var(--papel-2); color: var(--tinta-3); cursor: not-allowed; transform: none; }
 .ligacao { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 3px; }
 .ligacao:hover { text-decoration-color: var(--laranja); }
 .campo { display: grid; gap: 4px; align-content: start; }
@@ -238,8 +239,15 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .simulador { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; border-top: 1px solid var(--linha-forte); }
 .simulador .diario { max-width: 900px; border-right: 1px solid var(--linha); }
 .simulador__lado { min-width: 0; }
-.simulador__lado > p { padding: 10px var(--margem); color: var(--tinta-2); }
-.simulador__lado .ligacao { margin: 10px var(--margem); }
+.estado-simulador > p { padding: 10px var(--margem); color: var(--tinta-2); }
+.estado-simulador .ligacao { margin: 10px var(--margem); }
+.atalhos > div { display: grid; gap: 5px; padding: 9px var(--margem); border-bottom: 1px solid var(--linha); }
+.atalhos[data-enviado] { opacity: .6; }
+.pontas a { display: flex; align-items: center; justify-content: space-between; min-height: var(--toque); padding: 0 var(--margem); border-bottom: 1px solid var(--linha); transition: background-color .15s; }
+.pontas a:hover { background: var(--papel-2); }
+.pontas a[aria-current="page"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--laranja); }
+.pontas a:focus-visible { outline-offset: -2px; }
+.pontas-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 var(--margem) 14px; color: var(--tinta-2); font-size: 13px; }
 
 /* Pendências */
 .pend { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(260px, 380px); gap: 8px 24px; padding: 12px var(--margem) 14px; border-bottom: 1px solid var(--linha); }
@@ -423,6 +431,8 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .filtros a { flex: 1 0 auto; justify-content: center; min-height: 44px; }
   .entrada, .busca input { font-size: 16px; }
   .busca { max-width: none; }
+  .pontas-lista { gap: 0 16px; padding-bottom: 6px; }
+  .pontas-lista > span { width: 100%; }
   .reg--cab { display: none; }
   .reg { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-top: 10px; padding-bottom: 10px; }
   .reg time { grid-column: 2; grid-row: 1; font-size: 12px; }
