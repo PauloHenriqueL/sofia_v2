@@ -136,6 +136,9 @@ a.reg:focus-visible { outline-offset: -2px; }
 .reg--crise { box-shadow: inset 3px 0 0 var(--laranja); }
 .reg__situacao { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
 .reg__situacao i { font: 400 12.5px var(--mono); font-style: normal; color: var(--tinta-3); }
+.reg__trecho { min-width: 0; color: var(--tinta-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reg__etapa .sinal { margin-left: 6px; white-space: nowrap; }
+.paginas { display: flex; gap: 8px; padding: 16px var(--margem); }
 .reg__etapa { min-width: 0; color: var(--tinta-2); overflow-wrap: anywhere; }
 .reg__fone { font: 400 13px var(--mono); color: var(--tinta-2); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .reg--cab .reg__fone { font-size: 11px; color: var(--tinta-3); }
@@ -232,9 +235,6 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .formulario { display: grid; gap: 16px; max-width: 560px; padding: 4px var(--margem) 0; }
 
 /* Simulador */
-.simulador-numero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.simulador-numero .campo { width: 190px; }
-.simulador-numero .entrada { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .simulador { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; border-top: 1px solid var(--linha-forte); }
 .simulador .diario { max-width: 900px; border-right: 1px solid var(--linha); }
 .simulador__lado { min-width: 0; }
@@ -380,6 +380,14 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .bloco__pe { grid-column: 1; }
 }
 
+/* O simulador cabe na janela: só as mensagens e o estado rolam, e o caminho de volta fica à vista */
+@media (min-width: 861px) {
+  main:has(> .simulador) { display: flex; flex-direction: column; height: 100vh; height: 100svh; padding-bottom: 0; }
+  main > .simulador { flex: 1; min-height: 340px; grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 340px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .simulador .diario { height: auto; min-height: 0; border-right: 1px solid var(--linha); }
+  .simulador__lado { overflow-y: auto; border-top: 0; }
+}
+
 @media (max-width: 860px) {
   :root { --margem: 16px; --toque: 44px; }
   body { font-size: 15px; }
@@ -419,7 +427,7 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .reg { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-top: 10px; padding-bottom: 10px; }
   .reg time { grid-column: 2; grid-row: 1; font-size: 12px; }
   .reg strong { grid-column: 1; grid-row: 1; }
-  .reg__situacao { grid-column: 1 / -1; }
+  .reg__situacao, .reg__trecho { grid-column: 1 / -1; }
   .reg__situacao:empty { display: none; }
   .reg__etapa { grid-column: 1; font-size: 13px; }
   .reg > .reg__fone { grid-column: 2; text-align: right; font-size: 12px; }
@@ -472,7 +480,6 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .usuario summary > :nth-child(2), .usuario summary > :nth-child(3) { grid-column: 1; }
   .usuario summary .icone { grid-column: 2; grid-row: 1; }
   .usuario__editar { grid-template-columns: minmax(0, 1fr); }
-  .simulador-numero .campo { flex: 1 1 100%; width: auto; }
   .tabela thead { display: none; }
   .tabela, .tabela tbody, .tabela tr, .tabela td { display: block; width: auto; }
   .tabela tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px var(--margem); border-bottom: 1px solid var(--linha); }
@@ -490,7 +497,7 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .tela-conversa { overflow: hidden; overscroll-behavior: none; }
   .tela-conversa .painel { min-height: 0; }
   .tela-conversa .barra-topo, .sem-navegacao .lateral, .tela-conversa main > .tira, .tela-conversa .lado, .tela-conversa .simulador__lado,
-  .tela-conversa .cabeca p, .tela-conversa .cabeca .simulador-numero { display: none; }
+  .tela-conversa .cabeca p, .tela-conversa:has(.simulador) .cabeca .acoes { display: none; }
   .tela-conversa main { position: fixed; top: var(--topo-visivel, 0); left: 0; right: 0; display: flex; flex-direction: column; height: calc(var(--altura-visivel, 100dvh) - 57px - env(safe-area-inset-bottom)); padding-bottom: 0; }
   .sem-navegacao main, .tela-conversa:has(.escrever textarea:focus) main { height: var(--altura-visivel, 100dvh); }
   .tela-conversa:has(.escrever textarea:focus) .lateral { display: none; }
@@ -516,7 +523,7 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .tela-conversa .situacao .icone { margin-top: 1px; }
   .tela-conversa .situacao--crise { padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
   .tela-conversa .escrever-nota { padding: 10px var(--margem) calc(10px + env(safe-area-inset-bottom)); font-size: 14px; }
-  .dialogo__corpo > .simulador-numero { padding: 14px var(--margem); }
-  .dialogo__corpo > .simulador-numero .botao { flex: 1 1 auto; }
+  .dialogo__corpo > .acoes { padding: 14px var(--margem); }
+  .dialogo__corpo > .acoes .botao { flex: 1 1 auto; }
   .dialogo__corpo > p, .dialogo__corpo > .ligacao { margin: 10px var(--margem); }
 }

@@ -1,37 +1,33 @@
 {% extends "base.html" %}
 {% block titulo %}Simulador{% endblock %}
 {% block classe_corpo %}tela-conversa{% endblock %}
-{% macro explicacao() %}<p>Escreva como a pessoa. A mensagem entra pela Sofia de verdade, nada sai para o WhatsApp e a marcação é só com a terapeuta de teste. Use só dados fictícios.</p>{% endmacro %}
-{% macro numero() %}
-<form class="simulador-numero" method="get">
-  <label class="campo"><span>Telefone fictício</span>
-    <input class="entrada" name="telefone" value="{{ telefone }}" inputmode="numeric" pattern="5500[0-9]{7,9}">
-  </label>
-  <button class="botao botao--linha">Trocar número</button>
-  <a class="botao botao--linha" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Número novo</a>
+{% macro acoes() %}
+<div class="acoes">
   <a class="botao botao--linha" href="?telefone={{ telefone_terapeuta }}">Abrir como terapeuta de teste</a>
+  <a class="botao botao--linha" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Nova conversa</a>
   {% if conversa %}<button class="botao botao--linha" form="recomecar">{{ icone("recomecar") }}Recomeçar conversa</button>{% endif %}
-</form>
+</div>
 {% endmacro %}
 {% block conteudo %}
 <header class="cabeca">
   <div>
-    <h1>Simulador de conversa</h1>
-    {{ explicacao() }}
+    <a class="voltar" href="/painel/simulador">{{ icone("voltar") }}<span>Todas as conversas</span></a>
+    <h1>{% if telefone == telefone_terapeuta %}Terapeuta de teste{% elif conversa %}{{ conversa.nome or "Sem nome ainda" }}{% else %}Nova conversa{% endif %}</h1>
+    <p class="mono">{{ telefone | telefone }}</p>
   </div>
-  {{ numero() }}
+  {{ acoes() }}
   <form id="recomecar" method="post" action="/painel/simulador/recomecar" data-confirmar="Apagar esta conversa do simulador e começar de novo? O que foi criado no Hamilton continua lá." hidden><input type="hidden" name="telefone" value="{{ telefone }}"></form>
   <button type="button" class="resumo" data-abrir="opcoes-simulador">
     <span class="mono">{{ telefone | telefone }}</span>
-    <span class="resumo__acao">Número e estado{{ icone("seta") }}</span>
+    <span class="resumo__acao">Opções e estado{{ icone("seta") }}</span>
   </button>
 </header>
 {% if erro %}<p class="aviso aviso--erro" role="alert">{{ icone("alerta") }}<span>{{ erro }}</span></p>{% endif %}
 <dialog class="dialogo" id="opcoes-simulador" aria-labelledby="opcoes-simulador-titulo">
   <div>
-    <div class="dialogo__cabeca"><h2 id="opcoes-simulador-titulo">Número e estado</h2>{{ explicacao() }}</div>
+    <div class="dialogo__cabeca"><h2 id="opcoes-simulador-titulo">Opções e estado</h2></div>
     <div class="dialogo__corpo">
-      {{ numero() }}
+      {{ acoes() }}
       {% include "_estado_simulador.html" %}
     </div>
     <div class="dialogo__pe"><button type="button" class="botao botao--linha" data-fechar>Fechar</button></div>

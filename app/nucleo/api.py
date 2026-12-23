@@ -64,9 +64,9 @@ from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
 from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
-from app.nucleo.porta_painel import (apagar_conversa, enviar_como_coordenadora, funil,
+from app.nucleo.porta_painel import (POR_PAGINA, apagar_conversa, enviar_como_coordenadora, funil,
                                      listar_conversas, obter_conversa, opcoes_da_pendencia,
-                                     responder_pendencia)
+                                     responder_pendencia, ultimas_mensagens)
 from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
@@ -77,7 +77,7 @@ from app.nucleo.valores import ValorInvalido, ler_valores, numero_de_teste, salv
 
 __all__ = [
     "Conversa", "ConferenciaFalhou", "Destino", "Etapa", "Fluxo", "JanelaFechada", "Mensagem", "MensagemRecebida",
-    "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
+    "POR_PAGINA", "Pendencia", "Texto", "TextoIndisponivel", "TextoInvalido", "ValorInvalido",
     "abrir_pendencia", "acionar_crise", "apagar_conversa", "agendar", "agendar_lembrete_geral", "agora",
     "argumentos", "assumir", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
     "criar_texto_novo", "etapas_de_texto_novo", "mudar_texto_novo", "textos_novos_da_etapa",
@@ -90,5 +90,5 @@ __all__ = [
     "obter_conversa", "opcoes_da_pendencia", "responder_pendencia",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
-    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "usar_textos", "valor",
+    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "ultimas_mensagens", "usar_textos", "valor",
 ]

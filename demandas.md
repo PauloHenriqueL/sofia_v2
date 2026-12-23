@@ -6,6 +6,71 @@ Construir a Sofia nova do zero, seguindo `PLANO.md`, até o Alan conseguir conve
 pelo número da Sofia de hoje, depois da troca no fim de semana (19–20/12). Prazo da
 construção: sexta, 18/12, à noite.
 
+## Demandas de 23/12: testar os fluxos no simulador
+
+**Próximo passo:** S2, depois S3 e S4 (não dependem de decisão). S5, S6 e S7 esperam as respostas da equipe.
+
+Pedido da equipe em 23/12, para resolver no mesmo dia. Uma de cada vez, na ordem da tabela. "Hoje" é o
+que o código faz, conferido em 23/12.
+
+| # | Demanda | Situação |
+|---|---|---|
+| S1 | O simulador abre na lista de todas as conversas | feita em 23/12 |
+| S2 | Botão "Pagamento realizado" | a fazer |
+| S3 | Botão "Primeira sessão realizada" | a fazer |
+| S4 | Botão "Pular para os 60 dias" | a fazer |
+| S5 | Troca de terapeuta | espera decisão |
+| S6 | Devolução (estorno) | funciona; espera decisão sobre o texto e o destinatário |
+| S7 | Neuro | espera os textos |
+
+**S1. Lista de conversas.** Hoje, abrir o Simulador sorteia um número novo, e a conversa anterior só volta
+para quem lembra o número. *Pronto quando:* o Simulador abre na lista de todas as conversas simuladas, da
+mais recente para a mais antiga, com busca; tocar numa abre e continua de onde parou; "Nova conversa"
+começa outra; de dentro da conversa dá para voltar à lista. *Feito:* também a busca por telefone como a
+tela o mostra (vale em Conversas), e a conversa do simulador cabe na janela sem rolar a página. Saiu o campo
+"Telefone fictício", que a lista substitui. O revisor conferiu o código e as telas em 1440, 1359x600, 1000 e
+390 e deu ok.
+
+**S2. Depois do pagamento.** Hoje, a Sofia pergunta ao Hamilton se a cobrança caiu (de minuto em minuto na
+primeira hora, depois a cada 15 minutos, até um dia), e só o painel do sandbox do Asaas a confirma. *Proposta:* o botão aparece quando o link já foi gerado e roda
+`pagamento.confirmar`, o mesmo caminho de quando a cobrança cai. O cadastro no Hamilton só exige que a
+mensalidade exista, então a marcação com a terapeuta de teste segue normal. No Hamilton e no Asaas a
+cobrança continua em aberto.
+
+**S3. Depois da primeira sessão.** Hoje, a confirmação só vai ao terapeuta 2 horas depois do horário
+marcado, dias à frente. *Proposta:* o botão aparece com o horário marcado e faz o que o toque do terapeuta
+em [Aconteceu] faz: registra a sessão no Hamilton e manda `pos_sessao.paciente`. Não sai quando a terapia é
+de outro adulto (regra do Alan).
+
+**S4. 60 dias.** *Proposta:* o botão aparece depois da primeira sessão e roda na hora o contato agendado
+(`sessenta.abertura`). Pela regra do Alan, só recebe esse contato quem escolheu [Pode perguntar] no começo e faz a terapia
+para si. Com a conversa na coordenadora, ele não sai.
+O pedido de indicação (`sessenta.fechamento_indicacao`) só sai para quem está em terapia, melhorou nas notas
+e já tinha recebido o pedido de avaliação no Google depois da primeira sessão.
+
+**S5. Troca de terapeuta.** O fluxo existe: em [Quero trocar], ou quando a pessoa pede, a Sofia avisa a
+coordenadora e volta à escolha do horário. No simulador ele não chega ao fim: a busca só oferece a terapeuta
+de teste (88) e exclui a terapeuta anterior, que é ela mesma. *Proposta:* uma segunda terapeuta de teste no
+Hamilton. **Falta decidir:** quem é.
+
+**S6. Devolução.** Funciona hoje: a pessoa pede o dinheiro de volta, a Sofia manda `paciente.devolucao`
+("Vou chamar a coordenadora da clínica, que faz a devolução e te manda o comprovante por aqui mesmo."), abre
+a pendência com o protocolo (estorno no Asaas, assinatura cancelada e comprovante) e passa a conversa: até a
+coordenadora devolver, só diz que a mensagem chegou a ela. O estorno é feito à mão. **Furo:** o chamado não chega ao WhatsApp da
+Thainá, porque ninguém está no setor "Coordenação" do Hamilton (o aviso "chamado sem destinatário" saiu de
+novo em 22/12); ela só vê no painel. **Falta decidir:** se o texto passa a dizer antes que está tudo bem
+(o texto novo vem da equipe) e pôr a Thainá nesse setor.
+
+**S7. Neuro.** Hoje o fluxo não tem prompt no pacote, e quem procura neuro vai direto para a coordenadora. O
+chamado sai com o motivo `outro` e vai para toda a coordenação, não para a coordenadora da neuro. *Pedido:* a Sofia
+diz que vai chamar a coordenadora de neuro, coleta nome e idade e avisa a Amanda com esses dados; ela faz a
+chamada de vídeo. Sem pagamento. *Proposta:* o aviso vai para o número de `contato_coordenadora_neuro`, já
+no painel. **Falta decidir:** os textos (o pedido de nome e idade, o "vou chamar" e o aviso à Amanda) e se a
+Sofia ainda explica a avaliação (laudo, de 6 a 10 sessões) antes, como o Alan previu.
+
+**Antes de pôr a Sofia em `ENVIRONMENT=production`:** os chamados abertos no simulador passariam a ir para o
+WhatsApp de verdade da coordenação. Precisam ficar presos ao simulador, como já ficam os da terapeuta de teste.
+
 ## Em andamento
 
 **Próximo passo:** os 4 construtores (Opus 5.5, esforço médio, pedido do Victor) e um agente

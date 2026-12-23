@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -508,10 +508,19 @@ def _telefone_ficticio() -> str:
 
 
 @router.get("/painel/simulador")
-async def simulador(request: Request, telefone: str = "", usuario: Usuario = Depends(_pode_simular)):
+async def simulador(request: Request, telefone: str = "", busca: str = "",
+                    pag: int = Query(1, ge=1), usuario: Usuario = Depends(_pode_simular)):
+    """Sem telefone, a lista das conversas simuladas; com ele, a conversa."""
     telefone = "".join(filter(str.isdigit, telefone))
     if not whatsapp.simulado(telefone):
-        telefone = _telefone_ficticio()
+        filtro = {"simulador": True, "busca": busca}
+        lista = await nucleo.listar_conversas({**filtro, "pagina": pag})
+        tem_mais = len(lista) == nucleo.POR_PAGINA and \
+            bool(await nucleo.listar_conversas({**filtro, "pagina": pag + 1}))
+        return await pagina(request, "simulador_lista.html", usuario, "simulador", lista=lista,
+                            ultimas=await nucleo.ultimas_mensagens(lista), busca=busca, pag=pag,
+                            tem_mais=tem_mais, novo_telefone=_telefone_ficticio(),
+                            telefone_terapeuta=whatsapp.TERAPEUTA_NO_SIMULADOR)
     conversa, mensagens = await _conversa_do_telefone(telefone)
     estado = rotulos.estado(conversa) if conversa else {}
     return await pagina(request, "simulador.html", usuario, "simulador", telefone=telefone,

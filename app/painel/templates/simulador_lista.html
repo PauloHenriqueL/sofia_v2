@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Simulador{% endblock %}
+{% macro endereco(n) %}?pag={{ n }}{% if busca %}&busca={{ busca | urlencode }}{% endif %}{% endmacro %}
+{% block conteudo %}
+<header class="cabeca">
+  <div>
+    <h1>Simulador de conversa</h1>
+    <p>Abra uma conversa para continuar de onde parou, ou comece outra. Nada sai para o WhatsApp e a marcação é só com a terapeuta de teste. Use só dados fictícios.</p>
+  </div>
+  <div class="acoes">
+    <a class="botao botao--linha" href="?telefone={{ telefone_terapeuta }}">Abrir como terapeuta de teste</a>
+    <a class="botao" href="?telefone={{ novo_telefone }}">{{ icone("mais") }}Nova conversa</a>
+  </div>
+</header>
+<form class="ferramentas" method="get">
+  <label class="busca">{{ icone("busca") }}
+    <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou telefone" aria-label="Buscar">
+  </label>
+</form>
+<div class="registro">
+  {% if lista %}
+  <div class="reg reg--cab" aria-hidden="true"><span>Última</span><span>Pessoa</span><span>Última mensagem</span><span>Modo · fluxo · etapa</span><span class="reg__fone">Telefone</span></div>
+  {% for c in lista %}
+  {% set m = ultimas.get(c.id) %}
+  <a class="reg" href="?telefone={{ c.telefone }}">
+    <time>{{ c.ultima_mensagem | quando }}</time>
+    <strong>{% if c.telefone == telefone_terapeuta %}Terapeuta de teste{% else %}{{ c.nome or "Sem nome ainda" }}{% endif %}</strong>
+    <span class="reg__trecho">{% if m %}{{ {"sofia": "Sofia: ", "coordenadora": "Coordenadora: "}.get(m.autor, "") }}{{ m.texto or tipos.get(m.tipo, m.tipo) }}{% endif %}</span>
+    <span class="reg__etapa">{{ modos.get(c.modo, c.modo) }}{% if c.fluxo %} · {{ c | fluxo }}{% endif %}{% if c.etapa %} · {{ c | etapa }}{% endif %}{% if c.com_coordenadora %} <span class="sinal">{{ motivos.get(c.motivo_coordenadora, "Com a coordenadora") }}</span>{% endif %}</span>
+    <span class="reg__fone">{{ c.telefone | telefone }}</span>
+  </a>
+  {% endfor %}
+  {% else %}
+  <p class="vazio"><strong>Nenhuma conversa{% if busca %} encontrada{% endif %}</strong>{% if busca %}Tente outro nome ou número.{% else %}Toque em “Nova conversa” para começar.{% endif %}</p>
+  {% endif %}
+</div>
+{% if pag > 1 or tem_mais %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pag > 1 %}<a class="botao botao--linha" href="{{ endereco(pag - 1) }}">{{ icone("voltar") }}Mais recentes</a>{% endif %}
+  {% if tem_mais %}<a class="botao botao--linha" href="{{ endereco(pag + 1) }}">Mais antigas{{ icone("seta") }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

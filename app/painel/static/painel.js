@@ -45,14 +45,17 @@ function rolarParaOFim(caixa) {
 }
 
 function acompanhar(caixa) {
-  rolarParaOFim(caixa);
-  document.fonts.ready.then(() => rolarParaOFim(caixa));
+  const conversa = caixa.matches(".mensagens");
+  if (conversa) {
+    rolarParaOFim(caixa);
+    document.fonts.ready.then(() => rolarParaOFim(caixa));
+  }
   setInterval(async () => {
     const resposta = await fetch(caixa.dataset.atualizar);
     if (!resposta.ok) return;
     const html = await resposta.text();
     if (html === caixa.dataset.ultimo) return;
-    const noFim = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 60;
+    const noFim = conversa && caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 60;
     caixa.innerHTML = html;
     caixa.dataset.ultimo = html;
     if (noFim) rolarParaOFim(caixa);

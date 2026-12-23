@@ -1,11 +1,12 @@
 """O que o painel lê e faz pelo núcleo: conversas, escrever como coordenadora e o funil."""
 
+import re
 from datetime import datetime, timedelta
 
-from sqlalchemy import case, delete, func, or_, select
+from sqlalchemy import case, delete, false, func, or_, select
 
 from app.adaptadores.hamilton.api import ErroHamilton
-from app.adaptadores.whatsapp.api import ErroWhatsApp
+from app.adaptadores.whatsapp.api import PREFIXO_SIMULADOR, ErroWhatsApp
 from app.db import sessao
 from app.nucleo.chegada import esquecer
 from app.nucleo.conversas import fluxos, trava
@@ -19,14 +20,20 @@ POR_PAGINA = 50
 async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
     """Filtro: `busca` (nome ou final do telefone), `com_coordenadora`, `fluxo`, `modo`,
     `pagina`. A crise vem primeiro, depois as que estão com a coordenadora, depois as mais
-    recentes."""
+    recentes. Com `simulador`, só as do simulador do painel, das mais recentes às mais antigas."""
     filtro = filtro or {}
-    consulta = select(Conversa).order_by(
-        case((Conversa.motivo_coordenadora == "crise", 0), else_=1),
-        Conversa.com_coordenadora.desc(), Conversa.ultima_mensagem.desc().nulls_last())
+    recentes = Conversa.ultima_mensagem.desc().nulls_last()
+    if filtro.get("simulador"):
+        consulta = select(Conversa).where(
+            Conversa.telefone.startswith(PREFIXO_SIMULADOR)).order_by(recentes, Conversa.id.desc())
+    else:
+        consulta = select(Conversa).order_by(
+            case((Conversa.motivo_coordenadora == "crise", 0), else_=1),
+            Conversa.com_coordenadora.desc(), recentes)
     if busca := (filtro.get("busca") or "").strip():
+        numero = re.sub(r"[\s().+-]", "", busca)  # como a tela o mostra: (31) 90000-0000
         consulta = consulta.where(or_(Conversa.nome.ilike(f"%{busca}%"),
-                                      Conversa.telefone.like(f"%{busca}")))
+                                      Conversa.telefone.like(f"%{numero}") if numero else false()))
     for campo in ("com_coordenadora", "fluxo", "modo"):
         if filtro.get(campo) is not None:
             consulta = consulta.where(getattr(Conversa, campo) == filtro[campo])
@@ -34,6 +41,15 @@ async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
     async with sessao() as s:
         return list((await s.scalars(consulta.limit(POR_PAGINA)
                                      .offset((pagina - 1) * POR_PAGINA))).all())
+
+
+async def ultimas_mensagens(conversas: list[Conversa]) -> dict[int, Mensagem]:
+    """A última mensagem de cada conversa, pelo id da conversa."""
+    async with sessao() as s:
+        linhas = await s.scalars(select(Mensagem).distinct(Mensagem.conversa_id)
+                                 .where(Mensagem.conversa_id.in_([c.id for c in conversas]))
+                                 .order_by(Mensagem.conversa_id, Mensagem.id.desc()))
+        return {m.conversa_id: m for m in linhas}
 
 
 async def obter_conversa(conversa_id: int) -> tuple[Conversa, list[Mensagem]] | None:
