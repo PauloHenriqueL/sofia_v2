@@ -40,6 +40,8 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
   com o texto exato. Gabarito da Carla (`docs/construcao/gabarito-carla.md`) 5/5 e bateria 84/84.
   Pendência 19 (teste aberto sem querer) fechada. Modelo: gpt-5.4 sem raciocínio (decisão do
   Victor, 16/12; o terra empatou na bateria, 84/84, e o "high" exige migrar para /v1/responses).
+  23/12: trocado para `gpt-6-luna` com `OPENAI_REASONING_EFFORT=none` (pedido do Victor), no Render
+  e no `.env` local. A bateria não foi rodada com ele. Para voltar: `OPENAI_MODEL=gpt-5.4`.
   16/12 18h37: a conta da OpenAI ficou sem créditos (429), e o Victor precisa recarregar.
   O deploy automático do Render não está disparando: subir com deploy manual.
 - Repositório no GitHub público (pedido do Victor, 16/12; histórico conferido sem segredos).
