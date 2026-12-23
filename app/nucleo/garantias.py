@@ -92,9 +92,11 @@ def diz_algo(bolha: str) -> bool:
     return any(c.isalnum() or unicodedata.category(c) == "So" for c in bolha)
 
 
-def limpar(conversa: Conversa, fala: str, conhecidos: set[str] = frozenset()) -> str:
+def limpar(conversa: Conversa, fala: str, conhecidos: set[str] = frozenset(), *,
+           com_botoes: bool = False) -> str:
     """A fala sem JSON, marcadores, formatação que o WhatsApp não lê, valor em reais, nome da
-    equipe, vocativo com nome errado e trecho grande copiado de um texto fixo."""
+    equipe, vocativo com nome errado e trecho grande copiado de um texto fixo. A cópia não corta a
+    fala `com_botoes`: a pergunta repete as palavras da escolha e tem que sair inteira."""
     try:
         json.loads(fala)
         return ""
@@ -108,7 +110,7 @@ def limpar(conversa: Conversa, fala: str, conhecidos: set[str] = frozenset()) ->
     fala = _ITEM.sub("", fala)
     permitidos = ({_primeiro_nome(conversa.nome)} | set(conhecidos)) - {""}
     fala = _sem_vocativo_errado(fala, permitidos)
-    fixos = _trechos_fixos()
+    fixos = set() if com_botoes else _trechos_fixos()
     return _sem_frases(fala, lambda frase: _frase_barrada(frase, conversa, fixos))
 
 

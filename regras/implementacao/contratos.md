@@ -10,7 +10,7 @@ Vão em toda chamada ao modelo (`nucleo/especificacao.md`, Como cada chamada ao 
 
 | Ferramenta | Argumentos | O que o sistema faz | Fonte |
 |---|---|---|---|
-| `acionar_crise` | nenhum obrigatório; o trecho é a mensagem que motivou a chamada | Para a etapa; manda `crise.pessoa`; chama a coordenadora com o motivo `crise`, que sai a qualquer hora, com o trecho numa linha só; a conversa passa para ela, até ela devolver. Uma mensagem que bate na lista `SINAIS_CRISE` tem o mesmo efeito | núcleo, Crise; `nucleo/textos-fixos.md`, Crise |
+| `acionar_crise` | o trecho: as palavras da pessoa que mostram o risco. Vazio e sem outra ferramenta junto, a primeira chamada só pede a confirmação ao modelo; a segunda, ou a falha dele, aciona (decisão 43) | Para a etapa; manda `crise.pessoa`; chama a coordenadora com o motivo `crise`, que sai a qualquer hora, com o trecho numa linha só; a conversa passa para ela, até ela devolver. Uma mensagem que bate na lista `SINAIS_CRISE` tem o mesmo efeito | núcleo, Crise; `nucleo/textos-fixos.md`, Crise |
 | `chamar_coordenadora` | `motivo` (os da etapa, seção 3) e `resumo`, de uma linha, com a primeira letra minúscula | Manda `coordenadora.chamado` com a frase do motivo (modelo fora da janela, com {{quem}} e {{motivo}} numa variável só; das 9h às 21h, menos `risco`), abre a pendência e aplica a regra de quem fica com a conversa (seção 3). No motivo `devolucao`, manda também `paciente.devolucao` à pessoa | núcleo, Passagem para a coordenadora |
 | `registrar_pedido_dados` | o tipo (ver, corrigir, apagar) e o que a pessoa pediu | Abre a pendência no Hamilton para o encarregado de dados, com prazo de 15 dias. Se o pedido é apagar o que a pessoa contou na conversa, o código para na hora de mandar isso ao modelo | núcleo, Pendências; `nucleo/lgpd.md` |
 | `programar_retomada` | o dia (o que ela escreveu, ou amanhã, semana que vem, mês que vem) | Agenda a retomada (regras em `relogios.md`) e manda `retomada.combinado`. No dia, `retomada.chamada` (modelo `retomada_combinada`); [Vamos retomar] volta à pergunta pendente, salvo o que o fluxo define. | núcleo, Retomada combinada |
@@ -26,7 +26,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 | Ferramenta | Argumentos | O que o sistema faz |
 |---|---|---|
-| `registrar_identificacao` | `servico`; se a pessoa disse, `para_quem`, `nome`, `idade` e, quando a terapia é para outra pessoa, `paciente` (como chamá-lo até saber o nome: "a sua filha"); para quem volta depois de um fechamento, se o que a traz mudou | Leva a conversa ao fluxo, pela entrada da ficha, depois da fala do modelo. Na terapia, quem volta segue para a apresentação ou, se mudou, para o aviso |
+| `registrar_identificacao` | `servico`; se a pessoa disse, `para_quem`, `nome` (o de quem escreve), `idade` e, quando o atendimento é para outra pessoa, `paciente` (como chamá-lo até saber o nome: "a sua filha") e `nome_paciente`; para quem volta depois de um fechamento, se o que a traz mudou | Leva a conversa ao fluxo, pela entrada da ficha, depois da fala do modelo. Na terapia, quem volta segue para a apresentação ou, se mudou, para o aviso |
 | `como_botao` | o nome ou Outro assunto | A resposta escrita a `reconhecimento.qual_atendimento` |
 | `enviar_opcoes` | nenhum | Manda `identificacao.opcoes` |
 | `enviar_mensagem_preco` | nenhum | Manda `preco.antes_da_apresentacao` (ou `preco.na_apresentacao`, durante a apresentação); a conversa segue na etapa |
@@ -122,7 +122,7 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 ### Neuro e parceiros
 
-Neuro: `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou, recusou ou voltou a perguntar o próximo passo), com o nome e a idade de quem vai fazer a avaliação e a fala da Sofia: em aceitou e voltou, manda a fala e faz o chamado `neuro_reuniao`; faltando o nome ou a idade, devolve o que falta (`fluxos/neuro/`; decisão 41). Parceiros: `registrar_vinculo` (com o parceiro), `seguir_sem_beneficio`, `mudar_caminho` (com `outro_servico`) e as das etapas da terapia que o fluxo usa, sem as de pagamento e de preço, com `enviar_valores` mandando `parceiros.valor_paga_tudo` ou `parceiros.valor_desconto_em_folha`, pelo modelo de pagamento da ficha (`fluxos/parceiros/ficha.md`; decisão 38).
+Neuro: `programar_retomada`, `acionar_crise`, as gerais, `enviar_valores` (manda `neuro.valor`) e `registrar_convite` (feito, aceitou, adiou, recusou ou voltou a perguntar o próximo passo), com o nome e a idade de quem vai fazer a avaliação, o nome de quem escreve (`nome_de_quem_escreve`, quando é para outra pessoa) e a fala da Sofia: em aceitou e voltou, manda a fala e faz o chamado `neuro_reuniao`; faltando o nome ou a idade, devolve o que falta (`fluxos/neuro/`; decisão 41). Parceiros: `registrar_vinculo` (com o parceiro), `seguir_sem_beneficio`, `mudar_caminho` (com `outro_servico`) e as das etapas da terapia que o fluxo usa, sem as de pagamento e de preço, com `enviar_valores` mandando `parceiros.valor_paga_tudo` ou `parceiros.valor_desconto_em_folha`, pelo modelo de pagamento da ficha (`fluxos/parceiros/ficha.md`; decisão 38).
 
 ---
 

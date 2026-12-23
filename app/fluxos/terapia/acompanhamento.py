@@ -272,6 +272,7 @@ async def seguir(conversa) -> bool:
     """A próxima pergunta dos 60 dias. Devolve False quando a vez é do modelo."""
     t = estado.de(conversa)
     s = t["sessenta"]
+    s.pop("pedido", None)
     feito = s.setdefault("feito", [])
     formulacao = t.get("formulacao")
     fez_terapia = s["situacao"] in ("A", "B") or s.get("terapia_fora") == "sim"
@@ -297,6 +298,18 @@ async def seguir(conversa) -> bool:
         return True
     await fechar(conversa)
     return True
+
+
+def resultado(conversa, saiu: bool) -> dict:
+    """O que a ferramenta devolve ao modelo. Se nada saiu, a vez é dele, e o pedido vai aqui: o
+    resumo do estado que ele tem é de antes da ferramenta."""
+    if saiu:
+        return {"feito": True}
+    t = estado.de(conversa)
+    if pedido := (t.get("sessenta") or {}).get("pedido"):
+        return {"feito": True, "instrucao": pedido, "formulacao": t.get("formulacao")}
+    return {"feito": True, "instrucao": "o sistema não mandou nada: responda em poucas palavras ao "
+            "que ela disse, sem repetir a pergunta"}
 
 
 async def nota(conversa, valor: int) -> bool:
@@ -373,19 +386,21 @@ async def motivo_saida(conversa, args: dict) -> dict:
     if args["ja_fechou"]:
         await encerrar(conversa)
         return {"registrado": True}
-    await seguir(conversa)
-    return {"registrado": True}
+    return resultado(conversa, await seguir(conversa))
 
 
 async def pular(conversa) -> dict:
     t = estado.de(conversa)
+    saiu = True
     if t.get("passo") == "sessenta.nota_nova":
         await perguntar(conversa, "sessenta.nota_antes")
     elif conversa.etapa == "sessenta":
-        await seguir(conversa)
+        saiu = await seguir(conversa)
     elif t.get("passo") in ("pos.paciente", "pos.o_que_aconteceu", PERGUNTA_A_MAIS):
         await perguntar_continuar(conversa)
-    return {"feito": True}
+    else:
+        saiu = False
+    return resultado(conversa, saiu)
 
 
 async def outro_assunto(conversa) -> dict:

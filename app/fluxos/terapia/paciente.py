@@ -67,13 +67,16 @@ async def iniciar_troca(conversa, o_que_quer: str | None) -> dict:
     pid = paciente_id(conversa)
     if pid is None:
         return {"erro": "não achei a ficha da pessoa no Hamilton"}
+    if t.get("troca") and (t.get("lista_de") or [None])[0] == str(conversa.ultima_mensagem_pessoa):
+        return {"feito": True, "instrucao": "a troca já tinha começado, e a lista de horários acabou "
+                "de sair: não diga mais nada"}
     if not nucleo.numero_de_teste(conversa.telefone):
         await hamilton.pedir_troca(pid)
         anterior = (t.get("horario") or {}).get("terapeuta")
         if anterior:
             t.setdefault("excluir_terapeutas", []).append(anterior)
     t["paciente_id"], t["troca"] = pid, {"o_que_quer": o_que_quer}
-    for campo in ("buscas", "oferecidos", "opcoes"):
+    for campo in ("busca", "buscas", "oferecidos", "opcoes"):
         t.pop(campo, None)
     estado.salvar(conversa)
     await nucleo.cancelar_agendamentos(conversa, "confirmar_sessao")

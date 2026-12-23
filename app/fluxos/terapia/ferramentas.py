@@ -36,7 +36,9 @@ REGISTRAR_CONDICAO = _f(
               "enum": ["periodo", "genero", "abordagem", "cidade", "outra",
                        "comeca_a_partir_de"]},
      "valor": _texto("a condição; para gênero, 'M' ou 'F'; para a data, AAAA-MM-DD"),
-     "obrigatorio": {"type": "boolean"}},
+     "obrigatorio": {"type": "boolean", "description": "verdadeiro só se ela não aceita de outro "
+                                                       "jeito (\"só com mulher\"); \"prefiro\" é "
+                                                       "falso"}},
     ["tipo", "valor"])
 
 REGISTRAR_DESCOBERTA = _f(

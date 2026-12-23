@@ -321,6 +321,8 @@ async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> dict:
     if conversa.etapa in ("decisao", "fora"):
         await nucleo.mudar_etapa(conversa, "objecoes")
     await nucleo.registrar_evento(conversa, "objecao", {"tipo": tipo, "resumo": resumo})
+    estado.de(conversa)["duvida_de"] = str(conversa.ultima_mensagem_pessoa)
+    estado.salvar(conversa)
     await agendar_retomadas(conversa)
     grupo = variante.de(conversa).grupo_da_objecao(tipo, TIPOS_DE_OBJECAO)
     return {"registrado": True, "responda_com": [] if tipo == "preco" else [

@@ -69,7 +69,8 @@ _fluxos: dict[str, Fluxo] = {}
 _travas: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 # Dentro de um turno do modelo (`montagem._turno`): {"conversa": id}. A troca de fluxo pedida
 # nele fica aqui ("fluxo", "origem") e acontece depois da fala do modelo (achado 1 da seção 5.7
-# de `docs/parcerias/plano-de-adaptacao.md`).
+# de `docs/parcerias/plano-de-adaptacao.md`). "preco": o texto do preço também espera a fala, quando
+# ela é a primeira da Sofia na conversa.
 troca_adiada: ContextVar[dict | None] = ContextVar("troca_adiada", default=None)
 
 

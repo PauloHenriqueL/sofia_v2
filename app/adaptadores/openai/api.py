@@ -1,9 +1,11 @@
 """Porta da OpenAI: a resposta do modelo (com ferramentas), a transcrição de áudio e a checagem.
 
-`mensagens` no formato de chat da OpenAI (`{"role": "system" | "user" | "assistant" | "tool",
-...}`). Depois de chamadas de ferramenta, o núcleo põe no histórico `Resposta.mensagem` e, para
-cada chamada, `{"role": "tool", "tool_call_id": chamada.id, "content": <resultado em JSON>}`.
-`ferramentas`: `{"name", "description", "parameters"}` (JSON Schema). Nada de conteúdo vai ao log.
+A resposta vem da Responses API, sem nada guardado na OpenAI (`store=False`). `mensagens`:
+`{"role": "system" | "user" | "assistant", "content"}`. Depois de chamadas de ferramenta, o núcleo
+põe no histórico `Resposta.mensagem`, que leva os itens de saída inteiros (o raciocínio e as
+chamadas), e, para cada chamada, `{"role": "tool", "tool_call_id": chamada.id, "content":
+<resultado em JSON>}`. `ferramentas`: `{"name", "description", "parameters"}` (JSON Schema). Nada de
+conteúdo vai ao log.
 """
 
 import base64
@@ -26,7 +28,8 @@ _cliente = openai.AsyncOpenAI(api_key=settings.openai_api_key, timeout=TEMPO_LIM
 
 
 class FalhaIA(Exception):
-    """O modelo não respondeu: erro da OpenAI ou tempo esgotado (`tempo_esgotado`)."""
+    """O modelo não respondeu: erro da OpenAI, tempo esgotado (`tempo_esgotado`), resposta
+    incompleta ou recusa."""
 
     def __init__(self, detalhe: str, tempo_esgotado: bool = False):
         super().__init__(detalhe)
@@ -54,37 +57,62 @@ async def responder(mensagens: list[dict], ferramentas: list[dict], *,
     pessoa, depois das outras. `formato`: o `json_schema` (`{"name", "strict", "schema"}`) da
     resposta final; com ele, `Resposta.texto` é o JSON. `uma_por_vez`: no máximo uma chamada de
     ferramenta por resposta, para o resultado dela chegar antes da decisão seguinte."""
+    entrada = _entrada(mensagens)
     if imagem:
         conteudo, mime = imagem
         url = f"data:{mime};base64,{base64.b64encode(conteudo).decode()}"
-        mensagens = [*mensagens, {"role": "user",
-                                  "content": [{"type": "image_url", "image_url": {"url": url}}]}]
-    extra = {"tools": [{"type": "function", "function": f} for f in ferramentas]} if ferramentas else {}
-    if ferramentas and uma_por_vez:
-        extra["parallel_tool_calls"] = False
+        entrada.append({"role": "user", "content": [{"type": "input_image", "image_url": url}]})
+    extra = {}
+    if ferramentas:
+        extra["tools"] = [{"type": "function", "strict": False, **f} for f in ferramentas]
+        if uma_por_vez:
+            extra["parallel_tool_calls"] = False
     if formato:
-        extra["response_format"] = {"type": "json_schema", "json_schema": formato}
+        extra["text"] = {"format": {"type": "json_schema", **formato}}
     if settings.openai_reasoning_effort:
-        extra["reasoning_effort"] = settings.openai_reasoning_effort
+        extra["reasoning"] = {"effort": settings.openai_reasoning_effort}
     try:
-        r = await _cliente.chat.completions.create(
-            model=settings.openai_model, messages=mensagens, **extra)
+        r = await _cliente.responses.create(
+            model=settings.openai_model, input=entrada, store=False,
+            include=["reasoning.encrypted_content"], **extra)
     except openai.APITimeoutError as e:
         log.warning("OpenAI: tempo esgotado")
         raise FalhaIA("tempo esgotado", tempo_esgotado=True) from e
     except openai.OpenAIError as e:
-        log.warning("OpenAI: %s", type(e).__name__)
+        log.warning("OpenAI: %s (%s)", type(e).__name__, getattr(e, "code", None))
         raise FalhaIA(type(e).__name__) from e
-    m = r.choices[0].message
+    if r.status != "completed":
+        motivo = r.error.code if r.error else r.incomplete_details and r.incomplete_details.reason
+        log.warning("OpenAI: resposta %s (%s)", r.status, motivo)
+        raise FalhaIA(f"resposta {r.status}")
+    partes = [c for o in r.output if o.type == "message" for c in o.content]
+    if any(c.type == "refusal" for c in partes):
+        log.warning("OpenAI: o modelo recusou responder")
+        raise FalhaIA("recusa")
     try:
-        chamadas = [Chamada(c.id, c.function.name, json.loads(c.function.arguments or "{}"))
-                    for c in m.tool_calls or []]
+        chamadas = [Chamada(o.call_id, o.name, json.loads(o.arguments or "{}"))
+                    for o in r.output if o.type == "function_call"]
     except json.JSONDecodeError as e:
         log.warning("OpenAI: argumentos de ferramenta fora do JSON")
         raise FalhaIA("argumentos inválidos") from e
-    return Resposta(texto=m.content or None, chamadas=chamadas,
-                    mensagem=m.model_dump(exclude_none=True, include={"role", "content",
-                                                                       "tool_calls"}))
+    # O modelo pode mandar mais de uma mensagem; a última é a resposta final.
+    return Resposta(texto=partes[-1].text or None if partes else None, chamadas=chamadas,
+                    mensagem={"role": "assistant",
+                              "itens": [o.to_dict(exclude_none=True) for o in r.output]})
+
+
+def _entrada(mensagens: list[dict]) -> list[dict]:
+    """O histórico do núcleo nos itens da Responses API."""
+    itens = []
+    for m in mensagens:
+        if "itens" in m:
+            itens += m["itens"]
+        elif m["role"] == "tool":
+            itens.append({"type": "function_call_output", "call_id": m["tool_call_id"],
+                          "output": m["content"]})
+        else:
+            itens.append(m)
+    return itens
 
 
 async def transcrever(audio: bytes, mime: str) -> str | None:

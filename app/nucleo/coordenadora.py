@@ -4,7 +4,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import COORDENADORA_NO_SIMULADOR, limpar_variavel, simulado
@@ -184,6 +184,12 @@ async def assumir(conversa_id: int, usuario: str) -> None:
 def _soltar(conversa: Conversa) -> None:
     if conversa.com_coordenadora:
         conversa.sofia_de_volta = True
+    if conversa.motivo_coordenadora == "crise":
+        # Separa o risco já tratado do novo (`_recentes`). Com folga: o que chegou há menos de um
+        # minuto pode ainda estar sem resposta, e a coordenadora pode não ter visto.
+        conversa.estado.setdefault("nucleo", {})["crise_devolvida_em"] = (
+            agora() - timedelta(minutes=1)).isoformat()
+        marcar_estado(conversa)
     conversa.com_coordenadora = False
     conversa.assumida_por = None
     conversa.coordenadora_desde = None

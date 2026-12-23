@@ -309,6 +309,24 @@ está em `docs/revisao-dos-89-itens.md`.
     - **Quem adiou ou recusou o encontro da neuro e voltou a perguntar** tem chamado próprio
       (`neuro_voltou`), com frase nova.
 
+43. **O modelo raciocina antes de responder** (23/12; a equipe pediu que o Claude testasse a Sofia
+    com a IA de verdade, e os detalhes foram decididos por ele: a revisar).
+    - **`gpt-6-luna` com `OPENAI_REASONING_EFFORT=medium`,** pela Responses API, com `store=False`
+      (nada guardado na OpenAI). Sem raciocínio, ele acionava a crise em perguntas comuns ("qual a
+      diferença entre as duas?") e chamava ferramentas sem motivo. O Chat Completions não aceita
+      raciocínio com ferramentas.
+    - **A crise que a IA chama sozinha e sem as palavras da pessoa é confirmada com ela uma vez.**
+      Nos testes, o alarme de verdade sempre trouxe essas palavras, e o falso quase sempre veio
+      vazio. Se a IA insistir, falhar ou chamar outra coisa junto, a crise é acionada na hora. O
+      risco vem antes de tudo, também na primeira mensagem de quem pede terapia, e a crise encerra a
+      vez da Sofia. Quando a coordenadora devolve a conversa, só um risco novo aciona outra vez.
+    - **A pergunta com botões sai inteira,** mesmo repetindo palavras de um texto fixo.
+    - **Pago e com dados faltando** (o nome completo, a idade, o responsável pelo menor), a Sofia
+      anota os dias ditos e volta à pergunta; nada é marcado antes. Um nome só não é nome completo,
+      mas quem diz de novo que é só esse segue com ele.
+    - **Quem só pergunta o preço,** sem dizer o serviço, ouve que depende de ser terapia ou avaliação
+      e recebe as opções. Na primeira mensagem, a apresentação sai antes do preço.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

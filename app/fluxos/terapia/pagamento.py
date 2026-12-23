@@ -263,7 +263,8 @@ async def confirmar(conversa) -> None:
         return
     t["passo"] = None
     estado.salvar(conversa)
-    if estado.janela_aberta(conversa) or presencial.de(t).get("escolhido"):
+    if estado.janela_aberta(conversa) or (
+            presencial.de(t).get("escolhido") and dados_completos(t)):
         await seguir(conversa, recebido=True)
         return
     t["passo"] = "pagamento.recebido"
@@ -304,14 +305,14 @@ async def seguir(conversa, recebido: bool = False) -> None:
     if t.get("horario"):
         return
     presencial.de(t).pop("antes", None)
-    if presencial.de(t).get("escolhido"):
-        await presencial.marcar(conversa)
-    elif not dados_completos(t):
+    if not dados_completos(t):
         await pedir_dados(conversa, recebido)
+    elif presencial.de(t).get("escolhido"):
+        await presencial.marcar(conversa)
     elif presencial.esperando(t):
         await presencial.entrar_na_fila(conversa)
     else:
-        await horario.perguntar_disponibilidade(conversa)
+        await horario.oferecer(conversa)
         await agendar_sem_resposta(conversa)
 
 
@@ -333,9 +334,60 @@ async def reconferir(conversa) -> None:
 
 # ---------------------------------------------------------------- dados
 
+ANOTADO = {"registrado": True, "instrucao": "confirme em meia frase e retome a pergunta que estava "
+           "pendente, sem repetir o texto pronto"}
+
+
+def falta_o_nome(t: dict) -> bool:
+    """Uma palavra só não é nome completo, a não ser que a pessoa tenha respondido assim duas
+    vezes ao pedido dele (`so_um_nome`)."""
+    d = t.get("dados") or {}
+    palavras = (d.get("nome_completo") or "").split()
+    return not palavras or len(palavras) == 1 and len(d.get("so_um_nome", [])) < 2
+
+
+def aproveitar_nome(conversa) -> None:
+    """O nome completo que a conversa já tem não é pedido de novo: o do pagamento ou o de quem
+    escreve, para si; o que a identificação registrou, para outra pessoa."""
+    t = estado.de(conversa)
+    if not falta_o_nome(t):
+        return
+    conhecidos = [t.get("pagador_nome") if t.get("pagador_e_paciente") else None, conversa.nome] \
+        if estado.para_si(t) else [(t.get("paciente") or {}).get("nome")]
+    if nome := next((n for n in conhecidos if n and " " in n), None):
+        t.setdefault("dados", {})["nome_completo"] = nome
+        estado.salvar(conversa)
+
+
+def faltam_dados(conversa) -> bool:
+    """Pago, sem horário e com dados por pedir: nem lista nem marcação. Na troca, a ficha já
+    existe."""
+    t = estado.de(conversa)
+    if t.get("troca") or t.get("horario") or not pagou(conversa):
+        return False
+    aproveitar_nome(conversa)
+    return not dados_completos(t)
+
+
+async def voltar_aos_dados(conversa) -> None:
+    """Com os dados completos, a lista sai de novo, no lugar da pergunta de antes (`volta`)."""
+    estado.de(conversa).pop("volta", None)
+    await pedir_dados(conversa)
+
+
+async def guardar_os_dias(conversa) -> dict:
+    """Os dias vieram antes dos dados: ficam anotados, e a conversa volta à pergunta dos dados."""
+    t = estado.de(conversa)
+    if (t.get("passo") or "").startswith("dados."):
+        t.pop("volta", None)
+        return {**ANOTADO, "horarios": "a lista sai sozinha quando os dados estiverem completos"}
+    await voltar_aos_dados(conversa)
+    return {"registrado": True}
+
+
 def dados_completos(t: dict) -> bool:
     d = t.get("dados") or {}
-    if not d.get("nome_completo") or estado.idade_paciente(t) is None:
+    if falta_o_nome(t) or estado.idade_paciente(t) is None:
         return False
     if estado.menor(t):
         return bool(d.get("responsavel_nome"))
@@ -355,13 +407,8 @@ async def pedir_dados(conversa, recebido: bool = False) -> None:
     """Etapa 10: só o que falta. `recebido`: a confirmação do pagamento é dita uma vez, aqui."""
     t = estado.de(conversa)
     await nucleo.mudar_etapa(conversa, "dados")
-    dados = t.setdefault("dados", {})
-    if estado.para_si(t) and " " not in dados.get("nome_completo", ""):
-        nome_completo = (t.get("pagador_nome") if t.get("pagador_e_paciente") else None) or \
-            (conversa.nome if conversa.nome and " " in conversa.nome else None)
-        if nome_completo:
-            dados["nome_completo"] = nome_completo
-    sem_nome, sem_idade = not dados.get("nome_completo"), estado.idade_paciente(t) is None
+    aproveitar_nome(conversa)
+    sem_nome, sem_idade = falta_o_nome(t), estado.idade_paciente(t) is None
     if not sem_nome and not sem_idade:
         await pedir_o_resto(conversa)
         return
@@ -380,7 +427,8 @@ async def pedir_dados(conversa, recebido: bool = False) -> None:
 
 async def registrar_dados(conversa, args: dict) -> dict:
     """Ditos antes da hora (a venda ainda está no pagamento) ou corrigidos depois de completos, os
-    dados só ficam anotados: a pergunta pendente continua."""
+    dados só ficam anotados: a pergunta pendente continua. O primeiro nome sozinho não apaga o nome
+    completo que a conversa já tem."""
     t = estado.de(conversa)
     dados = t.setdefault("dados", {})
     args = dict(args)
@@ -393,21 +441,34 @@ async def registrar_dados(conversa, args: dict) -> dict:
             args.get("outra_pessoa_paga")
             or not estado.para_si(t) and t.get("passo") == "pagamento.dados_pagador"):
         t["pagador_nome"], t["outra_pessoa_paga"] = args.pop("nome_completo"), True
+    if len((args.get("nome_completo") or "").split()) == 1:
+        # a idade nova na mesma chamada: a pessoa respondeu à idade, e o modelo só repetiu o nome
+        if t.get("passo") == "dados.abertura" and \
+                args.get("idade") in (None, estado.idade_paciente(t)):
+            respostas = dados.setdefault("so_um_nome", [])
+            if (esta := str(conversa.ultima_mensagem_pessoa)) not in respostas:
+                respostas.append(esta)
+        aproveitar_nome(conversa)
+        completo = (dados.get("nome_completo") or "").split()
+        if len(completo) > 1 and completo[0].lower() == args["nome_completo"].strip().lower():
+            args.pop("nome_completo")
     for campo in ("nome_completo", "idade", "genero", "whatsapp_paciente", "responsavel_nome"):
         if args.get(campo) not in (None, ""):
             dados[campo] = args[campo]
     if estado.para_si(t) and dados.get("nome_completo"):
         conversa.nome = dados["nome_completo"][:120]
     estado.salvar(conversa)
-    anotado = {"registrado": True, "instrucao": "confirme em meia frase e retome a pergunta que "
-               "estava pendente, sem repetir o texto pronto"}
     if not pagou(conversa) and not presencial.esperando(t):
-        return anotado
-    if not dados.get("nome_completo") or estado.idade_paciente(t) is None:
-        return {"registrado": True, "falta": "nome completo e idade"}
+        return ANOTADO
+    falta = ["o nome completo (com sobrenome; se a pessoa disser que é só esse, registre de novo o "
+             "mesmo nome)"] if falta_o_nome(t) else []
+    if estado.idade_paciente(t) is None:
+        falta.append("a idade")
+    if falta:
+        return {"registrado": True, "falta": " e ".join(falta) + " de quem vai fazer a terapia"}
     if dados_completos(t) and (ja_completos or "volta" in t):
         t["passo"] = t.pop("volta", t.get("passo"))
-        return anotado
+        return ANOTADO
     if ja_completos:
         t["volta"] = t.get("passo")
     await pedir_o_resto(conversa)

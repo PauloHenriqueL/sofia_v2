@@ -24,6 +24,10 @@ REGISTRAR_CONVITE = {
                       "description": "quem vai fazer a avaliação; se ela não disse, si"},
         "nome": {"type": "string", "description": "o nome de quem vai fazer a avaliação, se já "
                                                   "foi dito"},
+        "nome_de_quem_escreve": {"type": "string", "description":
+                                 "só em outra_pessoa: o nome de quem está na conversa com você (a "
+                                 "mãe, o pai), se ela disse o próprio; nunca o de quem vai fazer a "
+                                 "avaliação"},
         "idade": {"type": "integer", "description": "a idade de quem vai fazer a avaliação, em "
                                                     "anos, se já foi dita"},
         "fala": {"type": "string", "description": "em aceitou e voltou, a sua mensagem à pessoa: "
@@ -46,7 +50,8 @@ def _avaliado(conversa) -> dict:
     if para_quem != da_ident:
         ident = {}
     return {"para_quem": para_quem,
-            "nome": conversa.nome if para_quem == "si" else dito.get("nome"),
+            "nome": conversa.nome if para_quem == "si"
+            else (dito.get("nome") or ident.get("nome_paciente")),
             "idade": dito.get("idade") or ident.get("idade"),
             "relacao": ident.get("paciente")}
 
@@ -114,6 +119,8 @@ class Neuro:
                 conversa.nome = nome
             else:
                 n["avaliado"]["nome"] = nome
+        if args["para_quem"] == "outra_pessoa" and not conversa.nome:
+            conversa.nome = (args.get("nome_de_quem_escreve") or "").strip()[:120] or None
         nucleo.marcar_estado(conversa)
         if situacao not in CHAMAM_A_COORDENADORA:
             return {"registrado": True}

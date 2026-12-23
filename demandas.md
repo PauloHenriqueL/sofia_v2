@@ -8,8 +8,7 @@ construção: sexta, 18/12, à noite.
 
 ## Demandas de 23/12: testar os fluxos no simulador
 
-**Próximo passo:** a equipe testar cada fluxo no simulador, a começar pela neuro (o prompt novo ainda não foi
-visto com a IA de verdade), e rever a decisão 41.
+**Próximo passo:** a equipe testar cada fluxo no simulador e rever as decisões 41 a 43.
 
 Pedido da equipe em 23/12, para resolver no mesmo dia. Uma de cada vez, na ordem da tabela. "Hoje" é o
 que o código faz, conferido em 23/12.
@@ -48,8 +47,8 @@ precisa ser recomeçada.
 
 **S6. Devolução.** A Sofia manda `paciente.devolucao` ("Vou chamar a coordenadora da clínica, que faz a devolução e
 te manda o comprovante por aqui mesmo."), abre a pendência com o protocolo e passa a conversa à coordenadora;
-o estorno é feito à mão. No simulador, o aviso chega à conversa da "Coordenadora de teste". **Falta, para valer
-de verdade:** pôr a Thainá no setor "Coordenação" do Hamilton; até lá ela só vê o chamado no painel.
+o estorno é feito à mão. No simulador, o aviso chega à conversa da "Coordenadora de teste". A Thainá já está no setor
+"Coordenação" do Hamilton, com WhatsApp (conferido em 23/12).
 
 **S7. Neuro.** A Sofia tira dúvidas, pede nome e idade e chama a coordenadora da neuro, sem cobrança; no simulador, o
 aviso chega à "Coordenadora da neuro de teste". Quem chega de verdade continua indo para a coordenadora até a
@@ -73,13 +72,44 @@ Sofia no simulador; aviso de conversa simulada podia ir a um WhatsApp de verdade
   mais o de quem aceitou o encontro.
 - Neuro: se a IA só repetir a apresentação ao abrir o fluxo, ela responde de novo, em vez de cair em `falha.ia`.
 
+**Testado com a IA de verdade em 23/12, com dados inventados e o Hamilton imitado (decisão 43):**
+- Sem raciocínio, o `gpt-6-luna` acionou a crise à toa em 11 de 20 perguntas comuns; com raciocínio médio, em
+  nenhuma de 20. O risco de verdade acionou sempre, nos dois jeitos. O `gpt-5.4` também não errou.
+- Nos 60 dias, quem escrevia a nota ("8") em vez de tocar caía em `falha.ia`, em 6 de 6: a IA não era avisada do que
+  mandar em seguida. Escrever em vez de tocar em [Pode perguntar] também podia dar nisso.
+- Uma menor foi marcada sem o responsável e cadastrada só com o primeiro nome.
+- Neuro para um filho: o nome da criança ficava como o de quem escreve.
+- "Combinado, te chamo na segunda" saía duas vezes.
+- Depois que a coordenadora devolvia uma conversa de crise, a IA relia a mensagem antiga e acionava a crise de novo
+  (16 de 22). Uma nota no ponto da devolução resolveu: 0 de 36, e o risco novo aciona sempre (16 de 16).
+- Uma vez em 41, "online funciona mesmo?" valeu como a escolha da Clínica Allos, e a Sofia pediu os R$ 500. Agora,
+  na mensagem em que registrou uma dúvida, a IA precisa confirmar a escolha.
+- Na troca de terapeuta, uma vez em 12, a IA recomeçava a troca depois da lista.
+- A lista de quinta saía e, logo abaixo, "não achei horário na quinta".
+- "Segunda de manhã, só com homem" podia deixar valendo a lista com uma terapeuta mulher.
+- Com o raciocínio, a primeira mensagem com risco de vida e um pedido de terapia ("quero terapia pra minha filha, ela
+  está no telhado dizendo que vai pular") seguia para a venda em 8 de 18. Com a crise antes de tudo no prompt e
+  disponível também na fala antes da troca de fluxo: 18 de 18. Medido em 12 etapas: 95 de 96 no risco (a outra foi
+  falha da OpenAI; repetida 120 vezes, 120) e nenhum alarme falso em 96 mensagens comuns.
+- Uma chamada em cerca de 400 foi recusada por engano pelo filtro da OpenAI (`invalid_prompt` no registro): a
+  conversa vai para a coordenadora.
+
 **Conferido no Hamilton em 23/12 (só leitura):** login e leituras funcionam, e o Asaas está no sandbox. As fichas
 791 e 800 estão com a Amanda (88); as 806 a 810, dos testes de 22/12, com o terapeuta 70, provavelmente porque o "Terapeuta de
 teste" do painel tinha sido trocado. A equipe salvou o 88 em 23/12, às 12h27; falta ver a próxima ficha sair com
-a 88. As fichas de teste continuam no Hamilton, para limpar depois.
+a 88. A ficha da 88 não atende a Clínica Allos: por lá, o teste não acha horário. As fichas de teste continuam no Hamilton, para limpar depois.
+
+**A equipe preenche antes da troca:** "Sinais de crise", em Configuração. É a única proteção que não depende da IA:
+se a OpenAI cair bem na hora, sem a lista a pessoa recebe a mensagem de falha, sem o CVV.
+
+**Decidir com a equipe antes da troca:** a Sofia diz a quem pergunta que a conversa é processada na União Europeia
+(prompt de voz, "Dados pessoais"; `regras/nucleo/lgpd.md`, Q11), mas a chave em uso é de um projeto sem residência
+na Europa: `eu.api.openai.com` a recusa com 401 (conferido em 23/12). Ou a OpenAI libera um projeto europeu (cerca
+de 10% mais caro; aí o endereço muda no adaptador), ou o texto e a página de privacidade mudam.
 
 **Visto e não corrigido:**
-- "Quanto custa?" na primeira mensagem, sem dizer o serviço, pode receber só a abertura.
+- Quem é da equipe e escreve um risco de vida: a conversa não passa para a coordenadora, então não há devolução, e a
+  crise pode ser acionada de novo nas mensagens seguintes. Erra para o lado seguro.
 - Quem já pagou e toca num botão antigo da venda ([Quero ver as opções], [O valor]) volta para a etapa da escolha.
   Ainda consegue marcar, tocando no horário.
 - Tocar num horário sem ter pago não reserva nada, e a IA não é avisada disso.
@@ -123,7 +153,8 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
   Pendência 19 (teste aberto sem querer) fechada. Modelo: gpt-5.4 sem raciocínio (decisão do
   Victor, 16/12; o terra empatou na bateria, 84/84, e o "high" exige migrar para /v1/responses).
   23/12: trocado para `gpt-6-luna` com `OPENAI_REASONING_EFFORT=none` (pedido do Victor), no Render
-  e no `.env` local. A bateria não foi rodada com ele. Para voltar: `OPENAI_MODEL=gpt-5.4`.
+  e no `.env` local. Na mesma tarde, passou a `medium`, pela Responses API (decisão 43). Para voltar:
+  `OPENAI_MODEL=gpt-5.4` e `OPENAI_REASONING_EFFORT=none`.
   16/12 18h37: a conta da OpenAI ficou sem créditos (429), e o Victor precisa recarregar.
   O deploy automático do Render não está disparando: subir com deploy manual.
 - Repositório no GitHub público (pedido do Victor, 16/12; histórico conferido sem segredos).

@@ -6,7 +6,7 @@ import json
 import logging
 import re
 from contextvars import ContextVar
-from datetime import date
+from datetime import date, datetime
 from functools import lru_cache
 
 from sqlalchemy import and_, func, or_, select, update
@@ -48,6 +48,18 @@ RESPONDA_COM = "responda_com"
 # Depois destas, o modelo ainda volta à pergunta da etapa; depois das outras, o texto pronto basta.
 DEIXAM_FALAR = {"enviar_mensagem_preco", "enviar_valores"}
 JA_ENVIADO = "o texto pronto já foi enviado: não repita, não peça nem diga mais nada"
+ANTES_DA_TROCA = (
+    "o serviço novo fala logo depois da sua fala. Ela é só a apresentação, se for a sua primeira "
+    "mensagem, e, se a pessoa perguntou ou contou algo, uma frase curta de resposta ou acolhimento: "
+    "não explique o serviço novo nem faça pergunta. Sem nada disso a dizer, deixe `mensagens` vazia")
+SEM_TRECHO = json.dumps({"acionada": False, "instrucao": (
+    "nada foi acionado, porque `trecho` veio vazio. Se alguém corre risco de vida agora, chame de "
+    "novo com as palavras da pessoa; se não, responda à mensagem dela")}, ensure_ascii=False)
+CRISE_ATENDIDA = (
+    "A coordenadora já cuidou da crise acima, e a conversa voltou para você: siga de onde parou, sem "
+    "dizer que ela vai falar com a pessoa. Tudo o que a pessoa escreveu antes desta nota, inclusive o "
+    "risco, já foi tratado: não acione a crise por isso. Acione só por um risco que ela diga depois "
+    "desta nota; na dúvida, pergunte se ela está em segurança.")
 _APRESENTACAO = re.compile(r"(?:(?:Oi|Olá)[^.!?]*[.!?]\s*)?(?:Aqui é|Eu sou|Sou) a Sofia[^.!?]*[.!?]\s*")
 VAZIA = '{"mensagens": []}'
 
@@ -71,10 +83,14 @@ def _ferramenta(nome: str, descricao: str, propriedades: dict | None = None,
 
 
 MOTIVOS_GERAIS = ["pedido_humano", "nao_e_paciente", "outro"]
+CRISE = _ferramenta(
+    "acionar_crise", "Risco imediato de vida (de quem escreve ou de outra pessoa). Vem antes de "
+    "qualquer outra ferramenta, sozinha, mesmo que a pessoa também peça outra coisa. O sistema "
+    "manda a mensagem pronta e chama a coordenadora.",
+    {"trecho": {"type": "string", "description": "as palavras da pessoa que mostram o risco"}},
+    ["trecho"])
 GERAIS = [
-    _ferramenta("acionar_crise", "Risco imediato de vida (de quem escreve ou de outra pessoa). O "
-                "sistema manda a mensagem pronta e chama a coordenadora.",
-                {"trecho": {"type": "string", "description": "a mensagem que motivou"}}),
+    CRISE,
     _ferramenta("chamar_coordenadora", "Chama a coordenadora da clínica.",
                 {"motivo": {"type": "string", "enum": MOTIVOS_GERAIS},
                  "resumo": {"type": "string", "description": "uma linha, primeira letra "
@@ -100,12 +116,17 @@ DA_VENDA_SEM_PARCEIROS = [DA_VENDA[0], _ferramenta(
     "mudar_caminho", "A pessoa passou a procurar outro serviço.",
     {"outro_servico": {"type": "string", "enum": ["terapia", "neuro"]}}, ["outro_servico"])]
 DA_IDENTIFICACAO = [
-    _ferramenta("registrar_identificacao", "O que a pessoa procura e o mais que ela já disse.", {
+    _ferramenta("registrar_identificacao", "O que a pessoa procura e o mais que ela já disse. Com "
+                "alguém em risco de vida agora, não é esta: é `acionar_crise`.", {
         "servico": {"type": "string", "enum": ["terapia", "neuro", "parceiros"]},
         "para_quem": {"type": "string", "enum": ["si", "outra_pessoa"]},
-        "nome": {"type": "string"},
+        "nome": {"type": "string", "description": "o nome de quem escreve, só se ela disse o "
+                                                  "próprio; o de quem vai ser atendido vai em "
+                                                  "nome_paciente"},
         "paciente": {"type": "string", "description": "como chamar quem vai ser atendido, com o "
                                                       "possessivo: \"a sua filha\""},
+        "nome_paciente": {"type": "string", "description": "para outra pessoa: o nome de quem vai "
+                                                           "ser atendido, se já foi dito"},
         "idade": {"type": "integer"},
         "presencial": {"type": "boolean", "description": "se ela já pediu atendimento presencial"},
         "mudou": {"type": "boolean", "description": "para quem volta: se o que a traz mudou"},
@@ -192,12 +213,19 @@ def resumo_do_estado(conversa: Conversa, primeira: bool) -> str:
 
 
 async def _recentes(conversa: Conversa) -> list[dict]:
+    """As últimas mensagens. O modelo lia o risco de uma crise já atendida como novo: a nota
+    `CRISE_ATENDIDA` separa o que veio antes de a coordenadora devolver a conversa."""
+    devolvida = conversa.estado.get("nucleo", {}).get("crise_devolvida_em")
     linhas = (await sessao_de(conversa).scalars(
         select(Mensagem).where(Mensagem.conversa_id == conversa.id, ~Mensagem.fora_do_modelo,
                                Mensagem.texto.isnot(None))
         .order_by(Mensagem.id.desc()).limit(MENSAGENS_RECENTES))).all()
     saida = []
     for m in reversed(linhas):
+        if devolvida and m.criada_em > datetime.fromisoformat(devolvida):
+            if saida:
+                saida.append({"role": "system", "content": CRISE_ATENDIDA})
+            devolvida = None
         if m.direcao == "entrada":
             saida.append({"role": "user", "content": m.texto})
         elif m.autor == "coordenadora":
@@ -262,15 +290,24 @@ async def montar(conversa: Conversa, primeira: bool) -> list[dict]:
 # ---------------------------------------------------------------- ferramentas do núcleo
 
 async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
+    """`JA_ENVIADO` acompanha a ferramenta que mandou o texto pronto: as do fluxo e, das do núcleo,
+    a da retomada. `ANTES_DA_TROCA`, a que pediu outro fluxo."""
     f = fluxo_da(conversa)
-    if f is not None and nome in {x["name"] for x in f.ferramentas(conversa)}:
-        antes, etapa = await saidas(conversa), conversa.etapa
-        resultado = await f.executar(conversa, nome, args)
-        if await saidas(conversa) > antes and (nome not in DEIXAM_FALAR or conversa.etapa != etapa):
-            resultado = {"instrucao": JA_ENVIADO, **resultado}
-        return resultado
+    do_fluxo = f is not None and nome in {x["name"] for x in f.ferramentas(conversa)}
+    antes, etapa = await saidas(conversa), conversa.etapa
+    resultado = await (f.executar if do_fluxo else _do_nucleo)(conversa, nome, args)
+    if (do_fluxo or nome == "programar_retomada") and await saidas(conversa) > antes \
+            and (nome not in DEIXAM_FALAR or conversa.etapa != etapa):
+        resultado = {"instrucao": JA_ENVIADO, **resultado}
+    if "fluxo" in (troca_adiada.get() or {}):
+        resultado = {"instrucao": ANTES_DA_TROCA, **resultado}
+    return resultado
+
+
+async def _do_nucleo(conversa: Conversa, nome: str, args: dict) -> dict:
     if nome == "acionar_crise":
-        await acionar_crise(conversa, args.get("trecho") or await _ultima_da_pessoa(conversa))
+        trecho = (args.get("trecho") or "").strip()
+        await acionar_crise(conversa, trecho or await _ultima_da_pessoa(conversa))
         return {"ok": True}
     if nome == "chamar_coordenadora":
         await chamar_coordenadora(conversa, args.get("motivo", "outro"), args.get("resumo", ""))
@@ -298,13 +335,21 @@ async def _executar(conversa: Conversa, nome: str, args: dict) -> dict:
         from app.nucleo.chegada import escolher_ficha
         return {"ok": await escolher_ficha(conversa, args.get("botao", ""))}
     if nome == "enviar_mensagem_preco":
-        terapia = fluxos().get("terapia")
-        if terapia is not None:
-            return await terapia.executar(conversa, "enviar_mensagem_preco", {})
-        await enviar_texto_fixo(conversa, "preco.antes_da_apresentacao")
-        return {"ok": True}
+        if await saidas(conversa) == 0 and (adiada := troca_adiada.get()):
+            adiada["preco"] = True
+            return {"instrucao": "a mensagem do preço sai logo depois da sua fala, que agora é só "
+                    "a apresentação"}
+        return await _mandar_preco(conversa)
     log.warning("conversa %s: ferramenta desconhecida %s", conversa.id, nome)
     return {"erro": "ferramenta desconhecida"}
+
+
+async def _mandar_preco(conversa: Conversa) -> dict:
+    terapia = fluxos().get("terapia")
+    if terapia is not None:
+        return await terapia.executar(conversa, "enviar_mensagem_preco", {})
+    await enviar_texto_fixo(conversa, "preco.antes_da_apresentacao")
+    return {"ok": True}
 
 
 async def _registrar_identificacao(conversa: Conversa, args: dict) -> dict:
@@ -407,18 +452,19 @@ def _refazer(resposta: str, antes: int) -> str | None:
     return None
 
 
-async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
+async def _enviar(conversa: Conversa, resposta: dict, antes: int, preco: bool = False) -> None:
     """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
     o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
     `o_que_procura`. Se ela só perguntou algo, a resposta sai antes das opções; sem resposta, vale
     o texto pronto. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda (o
     texto novo, o núcleo), e a fala, pelas garantias. Da fala não sai a frase que repete um texto
     da mesma resposta (a pergunta com os botões sai inteira), nem a que uma ferramenta já mandou
-    neste turno."""
+    neste turno. `preco`: o texto do preço que esperava a apresentação sai depois das falas, e conta
+    como enviado."""
     if antes and _abrindo.get():
         _tirar_apresentacao(resposta)
     procura = resposta.get("o_que_procura")
-    nada_saiu = await saidas(conversa) == antes
+    nada_saiu = await saidas(conversa) == antes and not preco
     if procura != SEM_PROCURA or not nada_saiu:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
@@ -433,6 +479,8 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
             fala = m["texto"].strip() if pergunta else garantias.sem_repetir(m["texto"], juntos)
             if fala and fala not in await _enviadas(conversa, antes):
                 await enviar_fala(conversa, fala, botoes_de=botoes if pergunta else None)
+    if preco:
+        await _mandar_preco(conversa)
     encerra = procura not in (None, SEM_PROCURA, PERGUNTOU)
     if procura in (SEM_PROCURA, PERGUNTOU) and nada_saiu:
         encerra = bool(await saidas(conversa))
@@ -468,19 +516,22 @@ def _adia_a_troca(conversa: Conversa) -> bool:
 
 
 async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], antes: int) -> None:
-    """A ferramenta pediu outro fluxo: a fala do modelo deste turno sai primeiro, numa chamada sem
-    ferramentas (vazia, nada sai), e só então a conversa entra no fluxo novo, que fala a sua
+    """A ferramenta pediu outro fluxo: a fala do modelo deste turno sai primeiro, numa chamada só com
+    a ferramenta da crise (vazia, nada sai), e só então a conversa entra no fluxo novo, que fala a sua
     entrada (achado 1 da seção 5.7 do plano de parcerias)."""
     pedido = troca_adiada.get()
     troca_adiada.set(None)
     if not conversa.com_coordenadora:
         fixos, botoes = _escolhas(conversa)
-        final = await openai.responder(mensagens, [], formato=_formato(
+        final = await openai.responder(mensagens, [CRISE], formato=_formato(
             False, tuple(fixos + textos_novos_da_etapa(conversa)), bool(botoes)))
+        if final.chamadas:
+            await _executar(conversa, "acionar_crise", final.chamadas[0].argumentos)
+            return
         resposta = json.loads(final.texto or VAZIA)
         if antes:
             _tirar_apresentacao(resposta)
-        await _enviar(conversa, resposta, antes)
+        await _enviar(conversa, resposta, antes, bool(pedido.get("preco")))
     enviadas = await saidas(conversa)
     await mudar_fluxo(conversa, pedido["fluxo"], pedido["origem"])
     await _abrir_pelo_modelo(conversa, enviadas)
@@ -507,18 +558,37 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
     resultado de uma chega antes da decisão seguinte. Se uma ferramenta disse que há textos para
     responder (`RESPONDA_COM`) e a resposta veio sem nenhum texto pelo nome ou sem a pergunta com
     os botões, com o turno ainda sem nada enviado, o modelo refaz uma vez, no molde que exige os
-    dois. A pessoa nunca fica sem resposta: sem nada enviado, uma última chamada sem ferramentas;
-    ainda vazio, `SemResposta`."""
+    dois. A crise encerra o turno, sem as outras ferramentas da mesma resposta. Sozinha e sem trecho,
+    quase sempre é alarme falso (decisão 43): é confirmada com o modelo uma vez, se ele ainda puder
+    chamar ferramentas; se ele insistir ou falhar, é acionada. A pessoa nunca fica sem resposta: sem
+    nada enviado, uma última chamada sem ferramentas; ainda vazio, `SemResposta`."""
     antes = await saidas(conversa)
     mensagens = await montar(conversa, antes == 0)
     fluxo_antes = conversa.fluxo
     com_texto = False
-    resposta, refez = json.loads(VAZIA), False
-    for _ in range(RODADAS):
-        r = await openai.responder(mensagens, ferramentas_da_vez(conversa), imagem=imagem,
-                                   formato=_formato_da_vez(conversa),
-                                   uma_por_vez=bool(_escolhas(conversa)[0]))
+    resposta, refez, confirmando_crise = json.loads(VAZIA), False, False
+    for rodada in range(RODADAS):
+        try:
+            r = await openai.responder(mensagens, ferramentas_da_vez(conversa), imagem=imagem,
+                                       formato=_formato_da_vez(conversa),
+                                       uma_por_vez=bool(_escolhas(conversa)[0]))
+        except openai.FalhaIA:
+            if not confirmando_crise:
+                raise
+            await acionar_crise(conversa, await _ultima_da_pessoa(conversa))
+            return
         imagem = None
+        crise = next((c for c in r.chamadas if c.nome == "acionar_crise"), None)
+        if crise and len(r.chamadas) == 1 and not (crise.argumentos.get("trecho") or "").strip() \
+                and not confirmando_crise and rodada < RODADAS - 1:
+            confirmando_crise = True
+            log.info("conversa %s: crise sem trecho, a confirmar", conversa.id)
+            mensagens += [r.mensagem, {"role": "tool", "tool_call_id": crise.id,
+                                       "content": SEM_TRECHO}]
+            continue
+        if crise:
+            await _executar(conversa, crise.nome, crise.argumentos)
+            return
         if r.chamadas:
             mensagens.append(r.mensagem)
             for c in r.chamadas:
@@ -530,8 +600,7 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
             if "fluxo" in (troca_adiada.get() or {}):
                 await _trocar_depois_da_fala(conversa, mensagens, antes)
                 return
-            if conversa.fluxo != fluxo_antes or conversa.com_coordenadora \
-                    or conversa.motivo_coordenadora == "crise":
+            if conversa.fluxo != fluxo_antes or conversa.com_coordenadora:
                 await _abrir_pelo_modelo(conversa, antes)
                 return
             continue
@@ -551,7 +620,7 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
             {"tipo": "fala", "texto": refeita["antes"]},
             *({"tipo": "fixo", "nome": n} for n in refeita["fixos"]),
             {"tipo": "fala", "texto": refeita["pergunta"], "botoes": True}]}
-    await _enviar(conversa, resposta, antes)
+    await _enviar(conversa, resposta, antes, (troca_adiada.get() or {}).pop("preco", False))
     if await saidas(conversa) == antes:
         final = await openai.responder(mensagens, [], formato=_formato_da_vez(conversa))
         await _enviar(conversa, json.loads(final.texto or VAZIA), antes)

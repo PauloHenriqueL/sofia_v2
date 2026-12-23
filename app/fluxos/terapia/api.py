@@ -83,8 +83,9 @@ nucleo.usar_textos(
 def _da_identificacao(conversa) -> dict:
     ident = (conversa.estado.get("nucleo") or {}).get("identificacao") or {}
     dados = {"para_quem": ident.get("para_quem", "si")}
-    if ident.get("paciente") or ident.get("idade") is not None:
-        dados["paciente"] = {"como_chamar": ident.get("paciente"), "idade": ident.get("idade")}
+    if ident.get("paciente") or ident.get("nome_paciente") or ident.get("idade") is not None:
+        dados["paciente"] = {"como_chamar": ident.get("paciente"),
+                             "nome": ident.get("nome_paciente"), "idade": ident.get("idade")}
     if ident.get("presencial"):
         dados["quer_presencial"] = True
     return dados
@@ -380,8 +381,12 @@ class Terapia:
         if passo == "dados.quem_chama" and (botao.startswith("Chamar") or botao == "Falar comigo"):
             await pagamento.escolher_quem_chama(conversa, botao)
             return True
-        escolhendo = etapa == "horario" or t.get("opcoes")  # a lista pode sair já no pagamento
+        # a lista pode sair já no pagamento
+        escolhendo = etapa == "horario" or t.get("opcoes") or t.get("passo") == "horario.lista"
         if escolhendo and horario.e_horario(botao) and (t.get("troca") or not t.get("horario")):
+            if pagamento.faltam_dados(conversa):
+                await pagamento.voltar_aos_dados(conversa)
+                return True
             resultado = await horario.escolher(conversa, botao)
             if "erro" not in resultado and t.get("presencial"):
                 await presencial.seguir_online(conversa)
@@ -454,11 +459,20 @@ class Terapia:
         t = estado.de(conversa)
         if nome == "anexo":
             return await self.anexo(conversa)
+        if nome == "como_botao" and args["botao"] in ("Clínica Allos", "Clínica-escola") \
+                and t.pop("duvida_de", None) == str(conversa.ultima_mensagem_pessoa):
+            # o modelo já escolheu a clínica por quem só perguntou; a segunda chamada vale
+            estado.salvar(conversa)
+            return {"feito": False, "instrucao": "você registrou uma dúvida nesta mesma mensagem. Se "
+                    "ela disse com todas as letras que quer essa clínica, chame de novo; se não, "
+                    "responda à dúvida e devolva a escolha com os botões"}
         if nome == "como_botao":
             await nucleo.registrar_evento(conversa, "botao_escrito", {"botao": args["botao"]})
             tratado = await self.ao_tocar(conversa, args["botao"], args.get("escrito"))
             if nota := horario.ocupado(conversa):
                 return {"feito": False, "instrucao": nota}
+            if conversa.etapa == "sessenta":
+                return acompanhamento.resultado(conversa, tratado)
             return {"feito": True} if tratado else {"feito": True, "instrucao": "siga a conversa"}
         if conversa.modo == "equipe":
             return await self.executar_equipe(conversa, nome, args)
@@ -530,9 +544,10 @@ class Terapia:
         if nome == "registrar_disponibilidade" and t.get("passo") in presencial.ESPERA_DIAS:
             return await self.presencial(conversa, args["texto"])
         if nome == "registrar_disponibilidade":
-            resultado = await horario.registrar_disponibilidade(
-                conversa, args.get("dias") or [], args.get("periodos") or [], args["texto"],
-                args.get("depois_das"), args.get("termina_ate"))
+            horario.anotar_disponibilidade(conversa, args)
+            if pagamento.faltam_dados(conversa):
+                return await pagamento.guardar_os_dias(conversa)
+            resultado = await horario.procurar(conversa)
             if resultado.get("horarios") and not t.get("troca"):
                 await pagamento.agendar_sem_resposta(conversa)
             return resultado
@@ -591,6 +606,10 @@ class Terapia:
         if args["tipo"] == "comeca_a_partir_de" and estado.comeca_mais_adiante(t) and not pago:
             return {"registrado": True, "instrucao": "A data está a mais de duas semanas: "
                     "combine o dia de chamá-la perto dela com programar_retomada."}
+        if horario.derrubar_lista(conversa):
+            return {"registrado": True, "instrucao": "a lista que está na tela dela foi feita sem "
+                    "isso e não vale mais: busque de novo com registrar_disponibilidade, nos mesmos "
+                    "dias, e diga em meia frase que aquela não vale"}
         return {"registrado": True}
 
     async def executar_acompanhamento(self, conversa, nome: str, args: dict) -> dict | None:
@@ -599,8 +618,8 @@ class Terapia:
                 estado.de(conversa).get("passo") == acompanhamento.PERGUNTA_A_MAIS:
             return await acompanhamento.resposta_a_mais(conversa, args["nota"])
         if nome == "registrar_nota" and conversa.etapa == "sessenta":
-            await acompanhamento.nota(conversa, args["nota"])
-            return {"registrado": True}
+            return acompanhamento.resultado(
+                conversa, await acompanhamento.nota(conversa, args["nota"]))
         if nome == "pular_pergunta":
             return await acompanhamento.pular(conversa)
         if nome == "registrar_problema":

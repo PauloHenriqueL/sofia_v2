@@ -22,6 +22,11 @@ RODADAS = 3
 # Por que o horário que a pessoa escolheu não foi reservado (`ocupado`).
 OCUPADO = "acabou de ser ocupado"
 NAO_VALE = "é de uma lista anterior, que não vale mais,"
+LISTA_ENVIADA = {"instrucao": "a lista com os botões já foi enviada: não repita os horários nem "
+                              "diga mais nada"}
+NADA_ALEM_DA_LISTA = {"instrucao": (
+    "a lista que acabou de sair vale, e não há outro horário além dela. Se a pessoa pediu também "
+    "dias que não estão na lista, diga em meia frase que neles não achou; se não, não diga nada")}
 FERIADOS = holidays.country_holidays("BR")  # só os nacionais, sem os pontos facultativos
 
 
@@ -168,13 +173,48 @@ async def perguntar_disponibilidade(conversa) -> None:
                             else "horario.disponibilidade_outra_pessoa")
 
 
+async def oferecer(conversa) -> None:
+    """Pago e com os dados completos: a lista, se a pessoa já disse os dias; sem os dias, ou sem
+    horário livre neles, a pergunta."""
+    t = estado.de(conversa)
+    if t.get("busca"):
+        t["oferecidos"] = [o for o in t.get("oferecidos", []) if o not in t.get("opcoes", [])]
+        try:
+            opcoes = await buscar(conversa, **t["busca"])
+        except hamilton.ErroHamilton as erro:  # a confirmação do pagamento não pode se perder
+            log.warning("conversa %s: horários não buscados (%s)", conversa.id, erro.status)
+            opcoes = []
+        if opcoes:
+            await nucleo.mudar_etapa(conversa, "horario")
+            await mandar_lista(conversa, opcoes)
+            return
+    await perguntar_disponibilidade(conversa)
+
+
 async def mandar_lista(conversa, opcoes: list[dict]) -> None:
     t = estado.de(conversa)
     t["opcoes"], t["passo"] = opcoes, "horario.lista"
+    t["lista_de"] = [str(conversa.ultima_mensagem_pessoa), t.get("busca"), _alem_dos_dias(t)]
     t.setdefault("oferecidos", []).extend(opcoes)
     estado.salvar(conversa)
     await enviar_texto_fixo(conversa, "horario.lista", {"linhas": [linha(o) for o in opcoes]},
                             opcoes=[botao(o) for o in opcoes])
+
+
+def derrubar_lista(conversa) -> bool:
+    """A lista que não cumpre o gênero obrigatório ou a data de começo ditos depois dela: os
+    horários deixam de valer e podem ser oferecidos de novo."""
+    t = estado.de(conversa)
+    opcoes = t.get("opcoes", [])
+    genero, inicio = _condicao(t, "genero") or {}, estado.comeca_a_partir_de(t) or date.min
+    if t.get("horario") and not t.get("troca") or not any(
+            genero.get("obrigatorio") and o["genero"] != genero["valor"]
+            or date.fromisoformat(o["data"]) < inicio for o in opcoes):
+        return False
+    t["oferecidos"] = [o for o in t.get("oferecidos", []) if o not in opcoes]
+    del t["opcoes"]
+    estado.salvar(conversa)
+    return True
 
 
 async def reenviar_lista(conversa) -> None:
@@ -188,24 +228,41 @@ async def reenviar_lista(conversa) -> None:
         await mandar_lista(conversa, opcoes)
 
 
-async def registrar_disponibilidade(conversa, dias: list[int], periodos: list[str], texto: str,
-                                    depois_das: str | None, termina_ate: str | None) -> dict:
-    """Cada chamada é uma rodada; com 3 sem nada que sirva, a coordenadora."""
+def _alem_dos_dias(t: dict) -> list:
+    """O que ela já pediu, fora os dias: se muda, a lista enviada não vale mais."""
+    return [dict(t.get("condicoes") or {}), t.get("comeca_a_partir_de")]
+
+
+def anotar_disponibilidade(conversa, args: dict) -> None:
     t = estado.de(conversa)
-    t["disponibilidade"] = texto
+    t["disponibilidade"] = args["texto"]
+    t["busca"] = {"dias": args.get("dias") or [], "periodos": args.get("periodos") or [],
+                  "depois_das": args.get("depois_das"), "termina_ate": args.get("termina_ate")}
+    estado.salvar(conversa)
+
+
+async def procurar(conversa) -> dict:
+    """Cada chamada é uma rodada; com 3 sem nada que sirva, a coordenadora. Se já saiu uma lista que
+    vale, em resposta a esta mesma mensagem (ao completar os dados), a repetida não conta."""
+    t = estado.de(conversa)
+    mensagem, busca, pedido = t.get("lista_de") or (None, None, None)
+    ja_saiu = mensagem == str(conversa.ultima_mensagem_pessoa) and pedido == _alem_dos_dias(t)
+    if ja_saiu and busca == t["busca"]:
+        return LISTA_ENVIADA
     t["buscas"] = t.get("buscas", 0) + 1
     estado.salvar(conversa)
     if t["buscas"] > RODADAS:
         return await chamar_coordenadora(conversa)
-    opcoes = await buscar(conversa, dias, periodos, depois_das, termina_ate)
+    opcoes = await buscar(conversa, **t["busca"])
+    if not opcoes and ja_saiu:
+        return NADA_ALEM_DA_LISTA
     if not opcoes:
         if t["buscas"] >= RODADAS:
             return await chamar_coordenadora(conversa)
         return {"horarios": 0, "instrucao": "Não há horário livre nesses dias e períodos: diga "
                 "isso em uma frase e pergunte outros dias ou períodos."}
     await mandar_lista(conversa, opcoes)
-    return {"horarios": len(opcoes), "instrucao": "a lista com os botões já foi enviada: não "
-            "repita os horários nem diga mais nada"}
+    return {"horarios": len(opcoes), **LISTA_ENVIADA}
 
 
 async def chamar_coordenadora(conversa) -> dict:

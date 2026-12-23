@@ -131,12 +131,13 @@ async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = 
     historico = (await sessao_de(conversa).scalars(select(Mensagem.texto).where(
         Mensagem.conversa_id == conversa.id,
         or_(Mensagem.autor != "sofia", Mensagem.texto_fixo.isnot(None))))).all()
-    limpa = garantias.limpar(conversa, fala, garantias.nomes_da_conversa(list(historico)))
+    botoes = texto(botoes_de).botoes if botoes_de else None
+    limpa = garantias.limpar(conversa, fala, garantias.nomes_da_conversa(list(historico)),
+                             com_botoes=bool(botoes))
     bolhas = [b.strip() for b in re.split(r"\n\s*\n", limpa) if garantias.diz_algo(b)]
     if not bolhas:
         log.warning("conversa %s: a fala ficou vazia depois das garantias", conversa.id)
         return
-    botoes = texto(botoes_de).botoes if botoes_de else None
     for i, bolha in enumerate(bolhas):
         ultima = i == len(bolhas) - 1
         if i:
