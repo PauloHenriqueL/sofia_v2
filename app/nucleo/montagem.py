@@ -32,6 +32,7 @@ DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-
         "domingo"]
 REFAZER_SEM_VALOR = "sistema/refazer_sem_valor"
 REFAZER_COM_ARGUMENTO = "sistema/refazer_com_argumento"
+REFAZER_SEM_APRESENTACAO = "sistema/refazer_sem_apresentacao"
 COMO_RESPONDER = "sistema/como_responder"
 O_QUE_PROCURA = "sistema/o_que_procura"
 ARGUMENTOS_NA_RESPOSTA = "sistema/argumentos_na_resposta"
@@ -51,8 +52,8 @@ _APRESENTACAO = re.compile(r"(?:(?:Oi|Olá)[^.!?]*[.!?]\s*)?(?:Aqui é|Eu sou|So
 VAZIA = '{"mensagens": []}'
 
 usar_textos("nucleo/voz", "nucleo/identificacao", NOME_FATOS, REFAZER_SEM_VALOR,
-            REFAZER_COM_ARGUMENTO, COMO_RESPONDER, O_QUE_PROCURA, ARGUMENTOS_NA_RESPOSTA,
-            TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
+            REFAZER_COM_ARGUMENTO, REFAZER_SEM_APRESENTACAO, COMO_RESPONDER, O_QUE_PROCURA,
+            ARGUMENTOS_NA_RESPOSTA, TEXTOS_DA_EQUIPE, ABERTURA, OPCOES)
 
 
 # Dentro da abertura de um fluxo pela fala do modelo (`_abrir_pelo_modelo`).
@@ -168,7 +169,7 @@ def resumo_do_estado(conversa: Conversa, primeira: bool) -> str:
         f"Nome de quem escreve: {conversa.nome or 'ainda não disse'}",
         f"Fluxo: {conversa.fluxo or 'identificação'}; etapa: {conversa.etapa or '-'}",
     ]
-    if not conversa.fluxo:
+    if not conversa.fluxo or _abrindo.get():
         linhas.append(f"A Sofia já se apresentou nesta conversa: {'não' if primeira else 'sim'}")
     if ident := nucleo.get("identificacao"):
         linhas.append("Identificação: " + json.dumps(ident, ensure_ascii=False))
@@ -394,6 +395,18 @@ def _tirar_apresentacao(resposta: dict) -> None:
             m["texto"] = _APRESENTACAO.sub("", m["texto"])
 
 
+def _refazer(resposta: str, antes: int) -> str | None:
+    """O que pedir ao modelo quando a resposta não pode sair: tem valor em reais ou, na abertura de
+    um fluxo, só repete a apresentação, que `_enviar` corta."""
+    if garantias.tem_valor(resposta):
+        return REFAZER_SEM_VALOR
+    mensagens = json.loads(resposta)["mensagens"]
+    if antes and _abrindo.get() and mensagens and all(
+            m["tipo"] == "fala" and _APRESENTACAO.fullmatch(m["texto"].strip()) for m in mensagens):
+        return REFAZER_SEM_APRESENTACAO
+    return None
+
+
 async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
     """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
     o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
@@ -522,9 +535,9 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None) -> None:
                 await _abrir_pelo_modelo(conversa, antes)
                 return
             continue
-        if r.texto and garantias.tem_valor(r.texto) and not refez:
+        if r.texto and not refez and (pedido := _refazer(r.texto, antes)):
             refez = True
-            mensagens += [r.mensagem, {"role": "system", "content": _prompt(REFAZER_SEM_VALOR)}]
+            mensagens += [r.mensagem, {"role": "system", "content": _prompt(pedido)}]
             continue
         resposta = json.loads(r.texto or VAZIA)
         break

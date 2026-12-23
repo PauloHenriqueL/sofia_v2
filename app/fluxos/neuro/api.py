@@ -29,12 +29,12 @@ REGISTRAR_CONVITE = {
         "fala": {"type": "string", "description": "em aceitou e voltou, a sua mensagem à pessoa: "
                                                   "que você vai chamar a coordenadora"}},
         "required": ["situacao", "para_quem"]}}
-CHAMAM_A_COORDENADORA = {"aceitou", "voltou"}
+CHAMAM_A_COORDENADORA = {"aceitou": "neuro_reuniao", "voltou": "neuro_voltou"}  # o motivo
 ENVIAR_VALORES = {
     "name": "enviar_valores", "description": "Envia o texto pronto com o valor da avaliação.",
     "parameters": {"type": "object", "properties": {}, "required": []}}
 
-nucleo.usar_textos(PROMPT, "motivo.neuro_reuniao")
+nucleo.usar_textos(PROMPT, *(f"motivo.{m}" for m in CHAMAM_A_COORDENADORA.values()))
 
 
 def _avaliado(conversa) -> dict:
@@ -124,7 +124,8 @@ class Neuro:
                     "de novo, com a fala"}
         await nucleo.enviar_fala(conversa, dados["fala"])
         await nucleo.chamar_coordenadora(
-            conversa, "neuro_reuniao", marcadores={"quem": _quem(conversa, dados)},
+            conversa, CHAMAM_A_COORDENADORA[situacao],
+            marcadores={"quem": _quem(conversa, dados)},
             destinatario=whatsapp.COORDENADORA_NEURO_NO_SIMULADOR
             if whatsapp.simulado(conversa.telefone) else nucleo.valor("contato_coordenadora_neuro"))
         return {"registrado": True}

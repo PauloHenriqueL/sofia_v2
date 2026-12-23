@@ -175,7 +175,7 @@ Reescritos na voz nova, e não copiados. O que cada um faz no sistema continua c
 
 ### `conversa.na_coordenadora_neuro` · a revisar na implementação
 
-**Quando:** Versão de `conversa.na_coordenadora` para quem foi passado à coordenadora da neuropsicologia (`neuro_reuniao`). Escrita pelo Claude em 23/12, a revisar.
+**Quando:** Versão de `conversa.na_coordenadora` para quem foi passado à coordenadora da neuropsicologia (`neuro_reuniao` ou `neuro_voltou`). Escrita pelo Claude em 23/12, a revisar.
 
 > A sua mensagem chegou pra coordenadora da neuropsicologia. Ela fala com você por aqui mesmo.
 

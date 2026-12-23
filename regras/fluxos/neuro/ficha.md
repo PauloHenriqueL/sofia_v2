@@ -9,5 +9,5 @@
 7. **Painel:** contato da coordenadora da neuro (`contato_coordenadora_neuro`), que recebe o chamado; interruptor `neuro_no_ar` (23/12), desligado até a equipe pôr o fluxo no ar.
 8. **Contatos ativos:** só a retomada combinada, quando a pessoa pede. Sem contatos de acompanhamento.
 9. **Eventos:** entrada no fluxo; convite feito; aceitou, adiou ou recusou; passou para a coordenadora.
-10. **Pendências** que o fluxo abre: o chamado da coordenadora para marcar o encontro de apresentação (`neuro_reuniao`).
-11. **Sai:** para a coordenadora da neuro (`neuro_reuniao`), quando a pessoa aceita o encontro ou volta a perguntar o próximo passo; para a terapia, se a pessoa pedir.
+10. **Pendências** que o fluxo abre: o chamado da coordenadora para marcar o encontro de apresentação (`neuro_reuniao` ou `neuro_voltou`).
+11. **Sai:** para a coordenadora da neuro, quando a pessoa aceita o encontro (`neuro_reuniao`) ou volta a perguntar o próximo passo (`neuro_voltou`); para a terapia, se a pessoa pedir.

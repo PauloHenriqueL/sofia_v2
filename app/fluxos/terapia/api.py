@@ -380,8 +380,8 @@ class Terapia:
         if passo == "dados.quem_chama" and (botao.startswith("Chamar") or botao == "Falar comigo"):
             await pagamento.escolher_quem_chama(conversa, botao)
             return True
-        if any(horario.botao(o) == botao for o in t.get("opcoes", [])) and (
-                t.get("troca") or not t.get("horario")):
+        escolhendo = etapa == "horario" or t.get("opcoes")  # a lista pode sair já no pagamento
+        if escolhendo and horario.e_horario(botao) and (t.get("troca") or not t.get("horario")):
             resultado = await horario.escolher(conversa, botao)
             if "erro" not in resultado and t.get("presencial"):
                 await presencial.seguir_online(conversa)

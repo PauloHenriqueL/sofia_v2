@@ -75,6 +75,7 @@ MOTIVOS = {
     "troca": "Troca de terapeuta",
     "horario": "Horário em três buscas",
     "neuro_reuniao": "Encontro da neuro",
+    "neuro_voltou": "Voltou a perguntar da neuro",
     "assumida": "Assumida no painel",
 }
 

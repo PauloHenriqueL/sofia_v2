@@ -304,6 +304,10 @@ está em `docs/revisao-dos-89-itens.md`.
       `dados.pago_outra_pessoa_so_nome` e `conversa.na_coordenadora_neuro`.
     - **A coordenadora da neuro conta como equipe** pelo número de `contato_coordenadora_neuro`, e
       toda a equipe é reconhecida com e sem o nono dígito.
+    - **Horário de uma lista anterior** vale enquanto a pessoa está escolhendo, se está livre e quem
+      atende ainda serve ao que ela disse depois. A primeira data é recalculada.
+    - **Quem adiou ou recusou o encontro da neuro e voltou a perguntar** tem chamado próprio
+      (`neuro_voltou`), com frase nova.
 
 ## Em aberto
 

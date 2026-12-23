@@ -8,6 +8,12 @@ Frases que o código usa para falar com o modelo ou com a equipe, nunca com a pe
 
 A última resposta tinha valor em reais, que só sai pelas mensagens prontas de preço. Escreva a mesma resposta sem nenhum valor.
 
+## refazer_sem_apresentacao
+
+**Quando:** a conversa acabou de entrar num serviço, a Sofia já tinha se apresentado e a resposta só repetia a apresentação; vai ao modelo uma vez, pedindo a resposta de novo. Escrita pelo Claude em 23/12, a revisar.
+
+A última resposta só tinha a apresentação, que você já fez nesta conversa. Responda de novo, sem se apresentar: comece pelo que a pessoa trouxe.
+
 ## resumo_fluxo_nao_pronto
 
 **Quando:** a conversa chegou a um fluxo que ainda não tem prompt na Sofia (decisão 24); é o resumo do chamado, que só aparece no painel e na pendência.

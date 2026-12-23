@@ -150,5 +150,6 @@ A frase de cada motivo entra em `coordenadora.chamado` depois do nome da pessoa 
 | Horário que não bate em três buscas (terapia) | sistema (`horario.coordenadora`) | não achou horário em três buscas | passa |
 | Primeira sessão não resolvida (terapia) | sistema (`confirmar_sessao`, não resolvida) | tinha a primeira sessão marcada para {{data e hora}}, e ela não aconteceu nem tem data nova | só avisa |
 | `neuro_reuniao` (neuro) | modelo | aceitou o encontro de apresentação com a diretora de neuropsicologia | passa |
+| `neuro_voltou` (neuro; escrito pelo Claude em 23/12, a revisar) | modelo | voltou a perguntar o próximo passo da avaliação neuropsicológica, depois de adiar ou recusar o encontro de apresentação | passa |
 
 Fontes: `nucleo/especificacao.md`, Passagem para a coordenadora; `nucleo/textos-fixos.md`, Chamado para a coordenadora; `fluxos/terapia/textos-fixos.md`, Motivos da terapia no chamado.

@@ -19,6 +19,9 @@ DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-
         "domingo"]
 PERIODOS = {"manha": (0, 12), "tarde": (12, 18), "noite": (18, 24)}
 RODADAS = 3
+# Por que o horário que a pessoa escolheu não foi reservado (`ocupado`).
+OCUPADO = "acabou de ser ocupado"
+NAO_VALE = "é de uma lista anterior, que não vale mais,"
 FERIADOS = holidays.country_holidays("BR")  # só os nacionais, sem os pontos facultativos
 
 
@@ -102,13 +105,19 @@ def _no_pedido(h, dias: list[int], periodos: list[str], depois_das: int | None,
         and (termina_ate is None or inicio + 60 <= termina_ate)
 
 
+async def _perfis(conversa) -> dict:
+    """Quem pode atender esta pessoa, pelo id."""
+    t = estado.de(conversa)
+    teste = nucleo.valor("terapeuta_teste")
+    return {p.terapeuta_id: p for p in await hamilton.perfis_terapeutas()
+            if p.aceita_paciente_novo and _cumpre(p, t)
+            and (p.terapeuta_id == teste) == nucleo.numero_de_teste(conversa.telefone)}
+
+
 async def buscar(conversa, dias: list[int], periodos: list[str], depois_das: str | None,
                  termina_ate: str | None) -> list[dict]:
     t = estado.de(conversa)
-    teste = nucleo.valor("terapeuta_teste")
-    perfis = {p.terapeuta_id: p for p in await hamilton.perfis_terapeutas()
-              if p.aceita_paciente_novo and _cumpre(p, t)
-              and (p.terapeuta_id == teste) == nucleo.numero_de_teste(conversa.telefone)}
+    perfis = await _perfis(conversa)
     depois_das = _minutos(depois_das, "depois_das")
     termina_ate = _minutos(termina_ate, "termina_ate")
     if termina_ate == 0:
@@ -139,6 +148,11 @@ def opcao(perfil, dia: int, hora_inicio: str, t: dict) -> dict:
 
 def botao(o: dict) -> str:
     return f"{curto(o['dia'])}, {hora(o['hora'])}"
+
+
+def e_horario(rotulo: str) -> bool:
+    """O botão é de uma lista de horários, a de agora ou uma anterior."""
+    return rotulo.partition(",")[0] in map(curto, range(7))
 
 
 def linha(o: dict) -> str:
@@ -234,8 +248,10 @@ async def cadastrar(conversa) -> int:
 
 async def escolher(conversa, rotulo: str) -> dict:
     t = estado.de(conversa)
-    o = next((o for o in t.get("opcoes", []) if botao(o) == rotulo), None)
+    o = next((o for o in t.get("opcoes", []) if botao(o) == rotulo), None) \
+        or await _de_lista_anterior(conversa, rotulo)
     if o is None:
+        _anotar(conversa, rotulo, NAO_VALE)
         return {"erro": "esse horário não está na lista"}
     resultado = await marcar(conversa, o)
     if resultado.get("ocupado"):
@@ -243,22 +259,35 @@ async def escolher(conversa, rotulo: str) -> dict:
     return resultado
 
 
+async def _de_lista_anterior(conversa, rotulo: str) -> dict | None:
+    """A pessoa ainda vê os botões das listas anteriores. O horário vale, com a data de agora, se
+    quem atende continua servindo ao que ela disse depois."""
+    t = estado.de(conversa)
+    o = next((o for o in reversed(t.get("oferecidos", [])) if botao(o) == rotulo), None)
+    perfil = (await _perfis(conversa)).get(o["terapeuta"]) if o else None
+    return opcao(perfil, o["dia"], o["hora"], t) if perfil else None
+
+
 def anotar_ocupado(conversa, o: dict) -> None:
     o["ocupado"] = True
-    estado.de(conversa)["ocupado"] = {"horario": botao(o), "presencial": bool(o.get("presencial")),
+    _anotar(conversa, botao(o), OCUPADO, bool(o.get("presencial")))
+
+
+def _anotar(conversa, rotulo: str, motivo: str, presencial: bool = False) -> None:
+    estado.de(conversa)["ocupado"] = {"horario": rotulo, "motivo": motivo, "presencial": presencial,
                                       "resposta_a": str(conversa.ultima_mensagem_pessoa)}
     estado.salvar(conversa)
 
 
 def ocupado(conversa) -> str | None:
-    """O horário que a pessoa acabou de escolher e alguém ocupou antes: o que o modelo precisa
+    """O horário que a pessoa acabou de escolher e não deu para reservar: o que o modelo precisa
     dizer nesta vez. Com a próxima mensagem dela, a nota não vale mais."""
     t = estado.de(conversa)
     nota = t.get("ocupado")
     if not nota or nota["resposta_a"] != str(conversa.ultima_mensagem_pessoa):
         return None
-    aviso = f"O horário que ela escolheu ({nota['horario']}) acabou de ser ocupado e NÃO foi " \
-        "reservado: diga isso em uma frase e "
+    aviso = f"O horário que ela escolheu ({nota['horario']}) {nota.get('motivo', OCUPADO)} e NÃO " \
+        "foi reservado: diga isso em uma frase e "
     if nota["presencial"]:
         return aviso + "pergunte em que outros dias e horários daria para ir até a sede"
     livres = ", ".join(botao(o) for o in t.get("opcoes", []) if not o.get("ocupado"))

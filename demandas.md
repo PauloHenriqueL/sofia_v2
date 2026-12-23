@@ -67,6 +67,11 @@ Sofia no simulador; aviso de conversa simulada podia ir a um WhatsApp de verdade
 - Depois do chamado da neuro, sai `conversa.na_coordenadora_neuro` (a revisar).
 - O aviso de paciente novo não se repete mais depois de uma troca em teste.
 - Uma conversa apagada com mensalidade em aberto derrubava a tarefa diária de cobrança de todos.
+- Tocar num horário de uma lista anterior: se ainda serve e está livre, é reservado; se não, a Sofia diz que não
+  reservou e pede outro. Antes, chegava à IA sem explicação.
+- Neuro: quem adiou ou recusou e voltou a perguntar gera um chamado próprio (`neuro_voltou`, frase a revisar), e não
+  mais o de quem aceitou o encontro.
+- Neuro: se a IA só repetir a apresentação ao abrir o fluxo, ela responde de novo, em vez de cair em `falha.ia`.
 
 **Conferido no Hamilton em 23/12 (só leitura):** login e leituras funcionam, e o Asaas está no sandbox. As fichas
 791 e 800 estão com a Amanda (88); as 806 a 810, dos testes de 22/12, com o terapeuta 70, provavelmente porque o "Terapeuta de
@@ -74,10 +79,12 @@ teste" do painel tinha sido trocado. A equipe salvou o 88 em 23/12, às 12h27; f
 a 88. As fichas de teste continuam no Hamilton, para limpar depois.
 
 **Visto e não corrigido:**
-- Tocar num horário de uma lista antiga, já trocada por outra, chega à IA sem explicação.
-- Neuro: quem adiou o encontro e depois voltou gera o mesmo chamado de quem aceitou (`neuro_reuniao`).
-- Neuro: se a fala que abre o fluxo for só a apresentação repetida, ela é cortada e pode acabar em `falha.ia`.
 - "Quanto custa?" na primeira mensagem, sem dizer o serviço, pode receber só a abertura.
+- Quem já pagou e toca num botão antigo da venda ([Quero ver as opções], [O valor]) volta para a etapa da escolha.
+  Ainda consegue marcar, tocando no horário.
+- Tocar num horário sem ter pago não reserva nada, e a IA não é avisada disso.
+- Quem espera o presencial e toca num horário online, mesmo de lista antiga, fica com o online, e o pedido da sede
+  fecha. Decidir com a equipe se a Sofia deve perguntar antes.
 - Se a equipe já editou no painel os prompts de identificação, objeções ou `sistema/o_que_procura`, vale o do
   painel, e a parte do prompt destas correções precisa ser repetida lá.
 

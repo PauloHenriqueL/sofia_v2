@@ -228,7 +228,7 @@ async def _avisar_na_coordenadora(conversa: Conversa) -> None:
     if not conversa.aviso_coordenadora_enviado and not conversa.assumida_por \
             and conversa.modo != "equipe":
         await enviar_texto_fixo(conversa, "conversa.na_coordenadora_neuro"
-                                if conversa.motivo_coordenadora == "neuro_reuniao"
+                                if conversa.motivo_coordenadora in ("neuro_reuniao", "neuro_voltou")
                                 else "conversa.na_coordenadora")
         conversa.aviso_coordenadora_enviado = True
 
