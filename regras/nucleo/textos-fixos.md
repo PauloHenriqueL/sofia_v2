@@ -173,6 +173,12 @@ Reescritos na voz nova, e não copiados. O que cada um faz no sistema continua c
 
 > A sua mensagem chegou pra coordenadora da clínica. Ela fala com você por aqui mesmo.
 
+### `conversa.na_coordenadora_neuro` · a revisar na implementação
+
+**Quando:** Versão de `conversa.na_coordenadora` para quem foi passado à coordenadora da neuropsicologia (`neuro_reuniao`). Escrita pelo Claude em 23/12, a revisar.
+
+> A sua mensagem chegou pra coordenadora da neuropsicologia. Ela fala com você por aqui mesmo.
+
 ### `conversa.sofia_de_volta` · a revisar na implementação
 
 **Quando:** a primeira resposta da Sofia depois que a coordenadora devolve a conversa no painel, ou fecha o chamado no Hamilton, na frente da resposta do modelo, para a pessoa saber que quem fala agora não é mais uma pessoa da equipe.

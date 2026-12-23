@@ -643,11 +643,29 @@ Bolha 2, quando não tem o nome:
 
 > Recebi o seu pagamento. Pra eu completar o seu cadastro, qual é a sua idade?
 
+### `dados.pago_nome_e_idade` · a revisar
+
+**Quando:** o pagamento acabou de cair, a terapia é para si e faltam o nome completo e a idade: quem pagou foi outra pessoa. Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura_nome_e_idade`. Escrito pelo Claude em 23/12 a partir de `dados.pago_idade`, a revisar.
+
+> Recebi o pagamento. Pra eu completar o seu cadastro, me passa o seu nome completo e a sua idade?
+
+### `dados.pago_nome` · a revisar
+
+**Quando:** no lugar de `dados.pago_nome_e_idade`, quando a idade já foi dita. Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura_so_nome`. Escrito pelo Claude em 23/12 a partir de `dados.pago_idade`, a revisar.
+
+> Recebi o pagamento. Pra eu completar o seu cadastro, me passa o seu nome completo?
+
 ### `dados.pago_outra_pessoa`
 
 **Quando:** o pagamento acabou de cair, a terapia é para outra pessoa e faltam o nome e a idade. Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura_outra_pessoa`.
 
 > Recebi o seu pagamento. Pra eu completar o cadastro, me passa o nome completo e a idade de quem vai fazer a terapia?
+
+### `dados.pago_outra_pessoa_so_nome` · a revisar
+
+**Quando:** no lugar de `dados.pago_outra_pessoa`, quando a idade já foi dita. Com o pagamento em conferência, ou depois do `pagamento.recebido`, sai o `dados.abertura_outra_pessoa_so_nome`. Escrito pelo Claude em 23/12 a partir de `dados.pago_outra_pessoa`, a revisar.
+
+> Recebi o seu pagamento. Pra eu completar o cadastro, me passa o nome completo de quem vai fazer a terapia?
 
 ### `dados.responsavel`
 

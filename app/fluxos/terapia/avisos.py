@@ -7,6 +7,7 @@ import logging
 
 from sqlalchemy import delete, select
 
+from app.adaptadores.whatsapp.api import formas_do_numero, mesmo_numero
 from app.db import sessao
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
 from app.nucleo import api as nucleo
@@ -22,10 +23,11 @@ def digitos(telefone: str) -> str:
 async def quadro(telefone: str) -> dict:
     async with sessao() as s:
         avisos = (await s.scalars(select(AvisoEquipe).where(
-            AvisoEquipe.telefone == digitos(telefone), AvisoEquipe.aberto.is_(True))
+            AvisoEquipe.telefone.in_(formas_do_numero(telefone)), AvisoEquipe.aberto.is_(True))
             .order_by(AvisoEquipe.criado_em))).all()
         pedidos = (await s.scalars(select(PedidoFerias).where(
-            PedidoFerias.telefone == digitos(telefone)).order_by(PedidoFerias.criado_em))).all()
+            PedidoFerias.telefone.in_(formas_do_numero(telefone)))
+            .order_by(PedidoFerias.criado_em))).all()
     return {"pendencias": [{"tipo": a.tipo, "paciente": a.dados.get("paciente_nome"),
                             "quando": a.dados.get("quando")} for a in avisos],
             "ferias": [{"inicio": p.inicio.isoformat(), "fim": p.fim.isoformat(),
@@ -36,7 +38,7 @@ async def atualizar(telefone: str, conversa=None) -> None:
     """Na conversa que está aberta (quem escreve), direto nela. A de outra pessoa é atualizada
     numa tarefa à parte, que espera a trava dela sem segurar a desta: duas conversas nunca se
     esperam uma à outra (a do paciente e a do terapeuta, por exemplo)."""
-    if conversa is not None and digitos(conversa.telefone) == digitos(telefone):
+    if conversa is not None and mesmo_numero(conversa.telefone, telefone):
         conversa.estado["terapia_equipe"] = await quadro(telefone)
         nucleo.marcar_estado(conversa)
         return

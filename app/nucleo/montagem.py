@@ -42,6 +42,7 @@ OPCOES = "identificacao.opcoes"
 # pelo código.
 PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimento"]
 SEM_PROCURA = "ainda_nao_disse"
+PERGUNTOU = "so_perguntou"  # também sem saber: a fala que responde sai, e as opções, depois dela
 RESPONDA_COM = "responda_com"
 # Depois destas, o modelo ainda volta à pergunta da etapa; depois das outras, o texto pronto basta.
 DEIXAM_FALAR = {"enviar_mensagem_preco", "enviar_valores"}
@@ -354,7 +355,8 @@ def _formato(classifica: bool, fixos: tuple[str, ...], botoes: bool) -> dict:
                                  "nome": {"type": "string", "enum": list(fixos)}}))
     campos = {"mensagens": {"type": "array", "items": {"anyOf": tipos}}}
     if classifica:
-        campos = {"o_que_procura": {"type": "string", "enum": [*PROCURA, SEM_PROCURA]}, **campos}
+        campos = {"o_que_procura": {"type": "string",
+                                    "enum": [*PROCURA, PERGUNTOU, SEM_PROCURA]}, **campos}
     return {"name": "resposta", "strict": True, "schema": _objeto(campos)}
 
 
@@ -395,17 +397,16 @@ def _tirar_apresentacao(resposta: dict) -> None:
 async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
     """A resposta do turno. Sem a pessoa ter dito o que procura e sem nada enviado no turno, sai
     o texto pronto: a abertura, na primeira mensagem da Sofia; depois, as opções, que encerram
-    `o_que_procura`. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda (o
+    `o_que_procura`. Se ela só perguntou algo, a resposta sai antes das opções; sem resposta, vale
+    o texto pronto. Senão, as mensagens na ordem: o texto pelo nome, que o fluxo manda (o
     texto novo, o núcleo), e a fala, pelas garantias. Da fala não sai a frase que repete um texto
     da mesma resposta (a pergunta com os botões sai inteira), nem a que uma ferramenta já mandou
     neste turno."""
     if antes and _abrindo.get():
         _tirar_apresentacao(resposta)
     procura = resposta.get("o_que_procura")
-    if procura == SEM_PROCURA and await saidas(conversa) == antes:
-        await enviar_texto_fixo(conversa, OPCOES if antes else ABERTURA)
-        encerra = bool(antes)
-    else:
+    nada_saiu = await saidas(conversa) == antes
+    if procura != SEM_PROCURA or not nada_saiu:
         botoes = _escolhas(conversa)[1]
         juntos = [m["nome"] for m in resposta["mensagens"] if m["tipo"] == "fixo"]
         for m in resposta["mensagens"]:
@@ -419,7 +420,10 @@ async def _enviar(conversa: Conversa, resposta: dict, antes: int) -> None:
             fala = m["texto"].strip() if pergunta else garantias.sem_repetir(m["texto"], juntos)
             if fala and fala not in await _enviadas(conversa, antes):
                 await enviar_fala(conversa, fala, botoes_de=botoes if pergunta else None)
-        encerra = procura not in (None, SEM_PROCURA)
+    encerra = procura not in (None, SEM_PROCURA, PERGUNTOU)
+    if procura in (SEM_PROCURA, PERGUNTOU) and nada_saiu:
+        encerra = bool(await saidas(conversa))
+        await enviar_texto_fixo(conversa, OPCOES if encerra else ABERTURA)
     if encerra:
         conversa.estado.setdefault("nucleo", {})["procura"] = procura
         marcar_estado(conversa)

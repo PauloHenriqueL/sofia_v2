@@ -22,9 +22,9 @@ Como responder: depois das ferramentas, a resposta é a lista ordenada `mensagen
 
 ## o_que_procura
 
-**Quando:** na identificação, até a pessoa dizer o que procura ou as opções saírem. Escrita pelo Claude em 16/12 (decisão 33).
+**Quando:** na identificação, até a pessoa dizer o que procura ou as opções saírem. Escrita pelo Claude em 16/12 (decisão 33); `so_perguntou`, em 23/12, a revisar.
 
-Antes de `mensagens`, preencha `o_que_procura` com o que a pessoa procura, pelo que ela disse até aqui: `terapia`, `avaliacao_neuropsicologica`, `parceiro`, `nao_e_atendimento` (ela disse o assunto: estágio, formação, parceria, fornecedor, imprensa) ou `ainda_nao_disse` (ainda não dá para saber qual destes). Com `ainda_nao_disse`, o sistema manda a mensagem pronta (a da primeira mensagem ou, depois dela, as opções de `enviar_opcoes`), e `mensagens` fica vazia.
+Antes de `mensagens`, preencha `o_que_procura` com o que a pessoa procura, pelo que ela disse até aqui: `terapia`, `avaliacao_neuropsicologica`, `parceiro`, `nao_e_atendimento` (ela disse o assunto: estágio, formação, parceria, fornecedor, imprensa), `so_perguntou` (ainda não dá para saber qual destes, mas ela perguntou algo que os Fatos respondem: "vocês atendem presencial?") ou `ainda_nao_disse` (ainda não dá para saber, e não há pergunta que os Fatos respondam: só cumprimentou, "queria uma informação", "vocês atendem?"). Com `so_perguntou`, a resposta vai em `mensagens`, em uma `fala` só, pelos Fatos e sem pergunta no fim (na sua primeira mensagem, ela começa pela apresentação): o sistema manda as opções de `enviar_opcoes` logo depois. Com `ainda_nao_disse`, o sistema manda a mensagem pronta (a da primeira mensagem ou, depois dela, as opções de `enviar_opcoes`), e `mensagens` fica vazia.
 
 ## argumentos_na_resposta
 

@@ -6,14 +6,13 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
-
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import COORDENADORA_NO_SIMULADOR, limpar_variavel, simulado
 from app.db import sessao
 from app.nucleo import valores
 from app.nucleo.agenda import cancelar_agendamentos
-from app.nucleo.conversas import entrar_no_fluxo, fluxos, marcar_estado, sessao_de, trava
+from app.nucleo.conversas import (buscar_conversa, entrar_no_fluxo, fluxos, marcar_estado,
+                                  sessao_de, trava)
 from app.nucleo.envio import JanelaFechada, enviar_modelo_meta, enviar_texto_fixo
 from app.nucleo.modelos import Conversa
 from app.nucleo.pendencias import abrir_pendencia
@@ -117,7 +116,7 @@ async def _enviar_chamado_direto(conversa: Conversa, quem: str, frase: str) -> b
     return True
 
 
-def _com_o_55(telefone: str) -> str:
+def com_o_55(telefone: str) -> str:
     """O número escrito no painel como se fala ("31 7400-2976") ou já com o 55."""
     numero = digitos(telefone)
     return numero if len(numero) > 11 else f"55{numero}"
@@ -136,7 +135,7 @@ async def _telefones_da_coordenacao() -> list[str]:
 
 async def _avisar_coordenacao(destinatario: str | None, quem: str, frase: str,
                               a_qualquer_hora: bool) -> None:
-    telefones = [_com_o_55(destinatario)] if destinatario else await _telefones_da_coordenacao()
+    telefones = [com_o_55(destinatario)] if destinatario else await _telefones_da_coordenacao()
     for telefone in telefones:
         try:
             await _avisar(telefone, quem, frase, a_qualquer_hora)
@@ -146,7 +145,7 @@ async def _avisar_coordenacao(destinatario: str | None, quem: str, frase: str,
 
 async def _avisar(telefone: str, quem: str, frase: str, a_qualquer_hora: bool) -> None:
     async with trava(telefone), sessao() as s:
-        conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
+        conversa = await buscar_conversa(s, telefone)
         if conversa is not None and await _enviar_chamado_direto(conversa, quem, frase):
             return
     await enviar_modelo_meta(telefone, "alerta_thaina",

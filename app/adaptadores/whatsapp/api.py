@@ -72,16 +72,29 @@ def simulado(telefone: str) -> bool:
     return _destino(telefone).startswith(PREFIXO_SIMULADOR)
 
 
-def _sem_nono_digito(digitos: str) -> str:
-    if len(digitos) == 13 and digitos.startswith("55") and digitos[4] == "9":
+def sem_nono_digito(telefone: str) -> str:
+    """Só os dígitos, e sem o nono do celular: um número só para as duas formas dele. Vale para o
+    celular que já existia com oito dígitos (começava por 6 a 9); nos outros, tirar o 9 daria o
+    número de um telefone fixo."""
+    digitos = _destino(telefone)
+    if len(digitos) == 13 and digitos.startswith("55") and digitos[4] == "9" \
+            and digitos[5] in "6789":
         return digitos[:4] + digitos[5:]
     return digitos
+
+
+def formas_do_numero(telefone: str) -> set[str]:
+    """O número com e sem o nono dígito, para buscar no banco."""
+    curto = sem_nono_digito(telefone)
+    if len(curto) == 12 and curto.startswith("55") and curto[4] in "6789":
+        return {curto, f"{curto[:4]}9{curto[4:]}"}
+    return {curto}
 
 
 def mesmo_numero(a: str, b: str) -> bool:
     """Compara telefones tolerando o nono dígito do celular: a Meta às vezes manda
     553183055118 e às vezes 5531983055118 para a mesma pessoa."""
-    return _sem_nono_digito(_destino(a)) == _sem_nono_digito(_destino(b))
+    return sem_nono_digito(a) == sem_nono_digito(b)
 
 
 def _simulado(telefone: str = "") -> bool:

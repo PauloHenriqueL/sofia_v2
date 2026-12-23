@@ -108,20 +108,35 @@ async def entrar_na_fila(conversa) -> None:
 
 async def aceitar(conversa) -> bool:
     """[Serve]: a escolha fica anotada, sem reservar nada, até o pagamento. False: alguém já ocupou
-    o horário, e o pedido voltou à coordenadora."""
+    o horário (`horario_ocupado`)."""
     p = de(estado.de(conversa))
     o = p.pop("achado")  # um segundo toque não vale
     if f"{o['terapeuta']}|{o['dia']}|{o['hora']}" not in dict(await horarios(conversa)):
-        await entrar_na_fila(conversa)
+        await horario_ocupado(conversa, o)
         return False
     p["escolhido"] = o
     estado.salvar(conversa)
     return True
 
 
+async def horario_ocupado(conversa, o: dict) -> None:
+    """O horário que ela aceitou foi ocupado: o pedido volta à coordenadora, e a pergunta passa a
+    ser em que outros dias dá. Com o pagamento confirmado, há texto pronto; sem ele, quem diz é o
+    modelo, pela nota de `horario.ocupado`."""
+    t = estado.de(conversa)
+    await refazer(conversa)
+    await nucleo.mudar_etapa(conversa, "horario")
+    await abrir_pendencia(conversa)
+    if (t.get("pagamento") or {}).get("confirmado"):
+        await dizer(conversa, "horario.preenchido_pago", passo=COMO_FUNCIONA)
+    else:
+        t["passo"] = COMO_FUNCIONA
+        horario.anotar_ocupado(conversa, o)
+
+
 async def marcar(conversa) -> None:
     """Pago (ou com o comprovante em conferência), o horário que ela aceitou vai para o Hamilton.
-    Se alguém o ocupou, o pedido volta à coordenadora."""
+    Se alguém o ocupou, `horario_ocupado`."""
     t = estado.de(conversa)
     o = de(t)["escolhido"]
     o["data"] = horario.primeira_data(o["dia"], estado.comeca_a_partir_de(t)).isoformat()
@@ -131,18 +146,12 @@ async def marcar(conversa) -> None:
         log.warning("conversa %s: horário da sede não marcado (%s)", conversa.id, erro.status)
         await nucleo.chamar_coordenadora(conversa, "pagou_e_nao_terminou")
         return
-    if "erro" not in resultado:
-        await fechar_pendencia(conversa, "O horário na sede foi marcado.")
-        t.pop("presencial")
-        estado.salvar(conversa)
+    if "erro" in resultado:
+        await horario_ocupado(conversa, o)
         return
-    await refazer(conversa)
-    if t["pagamento"].get("confirmado"):
-        await nucleo.mudar_etapa(conversa, "horario")
-        await abrir_pendencia(conversa)
-        await dizer(conversa, "horario.preenchido_pago", passo=COMO_FUNCIONA)
-    else:
-        await entrar_na_fila(conversa)
+    await fechar_pendencia(conversa, "O horário na sede foi marcado.")
+    t.pop("presencial")
+    estado.salvar(conversa)
 
 
 async def abrir_pendencia(conversa) -> None:

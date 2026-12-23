@@ -136,6 +136,9 @@ Fonte: `principais/telefones.py`.
   Se a primeira busca não achar nada e o número for brasileiro com 10 dígitos, a Sofia tenta
   também com o `9` depois do DDD (e o contrário). O Hamilton tem a função `chave()` que faz
   esse casamento, mas a rota de busca não a usa.
+- **Dentro da Sofia, as duas formas são o mesmo número** (23/12): a equipe, os avisos dela, a
+  conversa e a trava (`sem_nono_digito`, `formas_do_numero`). A resposta sai para o número de
+  onde a pessoa escreveu.
 
 ---
 

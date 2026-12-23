@@ -26,7 +26,8 @@ BOTOES_DAS_FAIXAS = ["R$ 200 por mês", "R$ 150 por mês", "Até R$ 100 por mês
 DA_ESCOLHA = {"Clínica Allos", "Clínica-escola", "R$ 250, sem fila", *venda.FAIXAS,
               *pagamento.FORMAS}
 BOTOES_DO_PASSO = {
-    "pagamento.forma": list(pagamento.FORMAS), "paciente.forma": list(pagamento.FORMAS),
+    "pagamento.forma": list(pagamento.FORMAS), "pagamento.dados_pagador": list(pagamento.FORMAS),
+    "pagamento.link": list(pagamento.FORMAS), "paciente.forma": list(pagamento.FORMAS),
     "dados.resumo": ["Tudo certo", "Corrigir"], "dados.quem_chama": ["Falar comigo"],
     "pagamento.recebido": ["Vamos lá"],
 }
@@ -50,8 +51,8 @@ nucleo.usar_textos(
     "custo_de_nao_fazer_sem_descoberta_outra_pessoa", "dados.abertura",
     "dados.abertura_nome_e_idade", "dados.abertura_so_nome", "dados.abertura_outra_pessoa",
     "dados.abertura_outra_pessoa_so_nome", "dados.lembrete", "dados.lembrete_outra_pessoa",
-    "dados.pago_idade", "dados.pago_outra_pessoa", "dados.responsavel",
-    "dados.responsavel_outra_pessoa", "decisao.escolha",
+    "dados.pago_idade", "dados.pago_nome", "dados.pago_nome_e_idade", "dados.pago_outra_pessoa",
+    "dados.pago_outra_pessoa_so_nome", "dados.responsavel", "dados.responsavel_outra_pessoa", "decisao.escolha",
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
     "descoberta.formulacao", "equipe.menor_de_idade", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
     "faixas.sem_vaga", "faixas.sem_vaga_fila_desligada", "faixas.vaga_aberta_agora_nao",
@@ -223,7 +224,10 @@ class Terapia:
             return [f.REGISTRAR_DESCOBERTA, f.REGISTRAR_NOTA, f.CONFIRMAR_FORMULACAO,
                     f.REGISTRAR_FORMULACAO, f.ENVIAR_PONTE, f.REGISTRAR_CONDICAO,
                     f.ENVIAR_MENSAGEM_PRECO]
-        if etapa in ("apresentacao", "decisao", "objecoes", "fora"):
+        if etapa == "apresentacao":  # ainda não viu as clínicas: nada que peça para escolher
+            return [f.REGISTRAR_OBJECAO, f.ENVIAR_VALORES, f.REGISTRAR_CONDICAO, f.INDICAR_FORA,
+                    f.como_botao(["Quero ver as opções"])]
+        if etapa in ("decisao", "objecoes", "fora"):
             return [f.REGISTRAR_OBJECAO, f.PITCH_DO_VALOR, f.FECHAR_PITCH, f.ENVIAR_VALORES,
                     f.REGISTRAR_CONDICAO, f.INDICAR_FORA,
                     f.como_botao(venda.BOTOES_DECISAO + ["Quero outras opções", "Me relembra"])]
@@ -263,6 +267,8 @@ class Terapia:
             linhas.append("Condições: " + "; ".join(
                 f"{k} = {v['valor']} ({'obrigatória' if v.get('obrigatorio') else 'preferência'})"
                 for k, v in t["condicoes"].items()))
+        if conversa.etapa == "apresentacao":
+            linhas.append(venda.SEM_VER_OPCOES)
         if conversa.etapa in PROMPT_DA_ETAPA:
             linhas.append(f"Pitch do valor já feito: {'sim' if t.get('pitch_feito') else 'não'}")
             linhas.append("Descoberta feita: " + ("sim" if t.get("data_descoberta") else "não"))
@@ -278,6 +284,8 @@ class Terapia:
             h = t["horario"]
             linhas.append(f"Horário reservado: {horario.DIAS[h['dia']]}, {horario.hora(h['hora'])}"
                           f", com {h['nome']}, primeira sessão em {h['data']}")
+        if nota := horario.ocupado(conversa):
+            linhas.append(nota)
         return "\n".join(linhas)
 
     # ------------------------------------------------------------ botões
@@ -372,7 +380,8 @@ class Terapia:
         if passo == "dados.quem_chama" and (botao.startswith("Chamar") or botao == "Falar comigo"):
             await pagamento.escolher_quem_chama(conversa, botao)
             return True
-        if any(horario.botao(o) == botao for o in t.get("opcoes", [])):
+        if any(horario.botao(o) == botao for o in t.get("opcoes", [])) and (
+                t.get("troca") or not t.get("horario")):
             resultado = await horario.escolher(conversa, botao)
             if "erro" not in resultado and t.get("presencial"):
                 await presencial.seguir_online(conversa)
@@ -392,8 +401,9 @@ class Terapia:
                 await presencial.abrir_pendencia(conversa)
             await presencial.dizer(conversa, "presencial.vou_esperar")
         elif botao == "Serve" and p.get("achado"):
-            if await presencial.aceitar(conversa):
-                return await self.depois_da_escolha(conversa)
+            if await presencial.aceitar(conversa) and not await self.depois_da_escolha(conversa):
+                return False
+            return not horario.ocupado(conversa)
         elif botao == "Quero a devolução":
             await self.executar(conversa, "chamar_coordenadora", {"motivo": "devolucao"})
         elif botao in presencial.ONLINE:
@@ -447,6 +457,8 @@ class Terapia:
         if nome == "como_botao":
             await nucleo.registrar_evento(conversa, "botao_escrito", {"botao": args["botao"]})
             tratado = await self.ao_tocar(conversa, args["botao"], args.get("escrito"))
+            if nota := horario.ocupado(conversa):
+                return {"feito": False, "instrucao": nota}
             return {"feito": True} if tratado else {"feito": True, "instrucao": "siga a conversa"}
         if conversa.modo == "equipe":
             return await self.executar_equipe(conversa, nome, args)
@@ -507,8 +519,10 @@ class Terapia:
                                                      args["cpf"],
                                                      bool(args.get("outra_pessoa_paga")))
         if nome == "conferir_pagamento":
-            return await pagamento.conferir_pagamento(conversa,
-                                                      ja_paciente=conversa.modo == "paciente")
+            resultado = await pagamento.conferir_pagamento(
+                conversa, ja_paciente=conversa.modo == "paciente")
+            nota = horario.ocupado(conversa)
+            return {**resultado, "instrucao": nota} if nota else resultado
         if nome == "registrar_dados":
             return await pagamento.registrar_dados(conversa, args)
         if nome == "presencial":
@@ -550,7 +564,7 @@ class Terapia:
         if not pago.get("mensalidade") or pago.get("confirmado"):
             return {"tratado": False}
         await pagamento.conferir_pagamento(conversa, ja_paciente=conversa.modo == "paciente")
-        return {"tratado": True, "respondido": True}
+        return {"tratado": True, "respondido": not horario.ocupado(conversa)}
 
     async def registrar_condicao(self, conversa, args: dict) -> dict:
         t = estado.de(conversa)
@@ -672,10 +686,15 @@ class Terapia:
             await acompanhamento.sessenta_que_nao_saiu()
         elif nome.startswith("filas"):
             await faixas.limpar_reservas_vencidas()
-            for faixa, conversas in (await faixas.filas_que_abriram()).items():
-                for conversa_id in conversas:
-                    async with estado.conversa_por_id(conversa_id) as conversa:
-                        await venda.vaga_aberta(conversa, faixa)
+            await estado.uma_a_uma(nome, [
+                (conversa_id, faixa) for faixa, conversas in
+                (await faixas.filas_que_abriram()).items() for conversa_id in conversas],
+                self._avisar_vaga)
+
+    async def _avisar_vaga(self, da_fila: tuple[int, str]) -> None:
+        conversa_id, faixa = da_fila
+        async with estado.conversa_por_id(conversa_id) as conversa:
+            await venda.vaga_aberta(conversa, faixa)
 
     async def ao_apagar(self, conversa_id: int) -> None:
         await faixas.sair(conversa_id)

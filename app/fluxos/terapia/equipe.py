@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
+from app.adaptadores.whatsapp.api import formas_do_numero
 from app.db import sessao
 from app.fluxos.terapia import acompanhamento, avisos, estado, horario
 from app.fluxos.terapia.estado import enviar_texto_fixo
@@ -25,7 +26,8 @@ async def aviso_aberto(telefone: str, tipo: str | None = None,
                        tocado: int | None = None) -> AvisoEquipe | None:
     """O aviso mais recente, ainda aberto, para quem escreve; com `tocado` (o id), só ele."""
     async with sessao() as s:
-        filtros = [AvisoEquipe.telefone == digitos(telefone), AvisoEquipe.aberto.is_(True)]
+        filtros = [AvisoEquipe.telefone.in_(formas_do_numero(telefone)),
+                   AvisoEquipe.aberto.is_(True)]
         if tipo:
             filtros.append(AvisoEquipe.tipo == tipo)
         if tocado:
@@ -55,7 +57,8 @@ async def aviso_do_toque(conversa) -> int | None:
 async def avisos_de(telefone: str) -> list[AvisoEquipe]:
     async with sessao() as s:
         return list((await s.scalars(select(AvisoEquipe).where(
-            AvisoEquipe.telefone == digitos(telefone), AvisoEquipe.aberto.is_(True)))).all())
+            AvisoEquipe.telefone.in_(formas_do_numero(telefone)),
+            AvisoEquipe.aberto.is_(True)))).all())
 
 
 async def cancelar_do_paciente(conversa_id: int, tipo: str) -> None:
@@ -260,7 +263,7 @@ async def registrar_pedido_ferias(conversa, args: dict) -> dict:
         return {"erro": "o período está no passado ou termina antes de começar"}
     async with sessao() as s:
         pedido = await s.scalar(select(PedidoFerias).where(
-            PedidoFerias.telefone == digitos(conversa.telefone),
+            PedidoFerias.telefone.in_(formas_do_numero(conversa.telefone)),
             PedidoFerias.situacao == "aguardando"))
         if pedido is None:
             pedido = PedidoFerias(telefone=digitos(conversa.telefone))

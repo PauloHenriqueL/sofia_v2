@@ -13,7 +13,7 @@ versão de 22/12 às 9h22 (`910ef15`); as mensagens novas foram conferidas na ve
 | C | Correção: a idade dita no começo quebrava o "Pra confirmar…" | 18/12 | Substituído em 22/12: a mensagem saiu | Achado nos testes |
 | D | Fluxo próprio de parcerias: Profectum, Materlândia e Bela Vista de Minas | 18 a 21/12 | **No ar, mas desligado para o público** | Victor (decisão 38), com documento validado pela Thainá |
 | E | Vagas de R$ 200 e R$ 150: a conferência passou de 5 minutos para 60 segundos | 22/12 | **No ar**, pela configuração do painel, sem commit | Thainá |
-| F | Demandas da venda (seção 4) | 22/12 | **No ar** desde as 10h46. **Testado no simulador em 22/12: funciona, com falhas a corrigir (seção 7)** | Thainá |
+| F | Demandas da venda (seção 4) | 22/12 | **No ar** desde as 10h46. **Testado no simulador em 22/12; as falhas foram corrigidas em 23/12 (seção 7)** | Thainá |
 
 **Sobre a autoria:** todos os commits depois do Paulo saíram da conta `v-rogana`, do Victor, inclusive os
 feitos neste computador. O GitHub, sozinho, não mostra quem pediu cada um.
@@ -409,22 +409,24 @@ Doze conversas escritas à mão, com a IA de verdade, o Hamilton e o Asaas no mo
 | Terapeuta não pode atender | Funcionou: a coordenadora é avisada |
 | Profectum | Foi até a escolha do horário; daí em diante, a coordenadora marca, porque o Hamilton ainda não cadastra paciente sem mensalidade |
 
-### Falhas encontradas, ainda não corrigidas
+### Falhas encontradas, corrigidas em 23/12
 
-| # | Gravidade | O que acontece | Causa |
+Conferidas com a IA imitada. Falta ver a Sofia respondendo com a IA de verdade nas falhas 1, 2, 3 e 5.
+
+| # | Gravidade | O que acontecia | Como ficou |
 |---|---|---|---|
-| 1 | Alta | A pessoa toca num horário que acabou de ser ocupado, e a Sofia diz "vou seguir com esse horário", sem reservar | O código percebe o conflito, mas não o conta à IA |
-| 2 | Média | Depois do link, "dá pra trocar pra cartão?" recebe "Você prefere Clínica Allos ou clínica-escola?" | A confirmar |
-| 3 | Média | Uma dúvida antes de ver os valores faz a Sofia perguntar "Qual das duas opções?", sem ter mostrado nenhuma | O prompt de objeções supõe que a pessoa já viu os valores |
-| 4 | Média | Quando outra pessoa paga, a Sofia pede nome e idade sem dizer que recebeu o pagamento | Falta uma mensagem para esse caso |
-| 5 | Baixa | "Vocês atendem presencial?" na primeira mensagem recebe só "Como posso te ajudar?" | A confirmar |
-| 6 | Baixa | No presencial, a confirmação do horário para a pessoa não diz que é na sede | A mensagem é a mesma do online |
-| 7 | Baixa | A Sofia oferece 25/12, Natal, como primeira data | A busca não considera feriados |
+| 1 | Alta | A pessoa tocava num horário que acabou de ser ocupado, e a Sofia dizia "vou seguir com esse horário", sem reservar | A IA fica sabendo que o horário não foi reservado e quais ainda restam, e pede outro |
+| 2 | Média | Depois do link, "dá pra trocar pra cartão?" recebia "Você prefere Clínica Allos ou clínica-escola?" | A pessoa troca a forma de pagar: a Sofia pede o CPF de novo e manda outro link |
+| 3 | Média | Uma dúvida antes de ver os valores fazia a Sofia perguntar "Qual das duas opções?", sem ter mostrado nenhuma | Antes dos valores, ela responde e pergunta se a pessoa quer ver as opções |
+| 4 | Média | Quando outra pessoa pagava, a Sofia pedia nome e idade sem dizer que recebeu o pagamento | Ela diz que recebeu. Três textos novos, juntando frases aprovadas, **a revisar** pela equipe |
+| 5 | Baixa | "Vocês atendem presencial?" na primeira mensagem recebia só "Como posso te ajudar?" | Ela responde à pergunta e mostra as opções |
+| 6 | Baixa | No presencial, a confirmação do horário para a pessoa não dizia que é na sede | Sai "às 15h, presencial, na sede" |
+| 7 | Baixa | A Sofia oferecia 25/12, Natal, como primeira data | Feriado nacional passa para a semana seguinte |
 
 **Não testado:** Pix, pagamento das vagas de R$ 200 e R$ 150, Clínica Allos, "Não achei" no presencial, entrevista até o fim e envio pelo WhatsApp de verdade.
 
 ## 8. O que falta
 
-1. Corrigir as falhas da seção 7.
+1. Testar com a IA de verdade as falhas 1, 2, 3 e 5 da seção 7, e a equipe revisar os três textos da falha 4.
 2. A Meta aprovar o aviso do menor de idade, e a equipe marcá-lo no painel.
 3. Ainda não começou: cadastro de mais de uma pessoa e reconhecer a Profectum no meio da conversa.

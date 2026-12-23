@@ -16,7 +16,7 @@ from app.adaptadores.whatsapp import api as whatsapp
 from app.config import config
 from app.db import sessao
 from app.nucleo import garantias, valores
-from app.nucleo.conversas import obter_ou_criar, sessao_de
+from app.nucleo.conversas import numero_de_envio, obter_ou_criar, sessao_de
 from app.nucleo.modelos import Agendamento, Conversa, Mensagem
 from app.nucleo.tempo import agora, dentro_do_horario, janela_aberta, proximo_inicio
 from app.nucleo.textos import (ConferenciaFalhou, conferir_botoes, conferir_envio,
@@ -28,7 +28,8 @@ log = logging.getLogger(__name__)
 PAUSA_ENTRE_BOLHAS = 1.2
 MAX_BOTOES = 3
 # Os únicos textos que saem com a conversa na coordenadora; não mexem na pergunta pendente.
-DO_CHAMADO = {"conversa.na_coordenadora", "crise.pessoa", "coordenadora.chamado_janela_aberta"}
+DO_CHAMADO = {"conversa.na_coordenadora", "conversa.na_coordenadora_neuro", "crise.pessoa",
+              "coordenadora.chamado_janela_aberta"}
 # Avisos à equipe: saem também no modo lista, para quem não está na lista; e também as respostas
 # na conversa em modo equipe (o toque no aviso volta para cá pelo context.id).
 MODELOS_DA_EQUIPE = {"alerta_thaina", "paciente_novo", "paciente_novo_sem_pagamento",
@@ -107,7 +108,7 @@ async def enviar_texto_fixo(conversa: Conversa, nome: str, marcadores: dict | No
         ultima = i == len(partes) - 1
         if i:
             await asyncio.sleep(PAUSA_ENTRE_BOLHAS)
-        wamid = await _mandar(conversa.telefone, parte, botoes if ultima else None,
+        wamid = await _mandar(numero_de_envio(conversa), parte, botoes if ultima else None,
                               lista if ultima else None)
         await _gravar(conversa, autor="sofia", tipo="lista" if ultima and lista else "texto",
                       texto=parte, texto_fixo=nome, versao_texto=t.versao, wamid=wamid,
@@ -140,7 +141,8 @@ async def enviar_fala(conversa: Conversa, fala: str, *, botoes_de: str | None = 
         ultima = i == len(bolhas) - 1
         if i:
             await asyncio.sleep(PAUSA_ENTRE_BOLHAS)
-        wamid = await whatsapp.enviar_texto(conversa.telefone, bolha, botoes if ultima else None)
+        wamid = await whatsapp.enviar_texto(numero_de_envio(conversa), bolha,
+                                            botoes if ultima else None)
         await _gravar(conversa, autor="sofia", tipo="texto", texto=bolha, wamid=wamid,
                       botoes=botoes if ultima else None,
                       dados={"prompts": prompts} if (prompts := prompts_da_fala.get()) else None)
@@ -198,10 +200,10 @@ async def enviar_conteudo(conversa: Conversa, *, texto: str | None = None,
         return
     _conferir_janela(conversa)
     if texto:
-        wamid = await whatsapp.enviar_texto(conversa.telefone, texto)
+        wamid = await whatsapp.enviar_texto(numero_de_envio(conversa), texto)
         await _gravar(conversa, autor="sofia", tipo="texto", texto=texto, wamid=wamid)
     if imagem:
-        wamid = await whatsapp.enviar_imagem(conversa.telefone, imagem)
+        wamid = await whatsapp.enviar_imagem(numero_de_envio(conversa), imagem)
         await _gravar(conversa, autor="sofia", tipo="imagem", texto=None, wamid=wamid)
 
 
@@ -210,6 +212,6 @@ async def enviar_como_pessoa_da_equipe(conversa: Conversa, usuario: str, conteud
     if _fora_da_lista(conversa.telefone):
         return
     _conferir_janela(conversa)
-    wamid = await whatsapp.enviar_texto(conversa.telefone, conteudo)
+    wamid = await whatsapp.enviar_texto(numero_de_envio(conversa), conteudo)
     await _gravar(conversa, autor="coordenadora", tipo="texto", texto=conteudo, wamid=wamid,
                   usuario=usuario)

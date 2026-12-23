@@ -294,6 +294,17 @@ está em `docs/revisao-dos-89-itens.md`.
       números de teste entram nesse fluxo;** quem chega de verdade continua indo para a coordenadora.
     - **Devolução:** o texto do Alan (`paciente.devolucao`) fica como está.
 
+42. **Correção das falhas de 22/12** (23/12; a equipe pediu para resolver o que era programação, e
+    os detalhes foram decididos pelo Claude: a revisar).
+    - **Quem só pergunta na primeira mensagem** ("vocês atendem presencial?") recebe a resposta pelos
+      Fatos e, logo depois, as opções prontas (`so_perguntou`, completa a decisão 33).
+    - **Feriado nacional** não é oferecido como primeira sessão: passa para a semana seguinte. Carnaval
+      e os outros pontos facultativos não contam.
+    - **Textos novos,** juntando frases aprovadas: `dados.pago_nome_e_idade`, `dados.pago_nome`,
+      `dados.pago_outra_pessoa_so_nome` e `conversa.na_coordenadora_neuro`.
+    - **A coordenadora da neuro conta como equipe** pelo número de `contato_coordenadora_neuro`, e
+      toda a equipe é reconhecida com e sem o nono dígito.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

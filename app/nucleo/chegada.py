@@ -14,11 +14,12 @@ from app.adaptadores.openai import api as openai
 from app.adaptadores.whatsapp import api as whatsapp
 from app.config import config
 from app.db import sessao
-from app.nucleo import montagem
+from app.nucleo import montagem, valores
 from app.nucleo.agenda import agendar_lembrete_geral, programar_retomada, repetir_pergunta
-from app.nucleo.conversas import fluxo_da, marcar_estado, obter_ou_criar, sessao_de, trava
-from app.nucleo.coordenadora import (acionar_crise, chamar_coordenadora, contatos_da_equipe,
-                                     digitos, sinal_de_crise)
+from app.nucleo.conversas import (fluxo_da, marcar_estado, numero_de_envio, obter_ou_criar,
+                                  sessao_de, trava)
+from app.nucleo.coordenadora import (acionar_crise, chamar_coordenadora, com_o_55,
+                                     contatos_da_equipe, sinal_de_crise)
 from app.nucleo.envio import enviar_texto_fixo
 from app.nucleo.modelos import Conversa, Mensagem
 from app.nucleo.tempo import agora
@@ -37,7 +38,8 @@ BOTOES_DA_RETOMADA = {"Vamos retomar", "Pode falar"}
 DIAS_DA_RETOMADA = {"Amanhã": "amanha", "Semana que vem": "semana_que_vem",
                     "Mês que vem": "mes_que_vem"}
 usar_textos("falha.ia", "falha.ia_equipe", "reconhecimento.retomada",
-            "reconhecimento.retomada_sem_nome")
+            "reconhecimento.retomada_sem_nome", "conversa.na_coordenadora",
+            "conversa.na_coordenadora_neuro")
 _CPF = re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")
 
 
@@ -85,6 +87,9 @@ async def receber(msg: MensagemRecebida) -> None:
         conversa.ultima_mensagem_pessoa = msg.quando
         conversa.ultima_mensagem = msg.quando
         conversa.nome_perfil = msg.nome_perfil or conversa.nome_perfil
+        if msg.telefone != numero_de_envio(conversa):
+            conversa.estado.setdefault("nucleo", {})["escreve_de"] = msg.telefone
+            marcar_estado(conversa)
         await s.commit()
     if msg.tipo == "reacao":
         return
@@ -218,11 +223,13 @@ async def _parece_robo(conversa: Conversa) -> bool:
 
 
 async def _avisar_na_coordenadora(conversa: Conversa) -> None:
-    """`conversa.na_coordenadora`, uma vez só, antes de ela escrever: na mesma vez do chamado, se
-    a pessoa não recebeu nada (D-009), ou na próxima mensagem dela."""
+    """`conversa.na_coordenadora` (ou a versão da neuro), uma vez só, antes de ela escrever: na
+    mesma vez do chamado, se a pessoa não recebeu nada (D-009), ou na próxima mensagem dela."""
     if not conversa.aviso_coordenadora_enviado and not conversa.assumida_por \
             and conversa.modo != "equipe":
-        await enviar_texto_fixo(conversa, "conversa.na_coordenadora")
+        await enviar_texto_fixo(conversa, "conversa.na_coordenadora_neuro"
+                                if conversa.motivo_coordenadora == "neuro_reuniao"
+                                else "conversa.na_coordenadora")
         conversa.aviso_coordenadora_enviado = True
 
 
@@ -273,19 +280,21 @@ async def _reconhecer_equipe(conversa: Conversa) -> None:
     if conversa.modo == "equipe":
         return
     if conversa.telefone in whatsapp.EQUIPE_NO_SIMULADOR \
-            or conversa.telefone in await _numeros_da_equipe():
+            or any(whatsapp.mesmo_numero(conversa.telefone, n) for n in await _numeros_da_equipe()):
         conversa.modo = "equipe"
         conversa.fluxo = "terapia"
 
 
-async def _numeros_da_equipe() -> set[str]:
+async def _numeros_da_equipe() -> list[str]:
+    """Os contatos do Hamilton e a coordenadora da neuro, que pode não estar nele."""
+    neuro = com_o_55(valores.valor("contato_coordenadora_neuro"))
     try:
         contatos = await contatos_da_equipe()
     except hamilton.ErroHamilton as erro:
         log.warning("contatos da equipe indisponíveis (%s)", erro.status)
-        return set()
-    return {digitos(p.whatsapp) for item in contatos
-            for p in [item.terapeuta, item.supervisor, *item.coordenacao] if p and p.whatsapp}
+        return [neuro]
+    return [neuro, *(p.whatsapp for item in contatos for p in
+                     [item.terapeuta, item.supervisor, *item.coordenacao] if p and p.whatsapp)]
 
 
 async def _reconhecer(conversa: Conversa) -> bool:

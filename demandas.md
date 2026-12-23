@@ -54,20 +54,32 @@ de verdade:** pôr a Thainá no setor "Coordenação" do Hamilton; até lá ela 
 **S7. Neuro.** A Sofia tira dúvidas, pede nome e idade e chama a coordenadora da neuro, sem cobrança; no simulador, o
 aviso chega à "Coordenadora da neuro de teste". Quem chega de verdade continua indo para a coordenadora até a
 equipe ligar `neuro_no_ar` em Configuração. **Antes de ligar:** a equipe rever o prompt
-(`regras/fluxos/neuro/prompts/neuro.md`), a Sofia reconhecer a coordenadora da neuro como equipe (hoje, se ela
-responder ao aviso, é tratada como quem procura atendimento) e conferir o login dela no painel.
+(`regras/fluxos/neuro/prompts/neuro.md`). A coordenadora da neuro é a Amanda Soares Alves, a mesma terapeuta de
+teste (88), e tem login no painel. A neuro não cria paciente no Hamilton: quem gera a cobrança lá é ela.
 
 **Corrigido junto:** depois da troca, a pessoa em terapia ficava com o prompt do horário; `resolver_pendencia` da
 equipe dava erro; o pagamento confirmado durante o "quem chama" perdia a pergunta; a trava contra robô calava a
 Sofia no simulador; aviso de conversa simulada podia ir a um WhatsApp de verdade se a terapeuta de teste mudasse.
 
+**Corrigido na segunda leva de 23/12:**
+- As sete falhas de 22/12 (`docs/mudancas-da-venda/demandas.md`, seção 7).
+- A equipe é reconhecida com e sem o nono dígito, e o aviso e a resposta ficam na mesma conversa.
+- Depois do chamado da neuro, sai `conversa.na_coordenadora_neuro` (a revisar).
+- O aviso de paciente novo não se repete mais depois de uma troca em teste.
+- Uma conversa apagada com mensalidade em aberto derrubava a tarefa diária de cobrança de todos.
+
+**Conferido no Hamilton em 23/12 (só leitura):** login e leituras funcionam, e o Asaas está no sandbox. As fichas
+791 e 800 estão com a Amanda (88); as 806 a 810, dos testes de 22/12, com o terapeuta 70, provavelmente porque o "Terapeuta de
+teste" do painel tinha sido trocado. A equipe salvou o 88 em 23/12, às 12h27; falta ver a próxima ficha sair com
+a 88. As fichas de teste continuam no Hamilton, para limpar depois.
+
 **Visto e não corrigido:**
-- Depois do chamado da neuro, se a pessoa escreve de novo, `conversa.na_coordenadora` fala em "coordenadora da
-  clínica"; quando ela adiou e voltou, o motivo do chamado diz "aceitou o encontro".
-- Se a fala que abre a neuro for só a apresentação repetida, ela é cortada e a pessoa cai na falha da IA, com a
-  coordenadora. Improvável; observar no teste com a IA de verdade.
-- O aviso de paciente novo sem resposta sai repetido para a terapeuta depois de uma troca em teste.
-- As falhas de 22/12 em `docs/mudancas-da-venda/demandas.md`, seção 7.
+- Tocar num horário de uma lista antiga, já trocada por outra, chega à IA sem explicação.
+- Neuro: quem adiou o encontro e depois voltou gera o mesmo chamado de quem aceitou (`neuro_reuniao`).
+- Neuro: se a fala que abre o fluxo for só a apresentação repetida, ela é cortada e pode acabar em `falha.ia`.
+- "Quanto custa?" na primeira mensagem, sem dizer o serviço, pode receber só a abertura.
+- Se a equipe já editou no painel os prompts de identificação, objeções ou `sistema/o_que_procura`, vale o do
+  painel, e a parte do prompt destas correções precisa ser repetida lá.
 
 ## Em andamento
 

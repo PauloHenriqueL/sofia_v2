@@ -4,6 +4,8 @@ Hamilton e o aviso ao terapeuta."""
 import logging
 from datetime import date, time, timedelta
 
+import holidays
+
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import (COORDENADORA_NO_SIMULADOR, TERAPEUTA_NO_SIMULADOR,
                                            ErroWhatsApp, simulado)
@@ -17,6 +19,7 @@ DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-
         "domingo"]
 PERIODOS = {"manha": (0, 12), "tarde": (12, 18), "noite": (18, 24)}
 RODADAS = 3
+FERIADOS = holidays.country_holidays("BR")  # só os nacionais, sem os pontos facultativos
 
 
 def curto(dia: int) -> str:
@@ -29,9 +32,13 @@ def hora(texto: str) -> str:
 
 
 def primeira_data(dia: int, inicio: date | None) -> date:
-    """A próxima data no dia da semana, a partir de amanhã ou da data de começo."""
+    """A próxima data no dia da semana, a partir de amanhã ou da data de começo; feriado
+    nacional passa para a semana seguinte."""
     base = max(nucleo.agora().date() + timedelta(days=1), inicio or date.min)
-    return base + timedelta(days=(dia - base.weekday()) % 7)
+    data = base + timedelta(days=(dia - base.weekday()) % 7)
+    while data in FERIADOS:
+        data += timedelta(days=7)
+    return data
 
 
 def quando_por_extenso(d: date) -> str:
@@ -230,7 +237,33 @@ async def escolher(conversa, rotulo: str) -> dict:
     o = next((o for o in t.get("opcoes", []) if botao(o) == rotulo), None)
     if o is None:
         return {"erro": "esse horário não está na lista"}
-    return await marcar(conversa, o)
+    resultado = await marcar(conversa, o)
+    if resultado.get("ocupado"):
+        anotar_ocupado(conversa, o)
+    return resultado
+
+
+def anotar_ocupado(conversa, o: dict) -> None:
+    o["ocupado"] = True
+    estado.de(conversa)["ocupado"] = {"horario": botao(o), "presencial": bool(o.get("presencial")),
+                                      "resposta_a": str(conversa.ultima_mensagem_pessoa)}
+    estado.salvar(conversa)
+
+
+def ocupado(conversa) -> str | None:
+    """O horário que a pessoa acabou de escolher e alguém ocupou antes: o que o modelo precisa
+    dizer nesta vez. Com a próxima mensagem dela, a nota não vale mais."""
+    t = estado.de(conversa)
+    nota = t.get("ocupado")
+    if not nota or nota["resposta_a"] != str(conversa.ultima_mensagem_pessoa):
+        return None
+    aviso = f"O horário que ela escolheu ({nota['horario']}) acabou de ser ocupado e NÃO foi " \
+        "reservado: diga isso em uma frase e "
+    if nota["presencial"]:
+        return aviso + "pergunte em que outros dias e horários daria para ir até a sede"
+    livres = ", ".join(botao(o) for o in t.get("opcoes", []) if not o.get("ocupado"))
+    return aviso + (f"peça para escolher outro da lista ({livres}) ou dizer outros dias" if livres
+                    else "pergunte outros dias e períodos")
 
 
 async def marcar(conversa, o: dict) -> dict:
@@ -252,10 +285,7 @@ async def marcar(conversa, o: dict) -> dict:
             primeira = (await hamilton.marcar(t["paciente_id"], o["terapeuta"], o["dia"], o["hora"],
                                               primeira)).dat_primeira_sessao
     except hamilton.Conflito:
-        t["opcoes"] = [x for x in t.get("opcoes", []) if x is not o]
-        estado.salvar(conversa)
-        return {"erro": "esse horário acabou de ser ocupado", "instrucao": "diga isso em uma "
-                "frase e peça para escolher outro da lista, ou outros dias"}
+        return {"erro": "esse horário acabou de ser ocupado", "ocupado": True}
     t["horario"] = {**o, "data": primeira.isoformat()}
     t["passo"] = None
     t.pop("troca", None)
@@ -273,10 +303,14 @@ def marcadores(o: dict) -> dict:
             "quarta-feira": DIAS[o["dia"]], "15h": hora(o["hora"])}
 
 
+def hora_e_lugar(o: dict) -> str:
+    return hora(o["hora"]) + (", presencial, na sede" if o.get("presencial") else "")
+
+
 async def avisar_reservado(conversa, o: dict, primeira: date) -> None:
     t = estado.de(conversa)
-    marc = {**marcadores(o), "nesta quarta, dia 16": quando_por_extenso(primeira),
-            **pronomes(o["genero"])}
+    marc = {**marcadores(o), "15h": hora_e_lugar(o),
+            "nesta quarta, dia 16": quando_por_extenso(primeira), **pronomes(o["genero"])}
     if not estado.para_si(t) and not estado.menor(t) and t.get("quem_chama") == "paciente":
         duas = o["genero"] == "F" and (t.get("dados") or {}).get("genero") == "F"
         marc["os dois"] = "as duas" if duas else "os dois"
@@ -338,8 +372,7 @@ async def avisar_terapeuta(conversa, o: dict, primeira: date, pago: bool) -> Non
         or conversa.nome_perfil or "Paciente"
     nome_texto = "equipe.paciente_novo" if pago else "equipe.paciente_novo_sem_pagamento"
     variaveis = [contatos.terapeuta.nome.split(" ")[0], nome_paciente, DIAS[o["dia"]],
-                 hora(o["hora"]) + (", presencial, na sede" if o.get("presencial") else ""),
-                 quando_por_extenso(primeira), *quem_chamar(conversa)]
+                 hora_e_lugar(o), quando_por_extenso(primeira), *quem_chamar(conversa)]
     if not await mandar_ao_terapeuta(whatsapp, nome_texto, variaveis):
         await nucleo.chamar_coordenadora(conversa, "paciente_novo_sem_resposta", marcadores={
             "terapeuta": marcadores(o)["a Ana"], "paciente_id": t["paciente_id"],
@@ -359,6 +392,8 @@ async def avisar_terapeuta(conversa, o: dict, primeira: date, pago: bool) -> Non
                          dados={"terapeuta": o["terapeuta"], "paciente": t["paciente_id"],
                                 "paciente_nome": nome_paciente.split(" ")[0],
                                 "variaveis": variaveis})
+    if nucleo.numero_de_teste(conversa.telefone):  # a troca de teste volta à mesma terapeuta
+        await nucleo.cancelar_agendamentos(conversa, "paciente_novo_sem_resposta")
     await nucleo.agendar(conversa, nucleo.agora() + timedelta(
         hours=nucleo.valor("paciente_novo_horas")), "paciente_novo_sem_resposta", {"chave": chave})
 

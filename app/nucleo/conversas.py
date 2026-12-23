@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_object_session
 from sqlalchemy.orm.attributes import flag_modified
 
+from app.adaptadores.whatsapp.api import formas_do_numero, sem_nono_digito
 from app.db import sessao
 from app.nucleo.modelos import Agendamento, Conversa, Evento
 from app.nucleo.tempo import agora
@@ -85,8 +86,9 @@ def fluxo_da(conversa: Conversa) -> Fluxo | None:
 
 
 def trava(telefone: str) -> asyncio.Lock:
-    """Uma conversa é tratada por uma tarefa de cada vez (chegada, agendador e painel)."""
-    return _travas[telefone]
+    """Uma conversa é tratada por uma tarefa de cada vez (chegada, agendador e painel). A
+    trava é a mesma para o número com e sem o nono dígito, como a conversa (`buscar_conversa`)."""
+    return _travas[sem_nono_digito(telefone)]
 
 
 def sessao_de(conversa: Conversa) -> AsyncSession:
@@ -98,8 +100,22 @@ def marcar_estado(conversa: Conversa) -> None:
     flag_modified(conversa, "estado")
 
 
+async def buscar_conversa(s: AsyncSession, telefone: str) -> Conversa | None:
+    """A conversa do número, gravada com ou sem o nono dígito. Onde as duas já existem, vale a em
+    que a pessoa escreveu; se escreveu nas duas, a do número exato."""
+    return await s.scalar(
+        select(Conversa).where(Conversa.telefone.in_(formas_do_numero(telefone)))
+        .order_by(Conversa.ultima_mensagem_pessoa.is_(None), Conversa.telefone != telefone).limit(1))
+
+
+def numero_de_envio(conversa: Conversa) -> str:
+    """O número de onde a pessoa escreveu por último, que pode diferir do gravado pelo nono
+    dígito."""
+    return conversa.estado.get("nucleo", {}).get("escreve_de", conversa.telefone)
+
+
 async def obter_ou_criar(s: AsyncSession, telefone: str) -> Conversa:
-    conversa = await s.scalar(select(Conversa).where(Conversa.telefone == telefone))
+    conversa = await buscar_conversa(s, telefone)
     if conversa is None:
         conversa = Conversa(telefone=telefone, estado={}, apagar=[], fichas=[])
         s.add(conversa)

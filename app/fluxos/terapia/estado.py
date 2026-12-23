@@ -26,15 +26,37 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
 FAIXAS = {"200": "1", "150": "2"}
 
 
+class ConversaApagada(LookupError):
+    """A conversa não existe mais ("Recomeçar conversa" no simulador, ou apagada no painel)."""
+
+
 @asynccontextmanager
 async def conversa_por_id(conversa_id: int):
     """A conversa de outra pessoa (o paciente de um aviso à equipe, alguém da fila), com a trava
-    dela, pela porta do núcleo. Nunca para a conversa que a tarefa atual já tem."""
+    dela, pela porta do núcleo; `ConversaApagada`, se ela não existe mais. Nunca para a conversa
+    que a tarefa atual já tem."""
     async with sessao() as s:
         telefone = await s.scalar(select(nucleo.Conversa.telefone).where(
             nucleo.Conversa.id == conversa_id))
+    if telefone is None:
+        raise ConversaApagada(f"a conversa {conversa_id} não existe mais")
     async with nucleo.com_conversa(telefone) as conversa:
         yield conversa
+
+
+async def uma_a_uma(tarefa: str, itens: list, fazer) -> None:
+    """`fazer(item)` para cada conversa de uma tarefa diária: a apagada é pulada, e o erro de uma
+    não impede as seguintes; no fim os erros sobem, e o agendador avisa a equipe."""
+    erros = []
+    for item in itens:
+        try:
+            await fazer(item)
+        except ConversaApagada as erro:
+            log.warning("%s: %s; pulada", tarefa, erro)
+        except Exception as erro:
+            erros.append(erro)
+    if erros:
+        raise ExceptionGroup(tarefa, erros)
 
 
 def de(conversa) -> dict:

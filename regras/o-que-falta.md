@@ -179,7 +179,7 @@ Sabidos, mas sem solução no pacote; a equipe decide na implementação se e co
 
 A lista de trabalho, por fase e com espaço para as respostas, está em `implementacao/conferir.md`.
 
-- **Neuro:** revisar o prompt escrito em 23/12 (`fluxos/neuro/prompts/neuro.md`, decisão 41) e, com ele aprovado, ligar o interruptor `neuro_no_ar` no painel. Antes de ligar, a Sofia precisa reconhecer a coordenadora da neuro como equipe: hoje, se ela responder ao aviso pelo WhatsApp, é tratada como quem procura atendimento.
+- **Neuro:** revisar o prompt escrito em 23/12 (`fluxos/neuro/prompts/neuro.md`, decisão 41) e, com ele aprovado, ligar o interruptor `neuro_no_ar` no painel.
 - **Hamilton:** tudo o que está marcado "Conferir" no núcleo (Hamilton), na terapia (Hamilton) e no acompanhamento (Hamilton).
 - **Asaas:** tudo o que está marcado "Conferir" no núcleo (Asaas) e na terapia (Mensalidades e modo paciente), inclusive se o Pix Automático aceita mudar a data da próxima cobrança, para quem paga e só pode começar mais adiante; como o código do Pix mês a mês chega ao paciente; se o checkout do Asaas pode voltar ao WhatsApp com texto pronto, o que dispensaria o `pagamento_recebido` na maior parte dos casos.
 - **Parceiros** (decisão 38, em `docs/decisoes-da-equipe.md`; lacunas D1 a D7 em `docs/parcerias/plano-de-adaptacao.md`, seção 4). O fluxo entrou em 21/12; falta:

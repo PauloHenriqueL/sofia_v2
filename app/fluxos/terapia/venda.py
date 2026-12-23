@@ -21,6 +21,12 @@ MAX_ARGUMENTOS = 3
 LEVAM_A_ALLOS = {"clinica_allos_opcao", "garantia_clinica_allos", "quem_pode_financia"}
 # Versões que o código escolhe; o modelo só vê o nome base.
 JA_FEZ = "vinculo_ja_fez_terapia"
+# O estado, na apresentação: a escolha das clínicas só sai depois de [Quero ver as opções].
+SEM_VER_OPCOES = (
+    "Ela AINDA NÃO VIU as duas clínicas nem os valores: responda à dúvida e, no lugar da pergunta "
+    "da escolha, pergunte se ela quer ver as opções e os valores (o botão é [Quero ver as opções]). "
+    "Não pergunte qual das duas ela prefere. Se ela perguntar o preço, ou achar que vai ser caro, "
+    "enviar_valores; o caminho do valor só vale depois")
 VERSOES = {"acompanhamento_sem_60_dias", "imposto_de_renda_outra_pessoa",
            "clinica_allos_opcao_outra_pessoa", JA_FEZ, "online_funciona_sem_videos"}
 
@@ -196,7 +202,7 @@ def argumentos_para_o_modelo(conversa) -> list[str]:
             continue
         if nome == "escolha_pelo_que_contou" and not t.get("data_descoberta"):
             continue
-        if caminho_do_valor and nome in LEVAM_A_ALLOS:
+        if (caminho_do_valor or conversa.etapa == "apresentacao") and nome in LEVAM_A_ALLOS:
             continue
         ids.append(nome)
     return ids
@@ -294,12 +300,15 @@ async def pitch_do_valor(conversa, trecho: str | None) -> dict:
 
 
 def botoes_da_escolha(conversa) -> str:
-    """O texto cujos botões vão com a pergunta do modelo: os do aviso; nas faixas, os da mensagem
-    em que ela parou; nas outras, os da decisão ou, depois do pitch, os do fechamento."""
+    """O texto cujos botões vão com a pergunta do modelo: os do aviso; os da apresentação; nas
+    faixas, os da mensagem em que ela parou; nas outras, os da decisão ou, depois do pitch, os do
+    fechamento."""
     t = estado.de(conversa)
     v = variante.de(conversa)
     if conversa.etapa == "aviso":
         return v.principal(conversa, outra(t, "aviso.escolha"))
+    if conversa.etapa == "apresentacao":
+        return "apresentacao.ver_opcoes"
     if conversa.etapa in ("faixas", "fila"):
         return estado.texto_do_passo(t)
     return "valor.fechamento" if t.get("pitch_feito") else v.principal(conversa, "decisao.escolha")

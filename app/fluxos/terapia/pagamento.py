@@ -343,6 +343,14 @@ def dados_completos(t: dict) -> bool:
         or bool(t.get("quem_chama") and d.get("whatsapp_paciente"))
 
 
+# O que falta: o pedido e o que também diz que o pagamento caiu.
+PEDIDO_DOS_DADOS = {
+    "nome_e_idade": ("dados.abertura_nome_e_idade", "dados.pago_nome_e_idade"),
+    "so_nome": ("dados.abertura_so_nome", "dados.pago_nome"),
+    "idade": ("dados.abertura", "dados.pago_idade"),
+    "so_nome_dela": ("dados.abertura_outra_pessoa_so_nome", "dados.pago_outra_pessoa_so_nome")}
+
+
 async def pedir_dados(conversa, recebido: bool = False) -> None:
     """Etapa 10: só o que falta. `recebido`: a confirmação do pagamento é dita uma vez, aqui."""
     t = estado.de(conversa)
@@ -358,13 +366,12 @@ async def pedir_dados(conversa, recebido: bool = False) -> None:
         await pedir_o_resto(conversa)
         return
     if estado.para_si(t):
-        nome = "dados.abertura_nome_e_idade" if sem_nome and sem_idade \
-            else "dados.abertura_so_nome" if sem_nome \
-            else "dados.pago_idade" if recebido else "dados.abertura"
+        falta = "nome_e_idade" if sem_nome and sem_idade else "so_nome" if sem_nome else "idade"
+        nome = PEDIDO_DOS_DADOS[falta][recebido]
+    elif not sem_idade:
+        nome = PEDIDO_DOS_DADOS["so_nome_dela"][recebido]
     else:
-        nome = "dados.abertura_outra_pessoa_so_nome" if not sem_idade \
-            else "dados.pago_outra_pessoa" if recebido and sem_nome \
-            else "dados.abertura_outra_pessoa"
+        nome = "dados.pago_outra_pessoa" if recebido and sem_nome else "dados.abertura_outra_pessoa"
     t["passo"] = "dados.abertura"
     estado.salvar(conversa)
     await enviar_texto_fixo(conversa, nome)
