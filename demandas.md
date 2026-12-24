@@ -110,6 +110,17 @@ a 88. A 88 atende a Clínica Allos desde 24/12 (conferido no Hamilton). As ficha
 - Número que está no Hamilton como terapeuta, supervisor ou coordenação entra no modo equipe: não serve para testar
   como paciente. Cada número faz uma venda completa: "Recomeçar conversa" só existe no simulador.
 
+**Resultados do acompanhamento, 24/12 (decisão 44):** as notas e respostas passam a ficar em `terapia_resultados`,
+uma linha por conversa, sem nome (`docs/resultados.md`, com as consultas prontas). As notas dadas antes disso, todas
+de teste, não foram copiadas. Sem tela: o Victor não quis agora.
+- **Falta construir antes de abrir a pacientes reais** (`regras/nucleo/lgpd.md`, Q20): a exclusão automática das
+  conversas depois de 6 meses e a das notas e da formulação no fim do contato dos 60 dias. Ao apagar a conversa, a
+  linha de resultados já fica, sem o elo com ela.
+- **Falha antiga e rara, achada pelo revisor:** se a IA mandar a nota como texto (`"8"`), a comparação dos 60 dias quebra e
+  a conversa vai para a coordenadora. Basta converter a nota para número ao recebê-la da ferramenta.
+- **Para o encarregado confirmar:** a linha guarda o dia da primeira sessão e o id do terapeuta, e com os dois dá para
+  achar a pessoa no Hamilton. Se não puder ficar assim depois de a conversa ser apagada, guardar só o mês.
+
 **A equipe preenche antes da troca:** "Sinais de crise", em Configuração. É a única proteção que não depende da IA:
 se a OpenAI cair bem na hora, sem a lista a pessoa recebe a mensagem de falha, sem o CVV.
 Sugestão pronta em 24/12, para a equipe revisar e colar: 63 expressões e seis a decidir

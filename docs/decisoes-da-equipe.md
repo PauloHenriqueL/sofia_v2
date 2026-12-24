@@ -327,6 +327,13 @@ está em `docs/revisao-dos-89-itens.md`.
     - **Quem só pergunta o preço,** sem dizer o serviço, ouve que depende de ser terapia ou avaliação
       e recebe as opções. Na primeira mensagem, a apresentação sai antes do preço.
 
+44. **Notas e respostas do acompanhamento numa tabela própria** (24/12; pedido do Victor, para os
+    relatórios que a equipe vai tirar depois).
+    - **`terapia_resultados`,** uma linha por conversa e uma coluna por dado, gravada quando cada
+      resposta chega. Sem tela por enquanto: as colunas e as consultas estão em `docs/resultados.md`.
+    - **Sem nome, telefone nem texto livre;** do motivo de saída, só a categoria. Quando a conversa é
+      apagada, a linha fica sem o elo com ela (Q20 e Q21 da LGPD); a de teste é apagada.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

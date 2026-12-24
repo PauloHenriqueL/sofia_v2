@@ -1,9 +1,9 @@
 """A venda da terapia do aviso até a escolha: aviso, descoberta, apresentação, decisão com as
 retomadas, objeções com o banco e o pitch, opções fora da Allos e faixas (etapas 3 a 8)."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
-from app.fluxos.terapia import acompanhamento, estado, faixas, presencial, variante
+from app.fluxos.terapia import acompanhamento, estado, faixas, presencial, resultados, variante
 from app.fluxos.terapia.ferramentas import TIPOS_DE_OBJECAO
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -130,6 +130,10 @@ async def registrar_nota(conversa, nota: int, qual: str) -> None:
     t = estado.de(conversa)
     if conversa.etapa == "descoberta":
         t[f"nota_{qual}_antes"] = nota
+        # Refeita depois de a pessoa dar as notas dos 60 dias, não é mais o "antes" delas.
+        if "nota_geral_depois" not in t.get("sessenta", {}):
+            await resultados.anotar(conversa, descoberta_em=date.fromisoformat(t["data_descoberta"]),
+                                    **{f"nota_{qual}_antes": nota})
     estado.salvar(conversa)
 
 

@@ -48,6 +48,8 @@ Além das assinaturas da arquitetura:
   segue de uma etapa sua, como a coordenadora faz em `colocar_na_etapa`).
 - Dentro de um turno do modelo, a troca de fluxo (`mudar_fluxo`) espera a fala do modelo sair
   (achado 1 da seção 5.7 do plano de parcerias); fora dele, é na hora.
+- `sessao_de(conversa)`: a sessão em que a conversa está aberta, para o fluxo gravar uma tabela sua
+  na mesma transação do turno.
 - Textos novos (decisão 36): `criar_texto_novo`, `mudar_texto_novo` (etapas e "quando usar"),
   `etapas_de_texto_novo()` (as chaves `identificacao` e `<fluxo>/<etapa>`) e
   `textos_novos_da_etapa(conversa)`; o texto e os botões mudam pelo `salvar_texto`.
@@ -59,7 +61,8 @@ from app.nucleo.agenda import (agendar, agendar_lembrete_geral, cancelar_agendam
                                repetir_pergunta)
 from app.nucleo.chegada import MensagemRecebida, receber
 from app.nucleo.conversas import (Atalho, Etapa, Fluxo, com_conversa, entrar_no_fluxo, marcar_estado,
-                                  mudar_etapa, mudar_fluxo, registrar_evento, registrar_fluxo)
+                                  mudar_etapa, mudar_fluxo, registrar_evento, registrar_fluxo,
+                                  sessao_de)
 from app.nucleo.coordenadora import (Destino, acionar_crise, assumir, chamar_coordenadora,
                                      colocar_na_etapa, destinos, devolver)
 from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo, enviar_fala,
@@ -93,5 +96,5 @@ __all__ = [
     "obter_conversa", "opcoes_da_pendencia", "responder_pendencia",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
-    "salvar_texto", "salvar_valor", "subir_pendencia", "texto", "ultimas_mensagens", "usar_atalho", "usar_textos", "valor",
+    "salvar_texto", "salvar_valor", "sessao_de", "subir_pendencia", "texto", "ultimas_mensagens", "usar_atalho", "usar_textos", "valor",
 ]

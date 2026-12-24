@@ -1,5 +1,5 @@
 """Tabelas próprias da terapia: as filas e reservas das faixas, os avisos à equipe (para ler os
-toques dela) e os pedidos de férias (decisão 22)."""
+toques dela), os pedidos de férias (decisão 22) e os resultados do acompanhamento (decisão 44)."""
 
 from datetime import date, datetime
 
@@ -59,3 +59,44 @@ class PedidoFerias(Base):
     situacao: Mapped[str] = mapped_column(String(15), default="aguardando")  # aguardando | aprovado | recusado
     parecer: Mapped[str | None] = mapped_column(Text)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Resultado(Base):
+    """Uma linha por conversa com as notas e respostas do acompanhamento, para os relatórios
+    (`docs/resultados.md`). Sem nome, telefone nem texto livre: ela fica, sem o `conversa_id`,
+    quando a conversa é apagada."""
+
+    __tablename__ = "terapia_resultados"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversa_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    teste: Mapped[bool] = mapped_column(Boolean)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True),
+                                                    server_default=func.now(), onupdate=func.now())
+
+    clinica: Mapped[str | None] = mapped_column(String(10))        # allos | escola
+    faixa: Mapped[str | None] = mapped_column(String(3))           # 200 | 150
+    parceiro: Mapped[str | None] = mapped_column(String(80))       # o slug da ficha
+
+    descoberta_em: Mapped[date | None] = mapped_column(Date)
+    nota_geral_antes: Mapped[int | None] = mapped_column(Integer)
+    nota_problema_antes: Mapped[int | None] = mapped_column(Integer)
+
+    primeira_sessao_em: Mapped[date | None] = mapped_column(Date)
+    terapeuta_primeira_sessao: Mapped[int | None] = mapped_column(Integer)  # id no Hamilton
+    teve_problema: Mapped[bool | None] = mapped_column(Boolean)
+    decisao_terapeuta: Mapped[str | None] = mapped_column(String(10))       # continuar | trocar
+    nps: Mapped[int | None] = mapped_column(Integer)
+
+    sessenta_em: Mapped[date | None] = mapped_column(Date)
+    terapeuta_sessenta: Mapped[int | None] = mapped_column(Integer)
+    situacao: Mapped[str | None] = mapped_column(String(15))  # em_atendimento | parou | nao_comecou
+    nota_geral_depois: Mapped[int | None] = mapped_column(Integer)
+    nota_problema_depois: Mapped[int | None] = mapped_column(Integer)
+    outro_problema_antes: Mapped[int | None] = mapped_column(Integer)
+    outro_problema_depois: Mapped[int | None] = mapped_column(Integer)
+    melhorou: Mapped[bool | None] = mapped_column(Boolean)
+    terapia_fora: Mapped[bool | None] = mapped_column(Boolean)
+    motivo_saida: Mapped[str | None] = mapped_column(String(20))      # só a categoria
+    resposta_contato: Mapped[str | None] = mapped_column(String(15))  # sem_interesse | nao_saiu

@@ -7,6 +7,7 @@ que deixa tudo como sempre foi.
   mais de um texto (um passo a mais) ou nenhum (a pergunta não existe ali, e a etapa segue);
 - quais ferramentas, botões e argumentos valem (`argumento_vale`, `grupo_da_objecao`);
 - o que conta como pago (`pode_marcar`) e o que acontece na marcação (`marcar`);
+- por qual parceiro a pessoa veio (`parceiro`);
 - os relógios e frases que não valem (`retomadas`, `frase_do_trabalho`) e a pergunta a mais depois
   da primeira sessão (`pergunta_antes_de_continuar`)."""
 
@@ -32,6 +33,10 @@ class Variante:
 
     def marcadores(self, conversa) -> dict:
         return {}
+
+    def parceiro(self, conversa) -> str | None:
+        """Por qual parceiro a pessoa veio, para a tabela de resultados."""
+        return None
 
     def argumento_vale(self, conversa, t) -> bool:
         return t.arquivo.startswith(ARGUMENTOS_DA_TERAPIA)

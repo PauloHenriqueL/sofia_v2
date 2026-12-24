@@ -5,7 +5,7 @@ from datetime import date, datetime, time
 
 from app.fluxos import ficha
 from app.fluxos.terapia import (acompanhamento, atalhos, avisos, equipe, estado, faixas, fora, horario,
-                                mensalidades, paciente, pagamento, presencial, venda)
+                                mensalidades, paciente, pagamento, presencial, resultados, venda)
 from app.fluxos.terapia import ferramentas as f
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
@@ -718,3 +718,4 @@ class Terapia:
     async def ao_apagar(self, conversa_id: int) -> None:
         await faixas.sair(conversa_id)
         await avisos.apagar_do_paciente(conversa_id)
+        await resultados.soltar(conversa_id)

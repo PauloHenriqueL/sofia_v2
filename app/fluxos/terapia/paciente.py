@@ -2,7 +2,7 @@
 troca de terapeuta, que volta à escolha do horário."""
 
 from app.adaptadores.hamilton import api as hamilton
-from app.fluxos.terapia import estado, horario, pagamento
+from app.fluxos.terapia import estado, horario, pagamento, resultados
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -75,6 +75,8 @@ async def iniciar_troca(conversa, o_que_quer: str | None) -> dict:
         anterior = (t.get("horario") or {}).get("terapeuta")
         if anterior:
             t.setdefault("excluir_terapeutas", []).append(anterior)
+    if conversa.etapa == "pos_sessao":  # quem pede a troca por escrito não toca em [Quero trocar]
+        await resultados.anotar(conversa, decisao_terapeuta="trocar")
     t["paciente_id"], t["troca"] = pid, {"o_que_quer": o_que_quer}
     for campo in ("busca", "buscas", "oferecidos", "opcoes"):
         t.pop(campo, None)

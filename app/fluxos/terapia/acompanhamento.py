@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.adaptadores.hamilton import api as hamilton
 from app.db import sessao
-from app.fluxos.terapia import estado, variante
+from app.fluxos.terapia import estado, resultados, variante
 from app.fluxos.terapia.estado import enviar_com_frase, enviar_texto_fixo
 from app.nucleo import api as nucleo
 
@@ -37,6 +37,9 @@ BOTOES = {"pos.paciente": ["Tudo certo", "Teve, sim"],
 PERGUNTA_A_MAIS = "pos.a_mais"
 NOTAS = {"sessenta.nota_geral": "nota_geral_depois", "sessenta.nota_problema": "nota_problema_depois", "sessenta.nota_nova": "nova_nota_agora",
          "sessenta.nota_antes": "nova_nota_antes"}
+# Como a tabela de resultados chama a situação e as notas do que passou a ser o mais importante.
+SITUACOES = {"A": "em_atendimento", "B": "parou", "C": "nao_comecou"}
+COLUNAS = {"nova_nota_agora": "outro_problema_depois", "nova_nota_antes": "outro_problema_antes"}
 
 
 def botoes(conversa) -> list[str]:
@@ -98,6 +101,7 @@ async def resposta_a_mais(conversa, nota: int) -> dict:
     """A resposta à pergunta a mais: o fluxo que a fez guarda, e segue o `pos_sessao.continuar`."""
     t = estado.de(conversa)
     await variante.de(conversa).registrar_resposta(conversa, t["pergunta_a_mais"], nota)
+    await resultados.anotar(conversa, nps=nota)
     await perguntar_continuar(conversa)
     return {"registrado": True}
 
@@ -110,16 +114,19 @@ async def tocou_pos_sessao(conversa, botao: str) -> bool:
         return True
     if botao == "Tudo certo":
         pos["problema_processo"] = "nao"
+        await resultados.anotar(conversa, teve_problema=False)
         await perguntar_continuar(conversa)
         return True
     if botao == "Teve, sim":
         pos["problema_processo"] = "sim"
+        await resultados.anotar(conversa, teve_problema=True)
         t["passo"] = "pos.o_que_aconteceu"
         estado.salvar(conversa)
         await enviar_texto_fixo(conversa, "pos_sessao.o_que_aconteceu")
         return True
     if botao == "Quero continuar":
         pos["decisao_terapeuta"] = "continuar"
+        await resultados.anotar(conversa, decisao_terapeuta="continuar")
         t["passo"] = None
         if pos.get("problema_processo") == "sim":
             await enviar_texto_fixo(conversa, "pos_sessao.fechamento_problema")
@@ -132,6 +139,7 @@ async def tocou_pos_sessao(conversa, botao: str) -> bool:
         return True
     if botao == "Quero trocar":
         pos["decisao_terapeuta"] = "trocar"
+        await resultados.anotar(conversa, decisao_terapeuta="trocar")
         estado.salvar(conversa)
         return False
     return False
@@ -142,6 +150,7 @@ async def registrar_problema(conversa, descricao: str, atrapalha: bool) -> dict:
     t.setdefault("pos_sessao", {}).update({"problema_descricao": descricao,
                                            "problema_atrapalha_agora": atrapalha})
     estado.salvar(conversa)
+    await resultados.anotar(conversa, teve_problema=True)
     await perguntar_continuar(conversa)
     return {"registrado": True}
 
@@ -180,10 +189,14 @@ async def sessenta(conversa) -> None:
         estado.salvar(conversa)
         return
     t["sessenta"] = {"situacao": await situacao(t), "data": nucleo.agora().date().isoformat()}
+    await resultados.anotar(conversa, sessenta_em=nucleo.agora().date(),
+                            terapeuta_sessenta=(t.get("horario") or {}).get("terapeuta"),
+                            situacao=SITUACOES[t["sessenta"]["situacao"]], resposta_contato=None)
     janela = estado.janela_aberta(conversa)
     if not janela and not await nucleo.enviar_modelo_meta(conversa.telefone, MODELO_SESSENTA,
                                                           [estado.primeiro_nome(conversa)]):
         t["sessenta"]["resposta_contato"] = "nao_saiu"
+        await resultados.anotar(conversa, resposta_contato="nao_saiu")
         estado.salvar(conversa)
         return
     t["passo"] = "sessenta.nota_geral"
@@ -232,11 +245,18 @@ def comparacoes(t: dict) -> list[bool]:
             for antes, depois, sobe in pares if antes is not None and depois is not None]
 
 
+async def anotar_melhora(conversa) -> None:
+    """Na tabela, quem não deu nota para comparar fica sem resposta, e não como quem não melhorou."""
+    comparadas = comparacoes(estado.de(conversa))
+    await resultados.anotar(conversa, melhorou=all(comparadas) if comparadas else None)
+
+
 async def fechar(conversa) -> None:
     t = estado.de(conversa)
     s = t["sessenta"]
     melhorou = bool(comparacoes(t)) and all(comparacoes(t))
     s["melhorou"] = melhorou
+    await anotar_melhora(conversa)
     situacao_ = s["situacao"]
     if situacao_ == "A" and melhorou and not t.get("pedido_avaliacao"):
         t["pedido_avaliacao"] = True
@@ -318,6 +338,7 @@ async def nota(conversa, valor: int) -> bool:
     if campo is None:
         return False
     t["sessenta"][campo] = valor
+    await resultados.anotar(conversa, **{COLUNAS.get(campo, campo): valor})
     if t["passo"] == "sessenta.nota_nova":
         await perguntar(conversa, "sessenta.nota_antes")
         return True
@@ -331,14 +352,17 @@ async def tocou_sessenta(conversa, botao: str) -> bool:
         return await nota(conversa, int(botao))
     if botao == "Prefiro não":
         s["resposta_contato"] = "sem_interesse"
+        await resultados.anotar(conversa, resposta_contato="sem_interesse")
         await enviar_texto_fixo(conversa, "sessenta.prefiro_nao")
         await encerrar(conversa)
         return True
     if botao in ("Continuei", "Não continuei", "Não comecei"):
         s["terapia_fora"] = "sim" if botao == "Continuei" else "nao"
+        await resultados.anotar(conversa, terapia_fora=botao == "Continuei")
         return await seguir(conversa)
     if botao == "Comecei":
         s["terapia_fora"] = "sim"
+        await resultados.anotar(conversa, terapia_fora=True)
         if t.get("indicacoes_recebidas"):
             await perguntar(conversa, "sessenta.indicacao", t["indicacoes_recebidas"] + ["Outro lugar"])
             return True
@@ -358,6 +382,7 @@ async def tocou_sessenta(conversa, botao: str) -> bool:
         return True
     if botao == "Prefiro não dizer":
         s["motivo_saida_categoria"] = "nao_disse"
+        await resultados.anotar(conversa, motivo_saida="nao_disse")
         return await seguir(conversa)
     return False
 
@@ -383,7 +408,9 @@ async def motivo_saida(conversa, args: dict) -> dict:
                           "motivo_saida_categoria": args["categoria"],
                           "ja_fechou": args["ja_fechou"]})
     estado.salvar(conversa)
+    await resultados.anotar(conversa, motivo_saida=args["categoria"])
     if args["ja_fechou"]:
+        await anotar_melhora(conversa)
         await encerrar(conversa)
         return {"registrado": True}
     return resultado(conversa, await seguir(conversa))

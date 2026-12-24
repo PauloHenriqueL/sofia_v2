@@ -102,6 +102,9 @@ class VarianteParceiros(Variante):
             return {}
         return {"parceiro": f.nome, "valor": f.valor, "link_captacao": f.link_url}
 
+    def parceiro(self, conversa) -> str | None:
+        return (conversa.estado.get("parceiros") or {}).get("parceiro")
+
     def argumento_vale(self, conversa, t) -> bool:
         f = ficha_da(conversa)
         if f is None:

@@ -13,6 +13,7 @@ Tudo em português do Brasil (código, textos, commits). Fuso: America/Sao_Paulo
   vale a decisão.
 - `docs/hamilton.md` — como ler e gravar dados no Hamilton (rotas, campos, login).
 - `docs/asaas.md` — a cobrança, que passa sempre pelo Hamilton.
+- `docs/resultados.md` — a tabela das notas e respostas do acompanhamento, com consultas prontas.
 - `PLANO.md` — o que construir e em que ordem. `demandas.md` — onde parou.
 - `.env` (nunca versionado) e `.env.example` — as variáveis.
 

@@ -122,13 +122,14 @@ async def _depois_da_pausa(telefone: str) -> None:
 async def processar(telefone: str, mensagens: list[MensagemRecebida]) -> None:
     async with trava(telefone), sessao() as s:
         conversa = await obter_ou_criar(s, telefone)
+        conversa_id = conversa.id  # depois de um erro do banco, ler a conversa exige o rollback
         try:
             antes = await montagem.saidas(conversa)
             await _tratar(conversa, mensagens)
             if conversa.com_coordenadora and await montagem.saidas(conversa) == antes:
                 await _avisar_na_coordenadora(conversa)
         except Exception:
-            log.exception("conversa %s (%s): falha ao responder", conversa.id,
+            log.exception("conversa %s (%s): falha ao responder", conversa_id,
                           final_do_telefone(telefone))
             await s.rollback()
             await s.refresh(conversa)

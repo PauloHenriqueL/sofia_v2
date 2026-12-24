@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import formas_do_numero
 from app.db import sessao
-from app.fluxos.terapia import acompanhamento, avisos, estado, horario
+from app.fluxos.terapia import acompanhamento, avisos, estado, horario, resultados
 from app.fluxos.terapia.estado import enviar_texto_fixo
 from app.fluxos.terapia.avisos import digitos
 from app.fluxos.terapia.modelos import AvisoEquipe, PedidoFerias
@@ -144,8 +144,10 @@ async def confirmar_sessao(conversa, dados: dict) -> None:
     t = estado.de(conversa)
     if t.get("sessao_confirmada") or not t.get("horario"):
         return
-    if (await hamilton.vinculo(t["paciente_id"])).primeira_sessao_realizada:
-        await sessao_aconteceu_paciente(conversa)
+    vinculo = await hamilton.vinculo(t["paciente_id"])
+    if vinculo.primeira_sessao_realizada:
+        await sessao_aconteceu_paciente(conversa, vinculo.primeira_sessao_em,
+                                        t["horario"]["terapeuta"])
         return
     nivel = dados["nivel"]
     proximo, prazo, unidade = NIVEIS[nivel]
@@ -168,6 +170,7 @@ async def confirmar_sessao(conversa, dados: dict) -> None:
         await avisos.guardar(tipo="confirmacao", telefone=digitos(contato.whatsapp), papel=nivel,
                             conversa_id=conversa.id, chave=chave,
                             dados={"paciente": t["paciente_id"], "quando": dados["quando"],
+                                   "terapeuta": t["horario"]["terapeuta"],
                                    "paciente_nome": t["dados"]["nome_completo"]})
     await nucleo.agendar(conversa, nucleo.agora() + timedelta(**{unidade: nucleo.valor(prazo)}),
                          "confirmar_sessao", {"nivel": proximo, "quando": dados["quando"]})
@@ -177,19 +180,20 @@ async def sessao_aconteceu(conversa, aviso: AvisoEquipe) -> None:
     await avisos.fechar(aviso.chave, conversa)
     await cancelar_do_paciente(aviso.conversa_id, "confirmar_sessao")
     await enviar_texto_fixo(conversa, "pos_sessao.aconteceu")
+    quando = datetime.fromisoformat(aviso.dados["quando"])
     async with estado.conversa_por_id(aviso.conversa_id) as paciente:
-        await hamilton.registrar_primeira_sessao(aviso.dados["paciente"],
-                                                 datetime.fromisoformat(aviso.dados["quando"]))
-        await sessao_aconteceu_paciente(paciente)
+        await hamilton.registrar_primeira_sessao(aviso.dados["paciente"], quando)
+        await sessao_aconteceu_paciente(paciente, quando.date(), aviso.dados.get("terapeuta"))
 
 
-async def sessao_aconteceu_paciente(paciente) -> None:
-    """A sessão aconteceu: a pessoa passa a paciente, recebe o contato depois da sessão e, se o
-    contato dos 60 dias esperava por ela, ele passa a contar daqui."""
+async def sessao_aconteceu_paciente(paciente, dia: date, terapeuta: int | None) -> None:
+    """A sessão aconteceu, nesse dia e com esse terapeuta: a pessoa passa a paciente, recebe o
+    contato depois da sessão e, se o dos 60 dias esperava por ela, ele passa a contar daqui."""
     t = estado.de(paciente)
     if t.get("sessao_confirmada"):
         return
     t["sessao_confirmada"] = True
+    await resultados.anotar(paciente, primeira_sessao_em=dia, terapeuta_primeira_sessao=terapeuta)
     estado.salvar(paciente)
     paciente.modo = "paciente"
     await acompanhamento.comecar_pos_sessao(paciente)

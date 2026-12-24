@@ -72,7 +72,8 @@ async def _sessao(conversa) -> None:
     t = estado.de(conversa)
     marcada = nucleo.no_dia(date.fromisoformat(t["horario"]["data"]),
                             time.fromisoformat(t["horario"]["hora"]))
-    await hamilton.registrar_primeira_sessao(t["paciente_id"], min(marcada, nucleo.agora()))
+    quando = min(marcada, nucleo.agora())
+    await hamilton.registrar_primeira_sessao(t["paciente_id"], quando)
     await nucleo.cancelar_agendamentos(conversa, "confirmar_sessao")
     async with sessao() as s:
         chaves = (await s.scalars(select(AvisoEquipe.chave).distinct().where(
@@ -80,4 +81,4 @@ async def _sessao(conversa) -> None:
             AvisoEquipe.aberto.is_(True)))).all()
     for chave in chaves:
         await avisos.fechar(chave)
-    await equipe.sessao_aconteceu_paciente(conversa)
+    await equipe.sessao_aconteceu_paciente(conversa, quando.date(), t["horario"]["terapeuta"])
