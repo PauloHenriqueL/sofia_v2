@@ -97,7 +97,18 @@ Sofia no simulador; aviso de conversa simulada podia ir a um WhatsApp de verdade
 **Conferido no Hamilton em 23/12 (só leitura):** login e leituras funcionam, e o Asaas está no sandbox. As fichas
 791 e 800 estão com a Amanda (88); as 806 a 810, dos testes de 22/12, com o terapeuta 70, provavelmente porque o "Terapeuta de
 teste" do painel tinha sido trocado. A equipe salvou o 88 em 23/12, às 12h27; falta ver a próxima ficha sair com
-a 88. A ficha da 88 não atende a Clínica Allos: por lá, o teste não acha horário. As fichas de teste continuam no Hamilton, para limpar depois.
+a 88. A 88 atende a Clínica Allos desde 24/12 (conferido no Hamilton). As fichas de teste continuam no Hamilton, para limpar depois.
+
+**Testes pelo WhatsApp (modo lista), levantado em 24/12:** o número ainda aponta para a Sofia antiga
+(`sofia-whatsapp.onrender.com`). Para começar: números de teste no painel; no Render, `ENVIRONMENT=production` e
+`SOFIA_ANTIGA_WEBHOOK_URL=https://sofia-whatsapp.onrender.com/webhook/whatsapp`; por último, o webhook na Meta.
+- O repasse foi conferido no computador local, com a Meta e a Sofia antiga de mentira: quem está fora da lista vai
+  inteiro para a antiga, e o toque no botão de um aviso da nova volta para a nova. Se a antiga falhar na hora do
+  repasse, a mensagem se perde: ninguém tenta de novo.
+- Os modelos `vaga_fila_atualizacao`, `sessenta_dias_acompanhamento` e `paciente_menor_de_idade` foram aprovados pela
+  Meta; falta a equipe pô-los em "Modelos da Meta aprovados".
+- Número que está no Hamilton como terapeuta, supervisor ou coordenação entra no modo equipe: não serve para testar
+  como paciente. Cada número faz uma venda completa: "Recomeçar conversa" só existe no simulador.
 
 **A equipe preenche antes da troca:** "Sinais de crise", em Configuração. É a única proteção que não depende da IA:
 se a OpenAI cair bem na hora, sem a lista a pessoa recebe a mensagem de falha, sem o CVV.
