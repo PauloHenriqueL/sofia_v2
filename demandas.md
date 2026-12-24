@@ -101,6 +101,9 @@ a 88. A ficha da 88 não atende a Clínica Allos: por lá, o teste não acha hor
 
 **A equipe preenche antes da troca:** "Sinais de crise", em Configuração. É a única proteção que não depende da IA:
 se a OpenAI cair bem na hora, sem a lista a pessoa recebe a mensagem de falha, sem o CVV.
+Sugestão pronta em 24/12, para a equipe revisar e colar: 63 expressões e seis a decidir
+(https://claude.ai/artifact/93dPsVqgVZzy4ZKPgNsx5N). No teste com frases inventadas, pegou 35 de 43 de risco e acionou
+à toa em 5 de 47 comuns: a comparação é letra por letra e não entende "não" ("não vou me matar" aciona).
 
 **Decidir com a equipe antes da troca:** a Sofia diz a quem pergunta que a conversa é processada na União Europeia
 (prompt de voz, "Dados pessoais"; `regras/nucleo/lgpd.md`, Q11), mas a chave em uso é de um projeto sem residência
