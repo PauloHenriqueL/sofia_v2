@@ -42,6 +42,7 @@ modelos.env.globals.update(
     tipos=rotulos.TIPOS_MENSAGEM, tipos_texto=rotulos.TIPOS_TEXTO, simulador=DESENVOLVIMENTO,
     equipe_simulador=whatsapp.EQUIPE_NO_SIMULADOR, atalhos=nucleo.atalhos,
     vapid_publica=config.push_vapid_publica, prompt_da_fala=rotulos.prompt_da_fala,
+    duvida_aberta=rotulos.duvida_aberta,
 )
 
 
@@ -138,9 +139,11 @@ async def _liberada_ou_403(conversa_id: int, usuario: Usuario) -> None:
         raise HTTPException(403, "Abra a conversa com um motivo antes.")
 
 
-async def _abrir(request: Request, conversa_id: int, usuario: Usuario, motivo: str | None):
+async def _abrir(request: Request, conversa_id: int, usuario: Usuario, motivo: str | None,
+                 erro: str | None = None, digitado: dict[int, str] | None = None):
     """Abre a conversa e registra o acesso (LGPD, Q16). Quem é da equipe precisa de um motivo, dado
-    agora ou nas últimas duas horas."""
+    agora ou nas últimas duas horas. `erro` e `digitado` (pelo id da pendência): a resposta a uma
+    dúvida que não saiu."""
     conversa, mensagens = await _obter(conversa_id)
     if not motivo and not await _liberada(usuario, conversa):
         return await pagina(request, "motivo.html", usuario, "conversas", conversa_id=conversa_id)
@@ -150,9 +153,9 @@ async def _abrir(request: Request, conversa_id: int, usuario: Usuario, motivo: s
     pendencias = await nucleo.listar_pendencias({"aberta": True, "conversa_id": conversa_id})
     janela = rotulos.JANELA_FECHADA.get(request.query_params.get("janela_fechada", ""))
     trocada = rotulos.etapa_trocada(conversa) if request.query_params.get("etapa_trocada") else None
-    aviso = ("erro", janela) if janela else ("ok", trocada) if trocada else None
+    aviso = ("erro", erro or janela) if erro or janela else ("ok", trocada) if trocada else None
     return await pagina(request, "conversa.html", usuario, "conversas", conversa=conversa,
-                        aviso=aviso, mensagens=mensagens, pendencias=pendencias,
+                        aviso=aviso, mensagens=mensagens, pendencias=pendencias, digitado=digitado or {},
                         destinos=rotulos.destinos(nucleo.destinos(conversa)), **rotulos.estado(conversa))
 
 
@@ -214,16 +217,23 @@ async def por_na_etapa(conversa_id: int, destino: str = Form(), usuario: Usuario
 # ---------------------------------------------------------------- pendências
 
 @router.get("/painel/pendencias")
-async def pendencias(request: Request, resolvidas: bool = False, usuario: Usuario = Depends(usuario_atual),
-                     erro: str | None = None):
+async def pendencias(request: Request, resolvidas: bool = False, usuario: Usuario = Depends(usuario_atual)):
+    return await _pendencias(request, resolvidas, usuario)
+
+
+async def _pendencias(request: Request, resolvidas: bool, usuario: Usuario, erro: str | None = None,
+                      digitado: dict[int, str] | None = None) -> HTMLResponse:
     lista = await nucleo.listar_pendencias({"aberta": not resolvidas})
+    duvidas = {p.id for p in lista if rotulos.duvida_aberta(p)
+               and (usuario.papel != "equipe" or await _liberada(usuario, (await _obter(p.conversa_id))[0]))}
     horarios = {p.id: await nucleo.opcoes_da_pendencia(p) for p in lista if p.aberta and p.tipo == "presencial"}
     grupos: dict[str, list] = {}
     for p in sorted(lista, key=lambda p: (p.prazo is None, p.prazo or p.aberta_em)):
         grupos.setdefault(rotulos.grupo_da_pendencia(p), []).append(p)
     ordem = list(rotulos.GRUPOS_PENDENCIA)
     return await pagina(request, "pendencias.html", usuario, "pendencias", resolvidas=resolvidas,
-                        horarios=horarios, aviso=("erro", erro) if erro else None,
+                        horarios=horarios, duvidas=duvidas, digitado=digitado or {},
+                        aviso=("erro", erro) if erro else None,
                         grupos=sorted(grupos.items(), key=lambda g: ordem.index(g[0])))
 
 
@@ -240,8 +250,34 @@ async def presencial(request: Request, pendencia_id: int, horario: str = Form(""
     try:
         await nucleo.responder_pendencia(pendencia_id, horario or None, usuario.login)
     except ValueError as erro:
-        return await pendencias(request, False, usuario, str(erro))
+        return await _pendencias(request, False, usuario, str(erro))
     return _ir("/painel/pendencias")
+
+
+@router.post("/painel/pendencias/{pendencia_id}/duvida")
+async def responder_duvida(request: Request, pendencia_id: int, texto: str = Form(), volta: str = Form(""),
+                           usuario: Usuario = Depends(usuario_atual)):
+    """A resposta à dúvida, da lista de pendências ou do alto da conversa (`volta=conversa`). Se não
+    saiu, a mesma tela, com o aviso e o que foi digitado."""
+    conversa_id = await _conversa_da_duvida(pendencia_id)
+    await _liberada_ou_403(conversa_id, usuario)
+    texto = _sem_cr(texto)
+    try:
+        await nucleo.responder_duvida(pendencia_id, usuario.login, texto)
+    except (nucleo.JanelaFechada, ValueError) as motivo:
+        erro = rotulos.JANELA_FECHADA["mensagem"] if isinstance(motivo, nucleo.JanelaFechada) else str(motivo)
+        if volta == "conversa":
+            return await _abrir(request, conversa_id, usuario, None, erro, {pendencia_id: texto})
+        return await _pendencias(request, False, usuario, erro, {pendencia_id: texto})
+    return _ir(f"/painel/conversas/{conversa_id}" if volta == "conversa" else "/painel/pendencias")
+
+
+async def _conversa_da_duvida(pendencia_id: int) -> int:
+    async with sessao() as s:
+        p = await s.get(nucleo.Pendencia, pendencia_id)
+    if p is None or not p.conversa_id or p.dados.get("motivo") != "duvida":
+        raise HTTPException(404, "Dúvida não encontrada.")
+    return p.conversa_id
 
 
 # ---------------------------------------------------------------- configuração

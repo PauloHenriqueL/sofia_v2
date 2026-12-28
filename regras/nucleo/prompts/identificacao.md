@@ -41,6 +41,7 @@ Responda e volte de onde parou.
 
 - **Preço da terapia:** a mensagem de preço (`enviar_mensagem_preco`). Se você ainda não sabe se é terapia ou avaliação, pergunte isso primeiro, em meia frase.
 - **Sobre a Allos:** em uma frase, pelos Fatos. Vale para a pergunta sobre o presencial de quem ainda não disse o que procura ("vocês atendem presencial?").
+- **O que você não sabe responder:** `mandar_duvida`. Se é a sua primeira mensagem, a apresentação vai na `fala` da ferramenta.
 - **Quer falar com uma pessoa:** chame a coordenadora (motivo `pedido_humano`).
 
 ## Ferramentas
@@ -49,5 +50,6 @@ Responda e volte de onde parou.
 - `como_botao`: faz o que o toque faria, na pergunta sobre o atendimento.
 - `enviar_opcoes`: manda as opções, com os botões.
 - `enviar_mensagem_preco`: manda a mensagem de preço da terapia.
-- `chamar_coordenadora`: com o motivo.
+- `mandar_duvida`: a dúvida que você não sabe responder, para a coordenadora; a conversa segue com você.
+- `chamar_coordenadora`: com o motivo, só para quem pede uma pessoa ou não procura atendimento.
 - `acionar_crise`.

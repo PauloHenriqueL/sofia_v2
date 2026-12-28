@@ -1,5 +1,6 @@
 """O que o painel lê e faz pelo núcleo: conversas, escrever como coordenadora e o funil."""
 
+import asyncio
 import re
 from datetime import datetime, timedelta
 
@@ -8,14 +9,17 @@ from sqlalchemy import case, delete, false, func, or_, select
 from app.adaptadores.hamilton.api import ErroHamilton
 from app.adaptadores.whatsapp.api import PREFIXO_SIMULADOR, ErroWhatsApp, simulado
 from app.db import sessao
-from app.nucleo.chegada import esquecer
+from app.nucleo import duvida
+from app.nucleo.chegada import esquecer, retomar_da_duvida
 from app.nucleo.conversas import Atalho, fluxo_da, fluxos, marcar_estado, trava
 from app.nucleo.envio import enviar_como_pessoa_da_equipe
 from app.nucleo.modelos import Agendamento, Conversa, Evento, Mensagem, Pendencia
+from app.nucleo.pendencias import fechar_pendencia
 from app.nucleo.tempo import agora
 
 POR_PAGINA = 50
 SEM_RESPOSTA = "O Hamilton ou o WhatsApp não respondeu. Tente de novo."
+_em_andamento: set[asyncio.Task] = set()
 
 
 async def listar_conversas(filtro: dict | None = None) -> list[Conversa]:
@@ -108,6 +112,33 @@ async def responder_pendencia(pendencia_id: int, opcao: str | None, usuario: str
             except (ErroHamilton, ErroWhatsApp) as erro:
                 raise ValueError(SEM_RESPOSTA) from erro
             await s.commit()
+
+
+async def responder_duvida(pendencia_id: int, usuario: str, texto: str) -> None:
+    """A resposta vai como a coordenadora escreveu, e a conversa continua com a Sofia: se estava
+    parada na dúvida, ela retoma em seguida, numa tarefa à parte (o painel não espera o modelo).
+    `JanelaFechada`, ou `ValueError` com o que a coordenadora precisa ler: nada muda."""
+    async with sessao() as s:
+        p = await s.get(Pendencia, pendencia_id)
+        conversa = await s.get(Conversa, p.conversa_id)
+        async with trava(conversa.telefone):
+            await s.refresh(p)
+            await s.refresh(conversa)
+            if not p.aberta:
+                raise ValueError("Essa dúvida já foi respondida ou resolvida.")
+            try:
+                await enviar_como_pessoa_da_equipe(conversa, usuario, texto)
+            except ErroWhatsApp as erro:
+                raise ValueError(SEM_RESPOSTA) from erro
+            retomar = duvida.parada(conversa) and not conversa.com_coordenadora
+            if not retomar:
+                duvida.encerrar(conversa)
+            await s.commit()
+            await fechar_pendencia(p.chave, "Respondida no painel.", usuario)
+    if retomar:
+        tarefa = asyncio.create_task(retomar_da_duvida(conversa.id))
+        _em_andamento.add(tarefa)
+        tarefa.add_done_callback(_em_andamento.discard)
 
 
 def atalhos(conversa: Conversa) -> list[Atalho]:

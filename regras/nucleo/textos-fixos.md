@@ -44,6 +44,12 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 > Oi! Aqui é a Sofia, assistente virtual da Allos. Como posso te ajudar?
 
+### `identificacao.apresentacao`
+
+**Quando:** a primeira resposta da Sofia é uma dúvida mandada à coordenadora (`mandar_duvida`), e a fala do modelo não trouxe a apresentação. São as palavras do prompt da identificação.
+
+> Oi! Aqui é a Sofia, assistente virtual da Allos.
+
 ### `identificacao.opcoes`
 
 **Quando:** a pessoa continua vaga depois da pergunta aberta da primeira mensagem (o prompt da identificação aciona `enviar_opcoes`). [Outro assunto] devolve a vez ao prompt da identificação, que pergunta o que é.
@@ -77,6 +83,7 @@ No modelo, {{quem}} e {{motivo}} vão numa variável só, porque a Meta recusa d
 | `crise` (sai a qualquer hora) | escreveu algo que indica risco imediato e já recebeu o CVV, o SAMU e o 190: "{{trecho}}" |
 | `pedido_humano` | pediu para falar com uma pessoa |
 | `nao_e_paciente` | não procura atendimento: {{resumo}} |
+| `duvida` (só avisa: a conversa segue com a Sofia) | tem uma dúvida: {{resumo}} |
 | `pagamento_nao_aparece` | disse que pagou, e o pagamento não aparece no Asaas |
 | `outro` | precisa de você: {{resumo}} |
 | Áudio que não abriu (`audio.sem_transcricao`) | mandou um áudio que não deu para abrir |
@@ -96,6 +103,25 @@ O {{trecho}} é a mensagem que motivou a crise, numa linha só, cortada no taman
 **Quando:** no lugar de `coordenadora.chamado`, quando a janela com a coordenadora está fechada (decisão A33). É o corpo aprovado na Meta (`docs/modelos-meta-conta.md`), que a Meta manda; aqui, ele serve para o simulador mostrar a mensagem. Mudar este texto não muda o da Meta. **Modelo da Meta:** `alerta_thaina`.
 
 > Atenção: paciente {{quem}} precisa da sua atenção no painel da Sofia. Motivo: {{motivo}}. Acesse para responder.
+
+---
+
+## Dúvida para a coordenadora
+
+A Sofia responde o que sabe; o que não sabe, manda para a coordenadora (`mandar_duvida`) e segue com a pessoa. A coordenadora responde pelo painel, sem assumir a conversa. Aprovado pela Thainá em 28/12.
+
+### `duvida.encaminhada`
+
+**Quando:** a Sofia mandou a dúvida para a coordenadora. [Continuar o cadastro]: a Sofia segue de onde a conversa parou. [Esperar a resposta]: `duvida.esperar`.
+**Botões:** [Continuar o cadastro] [Esperar a resposta]
+
+> Pra te responder certinho, vou mandar essa dúvida pra coordenadora da clínica, e assim que possível ela te responde por aqui. Quer continuar o seu cadastro enquanto isso ou prefere esperar a resposta dela?
+
+### `duvida.esperar`
+
+**Quando:** depois de [Esperar a resposta]. Quando a coordenadora responde, a Sofia retoma de onde parou.
+
+> Combinado. Assim que ela responder, a gente continua.
 
 ---
 

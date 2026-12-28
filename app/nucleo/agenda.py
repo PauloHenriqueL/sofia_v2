@@ -89,10 +89,12 @@ async def _lembrete_geral(conversa: Conversa, dados: dict) -> None:
     if not lembrete_pode_sair(conversa) or \
             datetime.fromisoformat(dados["ultima"]) != conversa.ultima_mensagem_pessoa:
         return
+    pendente = conversa.pergunta_pendente  # o texto do lembrete, sem pergunta, a apagaria
     if conversa.nome:
         await enviar_texto_fixo(conversa, "lembrete.geral", {"nome": primeiro_nome(conversa)})
     else:
         await enviar_texto_fixo(conversa, "lembrete.geral_sem_nome")
+    conversa.pergunta_pendente = pendente
     await repetir_pergunta(conversa)
     conversa.lembrete_enviado = True
 

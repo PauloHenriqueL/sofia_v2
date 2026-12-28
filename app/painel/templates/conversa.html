@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_responder_duvida.html" import responder_duvida %}
 {% block titulo %}{{ conversa.nome or conversa.nome_perfil or "Conversa" }}{% endblock %}
 {% block classe_corpo %}tela-conversa sem-navegacao{% endblock %}
 {% macro rotulo(prefixo, chave, nome) %}
@@ -116,6 +117,12 @@
     {% elif conversa.com_coordenadora %}
     <p class="situacao">{{ icone("sino") }}<span>Com a coordenadora ({{ motivos.get(conversa.motivo_coordenadora, conversa.motivo_coordenadora or "chamado") }}) desde {{ conversa.coordenadora_desde | quando }}. A Sofia não responde até a conversa ser devolvida.</span></p>
     {% endif %}
+    {% for p in pendencias if duvida_aberta(p) %}
+    <div class="duvida">
+      <p>{{ icone("alerta") }}<span>{{ p.descricao }}</span></p>
+      {{ responder_duvida(p, digitado, "conversa") }}
+    </div>
+    {% endfor %}
     <div class="mensagens" data-atualizar="/painel/conversas/{{ conversa.id }}/mensagens">{% include "_mensagens.html" %}</div>
     {% if minha %}
     <form class="escrever" method="post" action="/painel/conversas/{{ conversa.id }}/escrever">

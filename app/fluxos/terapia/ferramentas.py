@@ -1,6 +1,8 @@
 """As ferramentas que o modelo pode chamar em cada etapa da terapia (`regras/implementacao/
 contratos.md`, seção 2; ficha da terapia, item 5). As gerais do núcleo são postas pelo núcleo."""
 
+from app.fluxos.terapia.fora import FACULDADES
+
 
 def _f(nome: str, descricao: str, propriedades: dict | None = None,
        obrigatorios: list[str] | None = None) -> dict:
@@ -83,8 +85,23 @@ PITCH_DO_VALOR = _f("pitch_do_valor",
                     "Manda a sequência fixa do valor, com o fechamento.",
                     {"trecho": _texto("como o que a trouxe aparece na vida dela, curto")})
 FECHAR_PITCH = _f("fechar_pitch", "Envia o fechamento fixo do pitch.")
-INDICAR_FORA = _f("indicar_fora", "Envia as indicações fora da Allos.",
-                  {"motivo": {"type": "string", "enum": ["presencial", "plano"]}}, ["motivo"])
+DA_CIDADE = {
+    "cidade": {"type": "string", "enum": list(FACULDADES),
+               "description": "a cidade dela ou, se não está na lista, a mais próxima que está"},
+    "cidade_dita": _texto("a cidade que ela disse")}
+INDICAR_FACULDADES = _f(
+    "indicar_faculdades",
+    "Envia os contatos das clínicas-escola de faculdades perto da pessoa. Você só escolhe a cidade.",
+    DA_CIDADE, ["cidade", "cidade_dita"])
+INDICAR_FORA = _f(
+    "indicar_fora",
+    "Envia as indicações fora da Allos. No presencial, com a cidade e a `fala`, o sistema manda a fala "
+    "e os contatos das clínicas-escola de faculdades perto da pessoa.",
+    {"motivo": {"type": "string", "enum": ["presencial", "plano"]}, **DA_CIDADE,
+     "fala": _texto("no presencial, a sua mensagem curta antes da lista: na Allos o presencial é só "
+                    "na sede, em BH, e muitas faculdades têm clínica-escola aberta à comunidade, de "
+                    "graça ou por um valor bem baixo")},
+    ["motivo"])
 
 PRESENCIAL = _f("presencial",
                 "A pessoa pede ou pergunta pelo atendimento presencial; ou, depois da pergunta do "
@@ -172,6 +189,9 @@ ENVIAR_FORMULACAO_ANTIGA = _f("enviar_formulacao_antiga",
                               {"texto": _texto("a formulação no passado")}, ["texto"])
 OUTRO_ASSUNTO = _f("outro_assunto", "Fecha o contato e passa a mensagem adiante.")
 CHAMAR_COORDENADORA = _f(
-    "chamar_coordenadora", "Chama a coordenadora da clínica.",
+    "chamar_coordenadora", "Passa a conversa para a coordenadora da clínica, e você para de "
+    "responder. Só quando não dá para seguir sem uma pessoa: ela pediu para falar com alguém, quer a "
+    "devolução, ou é um caso que a etapa manda passar. A dúvida que você não sabe responder vai por "
+    "`mandar_duvida`, quando ela está na lista.",
     {"motivo": {"type": "string", "enum": ["pedido_humano", "devolucao", "outro"]},
      "resumo": _texto("uma linha, com a primeira letra minúscula")}, ["motivo"])

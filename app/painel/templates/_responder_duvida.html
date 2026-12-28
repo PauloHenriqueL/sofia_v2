@@ -1,0 +1,8 @@
+{% from "_icones.html" import icone %}
+{% macro responder_duvida(p, digitado, volta="") %}
+<form class="responder" method="post" action="/painel/pendencias/{{ p.id }}/duvida" data-uma-vez>
+  {% if volta %}<input type="hidden" name="volta" value="{{ volta }}">{% endif %}
+  <textarea class="entrada" name="texto" rows="2" placeholder="Responda à pessoa" aria-label="Resposta: {{ p.descricao }}" required>{{ digitado.get(p.id, "") }}</textarea>
+  <button class="botao">{{ icone("enviar") }}Responder</button>
+</form>
+{% endmacro %}

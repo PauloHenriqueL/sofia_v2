@@ -12,6 +12,7 @@ Vão em toda chamada ao modelo (`nucleo/especificacao.md`, Como cada chamada ao 
 |---|---|---|---|
 | `acionar_crise` | o trecho: as palavras da pessoa que mostram o risco. Vazio e sem outra ferramenta junto, a primeira chamada só pede a confirmação ao modelo; a segunda, ou a falha dele, aciona (decisão 43) | Para a etapa; manda `crise.pessoa`; chama a coordenadora com o motivo `crise`, que sai a qualquer hora, com o trecho numa linha só; a conversa passa para ela, até ela devolver. Uma mensagem que bate na lista `SINAIS_CRISE` tem o mesmo efeito | núcleo, Crise; `nucleo/textos-fixos.md`, Crise |
 | `chamar_coordenadora` | `motivo` (os da etapa, seção 3) e `resumo`, de uma linha, com a primeira letra minúscula | Manda `coordenadora.chamado` com a frase do motivo (modelo fora da janela, com {{quem}} e {{motivo}} numa variável só; das 9h às 21h, menos `risco`), abre a pendência e aplica a regra de quem fica com a conversa (seção 3). No motivo `devolucao`, manda também `paciente.devolucao` à pessoa | núcleo, Passagem para a coordenadora |
+| `mandar_duvida` (só na venda) | `duvida`, de uma linha, com a primeira letra minúscula, e `fala`, o que a Sofia já sabe responder (opcional) | Manda a fala e `duvida.encaminhada`, e abre o chamado com o motivo `duvida`, que só avisa. [Continuar o cadastro] segue de onde a conversa parou; [Esperar a resposta] manda `duvida.esperar` e, quando a coordenadora responde no painel, a Sofia retoma | decisão 46; `nucleo/textos-fixos.md` |
 | `registrar_pedido_dados` | o tipo (ver, corrigir, apagar) e o que a pessoa pediu | Abre a pendência no Hamilton para o encarregado de dados, com prazo de 15 dias. Se o pedido é apagar o que a pessoa contou na conversa, o código para na hora de mandar isso ao modelo | núcleo, Pendências; `nucleo/lgpd.md` |
 | `programar_retomada` | o dia (o que ela escreveu, ou amanhã, semana que vem, mês que vem) | Agenda a retomada (regras em `relogios.md`) e manda `retomada.combinado`. No dia, `retomada.chamada` (modelo `retomada_combinada`); [Vamos retomar] volta à pergunta pendente, salvo o que o fluxo define. | núcleo, Retomada combinada |
 | `mudar_caminho` | `outro_servico` | `outro_servico`: passa a conversa ao fluxo de destino pela entrada da ficha dele, levando o estado. | núcleo, De um fluxo para outro; `prompts/descoberta.md` |
@@ -60,12 +61,12 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 | `programar_retomada` | o dia | Seção 1 |
 | `enviar_valores` | nenhum | Manda `preco.valores`, com os valores que a pessoa viu |
 | `registrar_condicao` | a condição (período do dia, cidade; obrigatória ou preferência) ou a data a partir da qual ela pode começar | Registra. Com a data a mais de duas semanas, a escolha da clínica não cobra: passa a vez a este prompt, uma vez só por venda (terapia, Etapa 9) |
-| `indicar_fora` | `presencial` ou `plano` | Manda os textos `fora.*` com os itens da planilha e, para quem recebeu o aviso dos 60 dias, `faixas.ate_100_bolha_3` |
+| `indicar_fora` | `presencial`, com a cidade da tabela, a cidade dita e uma fala curta; ou `plano` | No presencial, a fala e as clínicas-escola da cidade (`faixas.ate_100_faculdades`); no plano, `fora.plano_de_saude`. Para quem recebeu o aviso dos 60 dias, `faixas.ate_100_bolha_3` (decisão 45) |
 | `chamar_coordenadora` | `pedido_humano` ou `outro` | Seção 1 |
 
 ### Faixas (terapia, `prompts/faixas.md`)
 
-`como_botao` (R$ 200 por mês, R$ 150 por mês, Até R$ 100 por mês, Clínica-escola, Fico na fila, R$ 250, sem fila, Opções fora da Allos, Quero começar, Agora não dá, Não preciso mais, Me chama depois); `oferecer_escolha` (com os botões da mensagem em que ela parou); `enviar_valores` (`preco.valores_faixa`, só com vaga no R$ 200 ou no R$ 150); `registrar_condicao` (a data mais adiante); `programar_retomada`; `chamar_coordenadora` (`pedido_humano` ou `outro`). O botão de uma faixa, para quem saiu da fila e volta, confere a vaga de novo; com a reserva vencida, o sistema faz o mesmo antes de qualquer link.
+`como_botao` (R$ 200 por mês, R$ 150 por mês, Até R$ 100 por mês, Clínica-escola, Fico na fila, R$ 250, sem fila, Opções fora da Allos, Quero começar, Agora não dá, Não preciso mais, Me chama depois); `oferecer_escolha` (com os botões da mensagem em que ela parou); `enviar_valores` (`preco.valores_faixa`, só com vaga no R$ 200 ou no R$ 150); `registrar_condicao` (a data mais adiante); `indicar_faculdades` (a cidade da tabela e a que a pessoa disse; manda `faixas.ate_100_faculdades` com os contatos); `programar_retomada`; `chamar_coordenadora` (`pedido_humano` ou `outro`). O botão de uma faixa, para quem saiu da fila e volta, confere a vaga de novo; com a reserva vencida, o sistema faz o mesmo antes de qualquer link.
 
 ### Pagamento, dados e horário (terapia, `prompts/pagamento-dados-horario.md`)
 
@@ -135,6 +136,7 @@ A frase de cada motivo entra em `coordenadora.chamado` depois do nome da pessoa 
 | `crise` | modelo (`acionar_crise`) ou a lista `SINAIS_CRISE` | escreveu algo que indica risco imediato e já recebeu o CVV, o SAMU e o 190: "{{trecho}}" | passa; sai a qualquer hora |
 | `pedido_humano` | modelo | pediu para falar com uma pessoa | passa |
 | `nao_e_paciente` | modelo | não procura atendimento: {{resumo}} | passa |
+| `duvida` | modelo (`mandar_duvida`) | tem uma dúvida: {{resumo}} | só avisa; a resposta é dada na pendência, pelo painel |
 | `outro` | modelo | precisa de você: {{resumo}} | passa (no modo equipe, só avisa) |
 | `pagamento_nao_aparece` | sistema, 15 minutos depois da conferência | disse que pagou, e o pagamento não aparece no Asaas | só avisa |
 | Áudio que não abriu | sistema (`audio.sem_transcricao`) | mandou um áudio que não deu para abrir | passa |

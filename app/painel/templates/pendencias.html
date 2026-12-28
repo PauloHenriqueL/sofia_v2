@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_responder_duvida.html" import responder_duvida %}
 {% block titulo %}Pendências{% endblock %}
 {% block conteudo %}
 <header class="cabeca">
@@ -7,8 +8,8 @@
     <p>Chamados, pendências que a Sofia abriu, pedidos de férias e quem pagou e só pode começar mais tarde.</p>
   </div>
   <nav class="filtros" aria-label="Situação">
-    <a href="?"{% if not resolvidas %} aria-current="page"{% endif %}>Abertas</a>
-    <a href="?resolvidas=1"{% if resolvidas %} aria-current="page"{% endif %}>Resolvidas</a>
+    <a href="/painel/pendencias"{% if not resolvidas %} aria-current="page"{% endif %}>Abertas</a>
+    <a href="/painel/pendencias?resolvidas=1"{% if resolvidas %} aria-current="page"{% endif %}>Resolvidas</a>
   </nav>
 </header>
 <div class="registro">
@@ -35,6 +36,7 @@
   </div>
   <div class="pend__acoes">
     {% if p.conversa_id %}<a class="ligacao" href="/painel/conversas/{{ p.conversa_id }}">{{ icone("conversas") }}Abrir a conversa</a>{% endif %}
+    {% if p.id in duvidas %}{{ responder_duvida(p, digitado) }}{% endif %}
     {% if p.id in horarios %}
     {% if horarios[p.id] is none %}<p class="nota" role="status">Não deu para carregar os horários do Hamilton. Atualize a página daqui a pouco.</p>
     {% elif not horarios[p.id] %}<p class="nota">Nenhum horário livre no Hamilton agora.</p>

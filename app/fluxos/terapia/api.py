@@ -24,7 +24,7 @@ BOTOES_DAS_FAIXAS = ["R$ 200 por mês", "R$ 150 por mês", "Até R$ 100 por mês
                      "Agora não dá", "Não preciso mais", "Clínica-escola"]
 # Tocados por quem já pagou (numa mensagem antiga), não cobram de novo nem mudam a clínica.
 DA_ESCOLHA = {"Clínica Allos", "Clínica-escola", "R$ 250, sem fila", *venda.FAIXAS,
-              *pagamento.FORMAS}
+              "Até R$ 100 por mês", *pagamento.FORMAS}
 BOTOES_DO_PASSO = {
     "pagamento.forma": list(pagamento.FORMAS), "pagamento.dados_pagador": list(pagamento.FORMAS),
     "pagamento.link": list(pagamento.FORMAS), "paciente.forma": list(pagamento.FORMAS),
@@ -56,11 +56,7 @@ nucleo.usar_textos(
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
     "descoberta.formulacao", "equipe.menor_de_idade", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
     "faixas.sem_vaga", "faixas.sem_vaga_fila_desligada", "faixas.vaga_aberta_agora_nao",
-    "faixas.vaga_aberta_nao_preciso", "fora.motivo", "fora.presencial_instituicao_cidade",
-    "fora.presencial_instituicao_cidade_sem_sede", "fora.presencial_nenhuma_1",
-    "fora.presencial_nenhuma_1_sem_sede", "fora.presencial_pessoa_cidade",
-    "fora.presencial_pessoa_cidade_sem_sede", "fora.presencial_pessoa_e_instituicao_cidade",
-    "fora.presencial_pessoa_e_instituicao_cidade_sem_sede", "horario.disponibilidade",
+    "faixas.vaga_aberta_nao_preciso", "fora.motivo", "horario.disponibilidade",
     "horario.disponibilidade_outra_pessoa", "horario.lembrete_disponibilidade",
     "horario.lembrete_disponibilidade_outra_pessoa", "horario.lembrete_lista",
     "horario.preenchido_pago", "horario.reservado", "horario.reservado_outro_adulto",
@@ -234,7 +230,7 @@ class Terapia:
                     f.como_botao(venda.BOTOES_DECISAO + ["Quero outras opções", "Me relembra"])]
         if etapa in ("faixas", "fila"):
             return [f.como_botao(BOTOES_DAS_FAIXAS), f.OFERECER_ESCOLHA, f.ENVIAR_VALORES,
-                    f.REGISTRAR_CONDICAO]
+                    f.REGISTRAR_CONDICAO, f.INDICAR_FACULDADES]
         botoes = BOTOES_DO_PASSO.get(t.get("passo"), []) + \
             [horario.botao(o) for o in t.get("opcoes", [])] + ["Clínica Allos", "Clínica-escola"]
         return [f.como_botao(botoes), f.OFERECER_ESCOLHA, f.ENVIAR_VALORES,
@@ -334,9 +330,8 @@ class Terapia:
             return await pagamento.comecar(conversa)
         if botao == "Opções fora da Allos":
             if passo == "faixas.sem_vaga":
-                await fora.ate_100(conversa)
-            else:
-                await venda.opcoes_fora(conversa)
+                return await fora.ate_100(conversa)
+            await venda.opcoes_fora(conversa)
             return True
         if botao == "Quero outras opções":
             await venda.perguntar_faixas(conversa)
@@ -354,8 +349,7 @@ class Terapia:
         if botao in venda.FAIXAS:
             return await venda.escolher_faixa(conversa, venda.FAIXAS[botao])
         if botao == "Até R$ 100 por mês":
-            await fora.ate_100(conversa)
-            return True
+            return await fora.ate_100(conversa)
         if botao == "Fico na fila":
             await venda.fico_na_fila(conversa)
             return True
@@ -516,7 +510,9 @@ class Terapia:
             await venda.fechar_pitch(conversa)
             return {"enviado": True}
         if nome == "indicar_fora":
-            return await fora.indicar_fora(conversa, args["motivo"])
+            return await fora.indicar_fora(conversa, args)
+        if nome == "indicar_faculdades":
+            return await fora.indicar_faculdades(conversa, args["cidade"], args["cidade_dita"])
         if nome == "enviar_mensagem_preco":
             await venda.mensagem_preco(conversa)
             return {"enviado": True}

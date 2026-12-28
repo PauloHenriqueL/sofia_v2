@@ -6,6 +6,21 @@ Construir a Sofia nova do zero, seguindo `PLANO.md`, até o Alan conseguir conve
 pelo número da Sofia de hoje, depois da troca no fim de semana (19–20/12). Prazo da
 construção: sexta, 18/12, à noite.
 
+## Lugares para indicar e dúvida para a coordenadora (28/12, Thainá)
+
+Decisões 45 e 46; proposta em `docs/lugares-e-duvida/proposta.md`. Construído em 28/12 e aprovado pelo revisor,
+com as telas conferidas em 1440 e 390 com uma IA falsa. **Falta publicar** e conferir com a IA de verdade, no
+simulador: se ela usa `mandar_duvida` em vez de passar a conversa, se acerta a cidade mais próxima e se retoma bem
+depois da resposta.
+- **A equipe:** ligar para as faculdades de `regras/fluxos/terapia/clinicas-escola.md`, começando pela seção "Ligar
+  antes de usar" (38; Macapá só tem contatos ali), e perguntar à ABPBE se a inscrição está aberta: em 28/12, a
+  página "Participe" não mostrava o formulário.
+- **Prompts editados no painel** valem por cima do arquivo: se a equipe já editou `voz`, `identificacao`, `faixas`,
+  `objecoes` ou outro dos que mudaram, a mudança não chega até ser refeita lá.
+- **Comportamento a saber:** devolver a conversa à Sofia, ou resolver a dúvida sem responder, fecha a dúvida, e quem
+  estava à espera só recebe o lembrete geral.
+- A rodada de testes que levou a isto está em `docs/simulacoes/rodada-2026-12-28.md`.
+
 ## Demandas de 23/12: testar os fluxos no simulador
 
 **Próximo passo:** a equipe testar cada fluxo no simulador e rever as decisões 41 a 43.
@@ -155,8 +170,7 @@ web no Render em Frankfurt (Starter, decisão 19) ligado ao banco `sofianewversi
 - Banco no Render criado em 16/12: `sofianewversion` (Frankfurt, basic_256mb, Postgres 17,
   só conexão interna; id `dpg-dch9ea7lot8c73act94g-a`).
 - 16/12: adaptadores (WhatsApp, OpenAI, Hamilton) aprovados pelo revisor e commitados.
-  Versões de texto escritas por extenso (`docs/construcao/versoes.md`) em revisão. Falta a
-  planilha das indicações fora da Allos (o artifact não abre daqui; pedida ao Victor).
+  Versões de texto escritas por extenso (`docs/construcao/versoes.md`) em revisão.
 - Precisa da equipe antes da troca: ninguém no setor "Coordenação" do Hamilton (os chamados
   por `alerta_thaina` não têm destinatário); nenhum terapeuta com a tag Novato.
 - Registros de teste criados no Hamilton de produção (para limpar depois): os ids vêm nos

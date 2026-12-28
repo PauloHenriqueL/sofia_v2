@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from app.adaptadores.hamilton import api as hamilton
 from app.adaptadores.whatsapp.api import COORDENADORA_NO_SIMULADOR, limpar_variavel, simulado
 from app.db import sessao
-from app.nucleo import valores
+from app.nucleo import duvida, valores
 from app.nucleo.agenda import cancelar_agendamentos
 from app.nucleo.conversas import (buscar_conversa, entrar_no_fluxo, fluxos, marcar_estado,
                                   sessao_de, trava)
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 SO_AVISA = {"pagamento_nao_aparece", "risco", "problema", "pagou_e_nao_terminou",
             "equipe.nao_posso_atender", "iniciar_troca", "confirmar_sessao",
             "parou_na_marcacao_com_tudo_pago_pelo_parceiro_parceiros",
-            "paciente_novo_sem_resposta"}
+            "paciente_novo_sem_resposta", "duvida"}
 A_QUALQUER_HORA = {"crise", "risco"}
 TAMANHO_DO_TRECHO = 200
 CONTATOS_VALEM = 3600
@@ -34,7 +34,7 @@ CONTATOS_VALEM = 3600
 _contatos: tuple[float, list] = (0.0, [])
 _em_andamento: set[asyncio.Task] = set()
 
-usar_textos(*(f"motivo.{m}" for m in ("crise", "pedido_humano", "nao_e_paciente", "outro",
+usar_textos(*(f"motivo.{m}" for m in ("crise", "pedido_humano", "nao_e_paciente", "outro", "duvida",
                                       "pagamento_nao_aparece", "audio.sem_transcricao",
                                       "anexo.recebido", "falha.ia")),
             "coordenadora.chamado_modelo")
@@ -190,6 +190,7 @@ def _soltar(conversa: Conversa) -> None:
         conversa.estado.setdefault("nucleo", {})["crise_devolvida_em"] = (
             agora() - timedelta(minutes=1)).isoformat()
         marcar_estado(conversa)
+    duvida.encerrar(conversa)
     conversa.com_coordenadora = False
     conversa.assumida_por = None
     conversa.coordenadora_desde = None

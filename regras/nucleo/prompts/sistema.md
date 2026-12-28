@@ -26,6 +26,18 @@ chegou ao fluxo {{fluxo}}, que ainda não tem prompt na Sofia
 
 Como responder: depois das ferramentas, a resposta é a lista ordenada `mensagens`, com as suas falas na ordem em que devem sair. O que as ferramentas já enviaram neste turno não se repete. Lista vazia: nada a dizer.
 
+## duvida_continuar
+
+**Quando:** a primeira mensagem da pessoa depois de `duvida.encaminhada` ou `duvida.esperar`, escrita ou pelo botão [Continuar o cadastro]; vai no estado da conversa, só nesse turno.
+
+A dúvida que a pessoa fez está com a coordenadora, que responde por aqui: não a responda nem fale mais dela. Se a pessoa escreveu que prefere esperar, use `esperar_resposta`. Se não, siga agora do ponto em que a conversa estava antes da dúvida: o que ela já tinha dito ou escolhido por escrito, na mesma mensagem da dúvida ou antes, você faz agora com a ferramenta da etapa, sem perguntar de novo; se nada ficou dito, volte à pergunta que estava aberta.
+
+## duvida_respondida
+
+**Quando:** a coordenadora respondeu a dúvida pelo painel, e a conversa estava parada à espera; vai no estado da conversa, só nesse turno.
+
+A coordenadora acabou de responder a dúvida da pessoa (é a última mensagem dela na conversa), e agora você retoma. Não repita, não resuma nem comente a resposta. Siga do ponto em que a conversa estava antes da dúvida: o que a pessoa já tinha dito ou escolhido por escrito, você faz agora com a ferramenta da etapa; se nada ficou dito, volte à pergunta que estava aberta, em uma frase curta.
+
 ## o_que_procura
 
 **Quando:** na identificação, até a pessoa dizer o que procura ou as opções saírem. Escrita pelo Claude em 16/12 (decisão 33); `so_perguntou`, em 23/12, a revisar.

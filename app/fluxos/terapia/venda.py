@@ -59,6 +59,7 @@ async def agendar_retomadas(conversa) -> None:
 async def retomada(conversa, dados: dict) -> None:
     t = estado.de(conversa)
     if (conversa.etapa != dados["etapa"] or conversa.com_coordenadora or conversa.retomada_em
+            or nucleo.esperando_resposta(conversa)
             or conversa.nao_vai_seguir or t.get("lembrete_da_etapa") == conversa.etapa):
         return
     if conversa.ultima_mensagem_pessoa and \

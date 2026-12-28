@@ -255,6 +255,8 @@ Quando a terapia é para outra pessoa, a pergunta vira "Vamos escolher onde {{pa
 
 ### Indicações fora da Allos sem ser pelo preço (`indicar_fora`)
 
+Os textos `fora.presencial_*` e `fora.item_pessoa`, e as regras deles abaixo, não são usados desde a decisão 45 (28/12/2026): o presencial fora de BH usa `faixas.ate_100_faculdades`. O `fora.plano_de_saude` continua.
+
 **Quando:** depois de a objeção ter sido respondida uma vez, se a pessoa mantém a condição: presencial fora do alcance da sede, ou usar o plano de saúde. As listas vêm da planilha "Clínicas-escola por capital (Sofia)" (aba Capitais, instituições por DDD; aba Pessoas de confiança, só presencial, só quem autorizou). No presencial, no máximo uma pessoa e uma instituição; com mais de uma pessoa no mesmo DDD, a Sofia alterna entre elas.
 
 Regras dos textos do presencial:
@@ -397,25 +399,31 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 > Tudo bem. Qual dessas faixas cabe no seu bolso? Por sessão, dá uns R$ 50, R$ 35 ou até R$ 25.
 
-### `faixas.ate_100_bolha_1`
+### `faixas.ate_100_abpbe`
 
-**Quando:** depois de [Até R$ 100 por mês], e depois de [Opções fora da Allos] na mensagem da fila. Com três lugares. Com dois (sem clínica-escola na capital do DDD), a primeira frase vira "Separei dois lugares gratuitos."
+**Quando:** depois de [Até R$ 100 por mês], e depois de [Opções fora da Allos] na mensagem da fila (decisão 45, 28/12/2026).
 
-> Separei três lugares que provavelmente cabem no seu bolso. Aqui na Allos, a gente sempre dá prioridade ao rigor técnico, inclusive quando indica outros lugares. Por isso, é bem provável que eles tenham fila: são lugares muito procurados.
+> Um lugar pra você olhar é a Clínica Social da ABPBE. Pra ver como se inscrever, entra aqui e toca em "Participe": https://abpbe.org/clinica-social/
 
-### `faixas.ate_100_bolha_1_dois_lugares`
+### `faixas.ate_100_cidade`
 
-**Quando:** Versão de `faixas.ate_100_bolha_1` com dois lugares (sem clínica-escola na capital do DDD), escrita por extenso a partir da regra do pacote.
+**Quando:** logo depois de `faixas.ate_100_abpbe`, se a pessoa ainda não disse a cidade. Com a cidade já dita, o modelo segue direto para a lista. Quem some aqui recebe `lembrete.geral`, com esta pergunta de novo.
 
-> Separei dois lugares gratuitos. Aqui na Allos, a gente sempre dá prioridade ao rigor técnico, inclusive quando indica outros lugares. Por isso, é bem provável que eles tenham fila: são lugares muito procurados.
+> Muitas faculdades de psicologia também têm uma clínica-escola aberta pra comunidade, de graça ou por um valor bem baixo. Em que cidade você mora? Eu te passo o contato das que ficam perto.
 
-### `faixas.ate_100_bolha_2`
+### `faixas.ate_100_faculdades`
 
-**Quando:** junto com a bolha 1. Os dois itens nacionais e, quando houver, o regional, no formato da coluna "Texto da Sofia" da planilha. Quando a idade do paciente é conhecida, só os lugares que a atendem.
+**Quando:** com a cidade, por `indicar_faculdades`; e, no presencial fora de BH, por `indicar_fora`, depois da fala do modelo. {{faculdades}} são as linhas da cidade na tabela `clinicas-escola.md`, uma por faculdade, como "\*UFPE:\* WhatsApp (81) 2126-8731".
+
+> Achei estas perto de você:
+>
+> {{faculdades}}
+>
+> Vale a pena ligar pra todas, perguntar como faz pra ser atendido e ver qual combina mais com você.
 
 ### `faixas.ate_100_bolha_3`
 
-**Quando:** junto com as outras, só para quem recebeu o aviso dos 60 dias na ponte (`aviso_60_dias`). Vale também depois das indicações sem ser pelo preço.
+**Quando:** depois de `faixas.ate_100_faculdades`, uma vez só, para quem recebeu o aviso dos 60 dias na ponte (`aviso_60_dias`). Vale também no presencial.
 
 > Pra conferir se essas indicações fizeram sentido pra você, daqui a uns dois meses eu te escrevo perguntando se conseguiu começar e como foi. O que você me contar ajuda a gente a escolher melhor os lugares que indica.
 
@@ -1253,6 +1261,7 @@ Os textos mostram os valores de hoje. O código troca cada um pelo marcador do p
 | uns R$ 50, R$ 35 ou até R$ 25 (faixas, por sessão) | valor por sessão de cada faixa | R$ 50, R$ 35 e R$ 25 |
 | Até R$ 100 | teto da faixa de indicações | R$ 100 |
 | {{valor}} | valor da clínica ou da faixa que a pessoa escolheu | |
+| {{faculdades}} | as faculdades da cidade, uma por linha, da tabela `clinicas-escola.md` | |
 | {{link}} | link do checkout do Asaas da cobrança | |
 | {{link_detalhes}} | página de detalhes dos dados | |
 | {{link_playlist}} | playlist do YouTube com atendimentos simulados | |

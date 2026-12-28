@@ -5,7 +5,7 @@ Além das assinaturas da arquitetura:
   indicações), só nos textos que os declaram assim; com mais de três, vira lista.
 - `enviar_fala(..., botoes_de="descoberta.formulacao")`: a fala do modelo com os botões de um texto.
 - `enviar_conteudo(conversa, texto=..., imagem=...)`: dado que não é copy (copia-e-cola do Pix,
-  QR, texto da planilha de indicações), como está.
+  QR), como está.
 - `async with com_conversa(telefone) as conversa`: a conversa de outra pessoa, com a trava dela.
 - `enviar_modelo_meta(..., botoes=[BotaoModelo(indice, tipo, valor)])`.
 - `enviar_texto_fixo("horario.lista", {"linhas": [...]}, opcoes=[...])`: as linhas entram no
@@ -44,6 +44,9 @@ Além das assinaturas da arquitetura:
   chave)`. O painel os lê por `atalhos(conversa)` e os roda por `usar_atalho(telefone, chave)`.
 - A pendência que a coordenadora responde no painel (o presencial): `opcoes_da_pendencia` e
   `responder_pendencia` chamam os ganchos de mesmo nome do fluxo da conversa.
+- A dúvida mandada à coordenadora (`mandar_duvida`, motivo `duvida`) não passa a conversa: ela
+  responde pelo painel com `responder_duvida`, e a Sofia retoma se a pessoa esperava.
+  `esperando_resposta(conversa)`: a pessoa preferiu esperar, e os relógios da etapa não saem.
 - `entrar_no_fluxo(conversa, fluxo, origem)`: a conversa passa ao fluxo sem a entrada dele (o fluxo
   segue de uma etapa sua, como a coordenadora faz em `colocar_na_etapa`).
 - Dentro de um turno do modelo, a troca de fluxo (`mudar_fluxo`) espera a fala do modelo sair
@@ -65,6 +68,7 @@ from app.nucleo.conversas import (Atalho, Etapa, Fluxo, com_conversa, entrar_no_
                                   sessao_de)
 from app.nucleo.coordenadora import (Destino, acionar_crise, assumir, chamar_coordenadora,
                                      colocar_na_etapa, destinos, devolver)
+from app.nucleo.duvida import esperando as esperando_resposta
 from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo, enviar_fala,
                               enviar_modelo_meta, enviar_texto_fixo)
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
@@ -72,7 +76,8 @@ from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pen
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
 from app.nucleo.porta_painel import (POR_PAGINA, apagar_conversa, atalhos, enviar_como_coordenadora,
                                      funil, listar_conversas, obter_conversa, opcoes_da_pendencia,
-                                     responder_pendencia, ultimas_mensagens, usar_atalho)
+                                     responder_duvida, responder_pendencia, ultimas_mensagens,
+                                     usar_atalho)
 from app.nucleo.tempo import agora, janela_aberta, no_dia, regra_das_23_horas
 from app.nucleo.textos import (ConferenciaFalhou, Texto, TextoIndisponivel, TextoInvalido,
                                argumentos, historico_texto, listar_textos, salvar_texto, texto,
@@ -88,12 +93,12 @@ __all__ = [
     "argumentos", "assumir", "atalhos", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
     "criar_texto_novo", "etapas_de_texto_novo", "mudar_texto_novo", "textos_novos_da_etapa",
     "destinos", "devolver",
-    "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
+    "esperando_resposta", "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
     "enviar_modelo_meta",
     "enviar_texto_fixo", "entrar_no_fluxo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
     "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",
     "listar_textos", "mandar_ao_responder", "marcar_estado", "mudar_etapa", "mudar_fluxo", "no_dia", "numero_de_teste",
-    "obter_conversa", "opcoes_da_pendencia", "responder_pendencia",
+    "obter_conversa", "opcoes_da_pendencia", "responder_duvida", "responder_pendencia",
     "programar_retomada", "receber", "registrar_evento", "registrar_fluxo",
     "registrar_pedido_dados", "regra_das_23_horas", "repetir_pergunta", "resolver_pendencia",
     "salvar_texto", "salvar_valor", "sessao_de", "subir_pendencia", "texto", "ultimas_mensagens", "usar_atalho", "usar_textos", "valor",

@@ -193,12 +193,6 @@ async def falar_ou_chamar(conversa, nome: str, extra: dict | None = None) -> Non
     nucleo.mandar_ao_responder(conversa, nome, marcadores(conversa, extra))
 
 
-async def falta_texto(conversa, nome: str) -> None:
-    """Decisão 25: faltou o texto para o caso, e o caso vai para a coordenadora."""
-    log.warning("texto não disponível: %s", nome)
-    await nucleo.chamar_coordenadora(conversa, "outro", f"falta o texto {nome} para seguir")
-
-
 def com_frase(t: dict) -> bool:
     """No máximo duas vezes, contando todas as conversas (O que o código garante)."""
     return t.get("frase_trabalho", 0) < 2

@@ -334,6 +334,24 @@ está em `docs/revisao-dos-89-itens.md`.
     - **Sem nome, telefone nem texto livre;** do motivo de saída, só a categoria. Quando a conversa é
       apagada, a linha fica sem o elo com ela (Q20 e Q21 da LGPD); a de teste é apagada.
 
+45. **Lugares para indicar fora da Allos** (28/12, Thainá; `docs/lugares-e-duvida/proposta.md`).
+    Substitui as decisões 27 e 31 e a planilha por capital.
+    - **Até R$ 100:** a Sofia manda a Clínica Social da ABPBE, pergunta a cidade e passa o contato das
+      clínicas-escola de faculdades de lá ou da cidade mais próxima que está na tabela. A pessoa liga
+      e escolhe: sem regra por idade, sem falar de fila nem dos requisitos do lugar.
+    - **Presencial fora de BH:** as mesmas clínicas-escola.
+    - **A tabela** é `regras/fluxos/terapia/clinicas-escola.md`. O modelo escolhe só a cidade; os
+      contatos saem como estão nela. Os da seção "Ligar antes de usar" não são indicados até a equipe
+      confirmar por telefone.
+
+46. **A dúvida vai para a coordenadora, e a Sofia continua** (28/12, Thainá; mesma proposta).
+    - A Sofia responde o que sabe. O que não sabe, manda para a coordenadora (`mandar_duvida`) e
+      pergunta se a pessoa quer continuar o cadastro ou esperar a resposta.
+    - A coordenadora responde pelo painel sem assumir a conversa. Se a pessoa esperava, a Sofia retoma
+      de onde parou.
+    - Crise, devolução, pedido de falar com uma pessoa, áudio, arquivo e o encontro da neuro continuam
+      passando a conversa.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

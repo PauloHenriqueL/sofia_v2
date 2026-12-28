@@ -62,6 +62,7 @@ MOTIVOS = {
     "pedido_humano": "Pediu uma pessoa",
     "nao_e_paciente": "Não procura atendimento",
     "outro": "Precisa da coordenadora",
+    "duvida": "Dúvida da pessoa",
     "pagamento_nao_aparece": "Pagamento não aparece",
     "audio": "Áudio que não abriu",
     "anexo": "Arquivo",
@@ -156,7 +157,7 @@ def valor_legivel(v) -> str:
 
 
 CAMPOS = {
-    "clinica": "Clínica", "objecoes": "Objeções", "argumentos_usados": "Argumentos usados",
+    "duvida": "Dúvida com a coordenadora", "clinica": "Clínica", "objecoes": "Objeções", "argumentos_usados": "Argumentos usados",
     "preferencias": "Preferências", "terapia_anterior": "Terapia anterior", "obrigatorio": "Obrigatório",
     "comeca_a_partir_de": "Começa a partir de", "horario": "Horário", "reserva_ate": "Reserva até",
     "aviso_60_dias": "Avisado dos 60 dias", "formulacao": "Formulação", "condicao": "Condição",
@@ -240,6 +241,11 @@ def estado(conversa) -> dict:
     fluxos = [(_nome_do_campo(nome), legivel(campos if isinstance(campos, dict) else {"valor": campos}))
               for nome, campos in (conversa.estado or {}).items()]
     return {"estado_nucleo": nucleo, "estado_fluxos": fluxos}
+
+
+def duvida_aberta(p) -> bool:
+    """A dúvida que a coordenadora responde no painel sem a Sofia parar."""
+    return bool(p.aberta and p.conversa_id and p.dados.get("motivo") == "duvida")
 
 
 def grupo_da_pendencia(p) -> str:

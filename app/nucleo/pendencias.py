@@ -108,7 +108,9 @@ async def listar_pendencias(filtro: dict | None = None) -> list[Pendencia]:
 
 
 async def resolver_pendencia(pendencia_id: int, usuario: str, nota: str) -> None:
-    """Resolver um chamado devolve a conversa à Sofia, como fechar o chamado no Hamilton."""
+    """Resolver um chamado devolve a conversa à Sofia, como fechar o chamado no Hamilton. A dúvida
+    não passou a conversa: resolvê-la não muda com quem ela está."""
+    from app.nucleo import duvida
     from app.nucleo.coordenadora import devolver
 
     async with sessao() as s:
@@ -117,5 +119,7 @@ async def resolver_pendencia(pendencia_id: int, usuario: str, nota: str) -> None
             return
         await _fechar(p, nota or "Resolvida no painel.", usuario)
         await s.commit()
-    if p.tipo == "chamado_coordenadora" and p.conversa_id:
+    if p.dados.get("motivo") == "duvida":
+        await duvida.resolvida(p.conversa_id)
+    elif p.tipo == "chamado_coordenadora" and p.conversa_id:
         await devolver(p.conversa_id, usuario)

@@ -14,8 +14,9 @@ from app.adaptadores.openai import api as openai
 from app.adaptadores.whatsapp import api as whatsapp
 from app.config import config
 from app.db import sessao
-from app.nucleo import montagem, valores
-from app.nucleo.agenda import agendar_lembrete_geral, programar_retomada, repetir_pergunta
+from app.nucleo import duvida, montagem, valores
+from app.nucleo.agenda import (agendar_lembrete_geral, cancelar_agendamentos, programar_retomada,
+                               repetir_pergunta)
 from app.nucleo.conversas import (fluxo_da, marcar_estado, numero_de_envio, obter_ou_criar,
                                   sessao_de, trava)
 from app.nucleo.coordenadora import (acionar_crise, chamar_coordenadora, com_o_55,
@@ -180,6 +181,7 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
         else:
             await _com_a_coordenadora(conversa)
         return
+    nota = montagem.DUVIDA_CONTINUAR if duvida.seguir(conversa) else None
     for m in mensagens:
         if m.tipo == "audio" and not await _transcrever(conversa, m):
             await enviar_texto_fixo(conversa, "audio.sem_transcricao")
@@ -211,9 +213,34 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
         return
     if nucleo.pop("saudacao", None):
         await enviar_texto_fixo(conversa, *_saudacao(conversa))
-    await montagem.responder(conversa, imagem)
+    await montagem.responder(conversa, imagem, nota)
     if not conversa.fluxo and conversa.pergunta_pendente:
         await agendar_lembrete_geral(conversa)
+
+
+async def retomar_da_duvida(conversa_id: int) -> None:
+    """A coordenadora respondeu a dúvida, e a conversa estava parada nela: a Sofia retoma. Se a
+    pessoa escreveu antes, a resposta a ela já é a retomada."""
+    async with sessao() as s:
+        conversa = await s.get(Conversa, conversa_id)
+        async with trava(conversa.telefone):
+            await s.refresh(conversa)
+            if not duvida.parada(conversa) or conversa.com_coordenadora:
+                duvida.encerrar(conversa)
+                await s.commit()
+                return
+            try:
+                duvida.encerrar(conversa)
+                if conversa.fluxo:  # as etapas têm o lembrete delas
+                    await cancelar_agendamentos(conversa, "lembrete_geral")
+                await montagem.responder(conversa, nota=montagem.DUVIDA_RESPONDIDA)
+            except Exception:
+                log.exception("conversa %s: falha ao retomar da dúvida", conversa_id)
+                await s.rollback()
+                await s.refresh(conversa)
+                await _falha(conversa)
+            marcar_estado(conversa)
+            await s.commit()
 
 
 async def _parece_robo(conversa: Conversa) -> bool:
@@ -357,6 +384,10 @@ async def _tocou(conversa: Conversa, botao: str) -> bool:
     """Toque em botão: os do núcleo (atendimento, retomada) e os do fluxo. True se tratou sem o
     modelo."""
     nucleo = conversa.estado["nucleo"]
+    if botao == duvida.CONTINUAR:
+        return False
+    if botao == duvida.ESPERAR:
+        return await duvida.esperar(conversa)
     if conversa.etapa == "qual_atendimento" and await escolher_ficha(conversa, botao):
         return False
     if nucleo.pop("retomada_chamada", None) and botao in BOTOES_DA_RETOMADA | {"Agora não"}:

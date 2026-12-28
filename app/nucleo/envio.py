@@ -195,8 +195,8 @@ async def enviada_pela_sofia(wamid: str) -> bool:
 
 async def enviar_conteudo(conversa: Conversa, *, texto: str | None = None,
                           imagem: bytes | None = None) -> None:
-    """Dado que não é copy: o copia-e-cola do Pix numa bolha só, a imagem do QR (A19), o texto
-    de uma indicação da planilha. Vai como está, sem garantias e sem bolhas."""
+    """Dado que não é copy: o copia-e-cola do Pix numa bolha só, a imagem do QR (A19). Vai
+    como está, sem garantias e sem bolhas."""
     if _fora_da_lista(conversa.telefone):
         return
     _conferir_janela(conversa)

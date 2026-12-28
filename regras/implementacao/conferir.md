@@ -43,7 +43,7 @@ Cada item é uma informação que o pacote não tem e que a implementação prec
   Resposta:
 - [ ] **Nota fiscal:** se sai fácil para quem pedir; com o contador, se a nota da Allos entra como despesa de saúde, inclusive com estagiário atendendo, e se a Allos já entrega a DMED. Se passar, o argumento `imposto_de_renda` entra no banco. (`argumentos.md`; `o-que-falta.md`)
   Resposta:
-- [ ] **Lista de encaminhamento externo** (planilha "Clínicas-escola por capital (Sofia)"): cada lugar conferido por telefone, inclusive se o APOIAR segue aberto, para quem, e se recebe gente indicada pela Allos; a fila e o número de sessões da ABPBE; em cada clínica-escola regional, se é gratuita e como anda a inscrição; a autorização de cada pessoa de confiança, com as colunas "Data da autorização" e "Como autorizou"; e uma coluna com o nome curto de cada lugar e pessoa, até 24 caracteres, para a lista da pergunta das indicações nos 60 dias. (`o-que-falta.md`, Fora do sistema; acompanhamento, Aos 60 dias)
+- [ ] **Lista de encaminhamento externo** (`fluxos/terapia/clinicas-escola.md`, decisão 45): ligar para os contatos, começando pela seção "Ligar antes de usar"; e perguntar à ABPBE se a inscrição está aberta, porque em 28/12 a página "Participe" não mostrava o formulário.
   Resposta:
 - [ ] **Links:** o do Google para deixar avaliação, o da página do Google com as notas, a tabela de honorários, a consulta do CRP; a playlist, quando existir. (terapia, Painel)
   Resposta:

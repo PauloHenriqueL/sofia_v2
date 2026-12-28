@@ -268,6 +268,11 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
 .pend__acoes { display: grid; gap: 8px; align-content: start; justify-items: start; }
 .resolver { display: flex; gap: 8px; width: 100%; }
 .resolver .entrada { flex: 1; min-width: 0; }
+.responder { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+.responder textarea { flex: 1; min-width: 0; min-height: 64px; max-height: 30vh; resize: vertical; field-sizing: content; }
+.duvida { flex: none; display: grid; gap: 8px; padding: 10px var(--margem) 12px; border-bottom: 1px solid var(--linha-forte); background: var(--papel); }
+.duvida p { display: flex; align-items: flex-start; gap: 8px; color: var(--laranja-tinta); font-weight: 500; overflow-wrap: anywhere; }
+.duvida p .icone { flex: none; margin-top: 2px; }
 
 /* Funil */
 .funil { padding-bottom: 8px; }
@@ -531,6 +536,8 @@ button.ent__botao:hover { text-decoration-color: var(--laranja); }
   .tela-conversa .mensagens > :first-child { margin-top: auto; }
   .tela-conversa .situacao { padding: 6px 12px; font-size: 13px; line-height: 1.35; }
   .tela-conversa .situacao .icone { margin-top: 1px; }
+  .tela-conversa .duvida { padding: 8px 12px; font-size: 13px; line-height: 1.35; }
+  .responder textarea { min-height: 44px; font-size: 16px; }
   .tela-conversa .situacao--crise { padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
   .tela-conversa .escrever-nota { padding: 10px var(--margem) calc(10px + env(safe-area-inset-bottom)); font-size: 14px; }
   .dialogo__corpo > .acoes { padding: 14px var(--margem); }

@@ -102,6 +102,7 @@ async def espera(conversa) -> None:
     t = estado.de(conversa)
     if (conversa.etapa != "pagamento" or t.get("passo") not in TEXTO_DA_ESPERA or pagou(conversa)
             or t.get("avisada_da_espera") or conversa.com_coordenadora or conversa.retomada_em
+            or nucleo.esperando_resposta(conversa)
             or conversa.nao_vai_seguir or not estado.janela_aberta(conversa)):
         return
     fim = conversa.ultima_mensagem_pessoa + ESPERA
@@ -203,6 +204,7 @@ async def entregar(conversa, entrega) -> None:
 async def lembrete(conversa, dados: dict) -> None:
     t = estado.de(conversa)
     if (t.get("passo") != dados.get("passo") or conversa.com_coordenadora or conversa.retomada_em
+            or nucleo.esperando_resposta(conversa)
             or conversa.nao_vai_seguir or not estado.janela_aberta(conversa)):
         return
     valor = {"valor": estado.valor_da_escolha(t)}
@@ -544,7 +546,8 @@ async def pagou_e_parou(conversa, dados: dict) -> None:
         motivo, marcadores = variante.de(conversa).motivo_parou(conversa)
         await nucleo.chamar_coordenadora(conversa, motivo, marcadores=marcadores)
         return
-    if estado.janela_aberta(conversa):
+    # quem espera a coordenadora recebe, na mesma hora, o lembrete geral
+    if estado.janela_aberta(conversa) and not nucleo.esperando_resposta(conversa):
         para_si = estado.para_si(t)
         nome = {"dados.abertura": "dados.lembrete", "dados.responsavel": "dados.lembrete",
                 "dados.quem_chama": "dados.lembrete", "dados.whatsapp_paciente": "dados.lembrete",
