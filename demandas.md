@@ -9,8 +9,8 @@ construção: sexta, 18/12, à noite.
 ## Lugares para indicar e dúvida para a coordenadora (28/12, Thainá)
 
 Decisões 45 e 46; proposta em `docs/lugares-e-duvida/proposta.md`. Construído em 28/12 e aprovado pelo revisor,
-com as telas conferidas em 1440 e 390 com uma IA falsa. **Falta publicar** e conferir com a IA de verdade, no
-simulador: se ela usa `mandar_duvida` em vez de passar a conversa, se acerta a cidade mais próxima e se retoma bem
+com as telas conferidas em 1440 e 390 com uma IA falsa. As decisões 47 (preço, vaga e fila) e 48 (a dúvida até o
+fim) completam. A conferir com a IA de verdade, no simulador: se ela usa `mandar_duvida` em vez de passar a conversa, se acerta a cidade mais próxima e se retoma bem
 depois da resposta.
 - **A equipe:** ligar para as faculdades de `regras/fluxos/terapia/clinicas-escola.md`, começando pela seção "Ligar
   antes de usar" (38; Macapá só tem contatos ali), e perguntar à ABPBE se a inscrição está aberta: em 28/12, a

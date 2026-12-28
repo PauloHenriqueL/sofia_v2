@@ -35,6 +35,7 @@ _contatos: tuple[float, list] = (0.0, [])
 _em_andamento: set[asyncio.Task] = set()
 
 usar_textos(*(f"motivo.{m}" for m in ("crise", "pedido_humano", "nao_e_paciente", "outro", "duvida",
+                                      "duvida_sem_resposta",
                                       "pagamento_nao_aparece", "audio.sem_transcricao",
                                       "anexo.recebido", "falha.ia")),
             "coordenadora.chamado_modelo")
@@ -68,7 +69,7 @@ def quem_e(conversa: Conversa) -> str:
 
 async def chamar_coordenadora(conversa: Conversa, motivo: str, resumo: str = "", *,
                               marcadores: dict | None = None,
-                              destinatario: str | None = None) -> None:
+                              destinatario: str | None = None) -> str:
     """Abre o chamado: a frase do motivo vai à coordenação (direto, com a janela aberta; senão
     pelo `alerta_thaina`, das 9h às 21h, menos crise e risco), ao painel (notificação) e à
     pendência. Os motivos que passam a conversa param a Sofia até a devolução. Em `marcadores`:
@@ -77,7 +78,7 @@ async def chamar_coordenadora(conversa: Conversa, motivo: str, resumo: str = "",
     Hamilton, para a pendência). `destinatario`: o telefone de quem recebe no lugar da
     coordenação. O chamado de uma conversa do simulador nunca vai a um número de verdade. O aviso
     sai numa tarefa à parte, que espera a trava da conversa de quem recebe sem segurar a desta; a
-    notificação do painel é imediata."""
+    notificação do painel é imediata. Devolve a chave da pendência."""
     dados = {"resumo": resumo, **(marcadores or {})}
     nome_frase = f"motivo.{motivo}"
     frase = texto(nome_frase).montar(dados)[0][0]
@@ -91,20 +92,36 @@ async def chamar_coordenadora(conversa: Conversa, motivo: str, resumo: str = "",
         conversa.sofia_de_volta = False
     await sessao_de(conversa).commit()
     log.info("conversa %s: chamado %s (%s)", conversa.id, motivo, "passa" if passa else "avisa")
-    await abrir_pendencia(conversa, f"chamado:{conversa.id}:{motivo}:{agora():%Y%m%d%H%M%S}",
-                          "coordenacao", agora(), {
+    chave = f"chamado:{conversa.id}:{motivo}:{agora():%Y%m%d%H%M%S}"
+    await abrir_pendencia(conversa, chave, "coordenacao", agora(), {
                               "tipo": "chamado_coordenadora", "descricao": f"{quem} {frase}",
                               "motivo": motivo, "passa": passa,
                               "paciente": dados.get("paciente_id"),
                               "terapeuta": dados.get("terapeuta_id")})
-    url = f"/painel/conversas/{conversa.id}"
-    await notificar(f"Chamado: {motivo}", f"{quem} {frase}", url)
+    await _chamar(conversa, motivo, quem, frase, destinatario)
+    return chave
+
+
+async def _chamar(conversa: Conversa, motivo: str, quem: str, frase: str,
+                  destinatario: str | None) -> None:
+    """A notificação do painel e o aviso no WhatsApp, sem pendência."""
+    await notificar(f"Chamado: {motivo}", f"{quem} {frase}", f"/painel/conversas/{conversa.id}")
     if simulado(conversa.telefone) and not simulado(destinatario or ""):
         destinatario = COORDENADORA_NO_SIMULADOR
     tarefa = asyncio.create_task(
         _avisar_coordenacao(destinatario, quem, frase, motivo in A_QUALQUER_HORA))
     _em_andamento.add(tarefa)
     tarefa.add_done_callback(_em_andamento.discard)
+
+
+async def avisar_da_duvida(conversa: Conversa, chave: str, resumo: str) -> None:
+    """O segundo aviso da dúvida que continua sem resposta: a pendência é a mesma. Não sai com a
+    conversa já na coordenadora."""
+    from app.nucleo.pendencias import listar_pendencias
+
+    if not conversa.com_coordenadora and any(p.chave == chave for p in await listar_pendencias({"conversa_id": conversa.id})):
+        frase = texto("motivo.duvida_sem_resposta").montar({"resumo": resumo})[0][0]
+        await _chamar(conversa, "duvida_sem_resposta", quem_e(conversa), frase, None)
 
 
 async def _enviar_chamado_direto(conversa: Conversa, quem: str, frase: str) -> bool:

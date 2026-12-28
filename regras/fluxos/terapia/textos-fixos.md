@@ -366,6 +366,13 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 ## 8. Opções fora da Allos, caminho do valor e faixas (etapa 8)
 
+### `valor.escolha`
+
+**Quando:** a pessoa acha caro ou diz que não pode pagar, pela primeira vez, logo depois de `sem_fidelidade` (decisão 47).
+**Botões:** [Clínica Allos] [Clínica-escola] [Opções fora da Allos]
+
+> Quer escolher uma das clínicas ou prefere ver opções fora da Allos?
+
 ### `fora.motivo`
 
 **Quando:** depois de [Opções fora da Allos] (da decisão, da segunda retomada ou do lembrete das objeções), ou o mesmo pedido por escrito, sem o motivo. A resposta vai para o prompt das objeções.
@@ -431,27 +438,26 @@ Formato do item de pessoa, vindo da coluna "Texto da Sofia" (exemplo):
 
 **Quando:** logo depois de [R$ 200 por mês] ou [R$ 150 por mês].
 
-> Me dá uns minutinhos pra eu ver se tem vaga nesse valor.
+> Vou ver se tem vaga nesse valor. Leva cerca de 1 minuto, e já te respondo aqui. A procura por essa faixa é grande: se não tiver vaga agora, você entra na fila e só paga quando a sua vaga abrir.
+
+### `faixas.ainda_verificando`
+
+**Quando:** a pessoa cobra a resposta enquanto a vaga está sendo conferida (`ainda_verificando`, decisão 47).
+
+> Ainda estou vendo se tem vaga. Leva cerca de 1 minuto, e já te respondo aqui.
 
 ### `faixas.tem_vaga`
 
 **Quando:** 60 segundos depois, com vaga. Em seguida, a mensagem do pagamento.
 
-> Tem vaga, sim! Na clínica-escola, fica R$ {{faixa}} por mês pra você. Nessa faixa, às vezes forma fila, porque a procura é maior do que a gente consegue atender. No seu caso, você não vai precisar esperar.
+> Tem vaga, sim! Na clínica-escola, fica R$ {{faixa}} por mês pra você, e você não vai precisar esperar na fila.
 
 ### `faixas.sem_vaga`
 
-**Quando:** 60 segundos depois, sem vaga. Com o interruptor da frase da fila desligado no painel (quando a espera cresce), sai sem ", mas ela costuma andar bem rápido": "...então forma fila. Você já entra nela..." (o interruptor: a revisar na implementação).
+**Quando:** 60 segundos depois, sem vaga.
 **Botões:** [Fico na fila] [R$ 250, sem fila] [Opções fora da Allos]
 
-> Agora não tem vaga nesse valor. A procura por essa faixa é maior do que a gente consegue atender de uma vez, então forma fila, mas ela costuma andar bem rápido. Você já entra nela e só paga quando a sua vaga abrir. Aí eu te chamo aqui. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
-
-### `faixas.sem_vaga_fila_desligada`
-
-**Quando:** Versão de `faixas.sem_vaga` com o interruptor da frase da fila desligado no painel, escrita por extenso a partir da regra do pacote.
-**Botões:** [Fico na fila] [R$ 250, sem fila] [Opções fora da Allos]
-
-> Agora não tem vaga nesse valor. A procura por essa faixa é maior do que a gente consegue atender de uma vez, então forma fila. Você já entra nela e só paga quando a sua vaga abrir. Aí eu te chamo aqui. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
+> Agora não tem vaga nesse valor. Você já entra na fila e, quando a sua vaga abrir, eu te chamo aqui. Até lá, você não paga nada. Se preferir começar logo, no valor normal da clínica-escola, R$ 250 por mês, não tem fila.
 
 ### `faixas.fico_na_fila`
 

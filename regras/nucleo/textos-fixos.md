@@ -46,7 +46,7 @@ O mecanismo (quando sai o contato, o fim de semana, o horário) está na especif
 
 ### `identificacao.apresentacao`
 
-**Quando:** a primeira resposta da Sofia é uma dúvida mandada à coordenadora (`mandar_duvida`), e a fala do modelo não trouxe a apresentação. São as palavras do prompt da identificação.
+**Quando:** a primeira resposta da Sofia é uma dúvida mandada à coordenadora (`mandar_duvida`): sai antes dela. São as palavras do prompt da identificação.
 
 > Oi! Aqui é a Sofia, assistente virtual da Allos.
 
@@ -84,6 +84,7 @@ No modelo, {{quem}} e {{motivo}} vão numa variável só, porque a Meta recusa d
 | `pedido_humano` | pediu para falar com uma pessoa |
 | `nao_e_paciente` | não procura atendimento: {{resumo}} |
 | `duvida` (só avisa: a conversa segue com a Sofia) | tem uma dúvida: {{resumo}} |
+| `duvida_sem_resposta` (o segundo aviso, 3 horas depois) | ainda espera a sua resposta: {{resumo}} |
 | `pagamento_nao_aparece` | disse que pagou, e o pagamento não aparece no Asaas |
 | `outro` | precisa de você: {{resumo}} |
 | Áudio que não abriu (`audio.sem_transcricao`) | mandou um áudio que não deu para abrir |
@@ -122,6 +123,21 @@ A Sofia responde o que sabe; o que não sabe, manda para a coordenadora (`mandar
 **Quando:** depois de [Esperar a resposta]. Quando a coordenadora responde, a Sofia retoma de onde parou.
 
 > Combinado. Assim que ela responder, a gente continua.
+
+### `duvida.resposta`
+
+**Quando:** a coordenadora respondeu pelo painel. {{resposta}} é o que ela escreveu, sem mudança. Com a janela de 24 h fechada, sai o modelo `inicio_contato_allos`, e este texto vai quando a pessoa escrever.
+
+> *Resposta da coordenadora da clínica:*
+>
+> {{resposta}}
+
+### `duvida.ainda_espera`
+
+**Quando:** no lugar de `lembrete.geral`, 23 horas depois da última mensagem da pessoa (entre 22h e 6h, às 18h), se a conversa está parada na dúvida e a coordenadora ainda não respondeu.
+**Botões:** [Continuar o cadastro] [Esperar a resposta]
+
+> Oi, {{nome}}! A coordenadora ainda não respondeu a sua dúvida, e eu não esqueci de você. Quer continuar o seu cadastro enquanto isso ou prefere esperar mais um pouco?
 
 ---
 

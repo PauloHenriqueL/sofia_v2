@@ -33,7 +33,7 @@ O modelo recebe, a cada chamada, um resumo curto do estado. Nada do que a descob
 | `aviso_60_dias` | se a ponte avisou do contato dos 60 dias | `enviar_ponte` | quem recebe os 60 dias e `faixas.ate_100_bolha_3` |
 | clínica e faixa | a escolha | os botões | o valor, a escolha de quem atende, os eventos |
 | objeções e argumentos usados | por conversa | `registrar_objecao`, `usar_argumento` | nenhum argumento se repete; o filtro do banco |
-| pitch já aconteceu | por conversa | `pitch_do_valor` | o pitch uma vez por conversa |
+| pitch já aconteceu | por conversa | `registrar_objecao`, em `preco` | o pitch uma vez por conversa |
 | frase do trabalho ouvida | quantas vezes, por pessoa, contando todas as conversas | o código, a cada texto com a frase | a versão com ou sem a frase |
 | valores vistos | os valores e quando foram mostrados pela primeira vez | o código | o valor vale 60 dias; o [Me relembra] |
 | `comeca_a_partir_de` | a data a partir da qual a pessoa pode começar | descoberta, `registrar_condicao` | a lista de horários; com a data a mais de duas semanas, adiar a cobrança e o vencimento |

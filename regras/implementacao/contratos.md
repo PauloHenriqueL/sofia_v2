@@ -12,7 +12,7 @@ Vão em toda chamada ao modelo (`nucleo/especificacao.md`, Como cada chamada ao 
 |---|---|---|---|
 | `acionar_crise` | o trecho: as palavras da pessoa que mostram o risco. Vazio e sem outra ferramenta junto, a primeira chamada só pede a confirmação ao modelo; a segunda, ou a falha dele, aciona (decisão 43) | Para a etapa; manda `crise.pessoa`; chama a coordenadora com o motivo `crise`, que sai a qualquer hora, com o trecho numa linha só; a conversa passa para ela, até ela devolver. Uma mensagem que bate na lista `SINAIS_CRISE` tem o mesmo efeito | núcleo, Crise; `nucleo/textos-fixos.md`, Crise |
 | `chamar_coordenadora` | `motivo` (os da etapa, seção 3) e `resumo`, de uma linha, com a primeira letra minúscula | Manda `coordenadora.chamado` com a frase do motivo (modelo fora da janela, com {{quem}} e {{motivo}} numa variável só; das 9h às 21h, menos `risco`), abre a pendência e aplica a regra de quem fica com a conversa (seção 3). No motivo `devolucao`, manda também `paciente.devolucao` à pessoa | núcleo, Passagem para a coordenadora |
-| `mandar_duvida` (só na venda) | `duvida`, de uma linha, com a primeira letra minúscula, e `fala`, o que a Sofia já sabe responder (opcional) | Manda a fala e `duvida.encaminhada`, e abre o chamado com o motivo `duvida`, que só avisa. [Continuar o cadastro] segue de onde a conversa parou; [Esperar a resposta] manda `duvida.esperar` e, quando a coordenadora responde no painel, a Sofia retoma | decisão 46; `nucleo/textos-fixos.md` |
+| `mandar_duvida` (só na venda) | `duvida`, de uma linha, com a primeira letra minúscula e tudo o que a pessoa perguntou na mensagem | Manda `duvida.encaminhada` (na primeira resposta, `identificacao.apresentacao` antes) e abre o chamado com o motivo `duvida`, que só avisa. [Continuar o cadastro] segue de onde a conversa parou; [Esperar a resposta] manda `duvida.esperar` e, quando a coordenadora responde no painel (`duvida.resposta`), a Sofia retoma. Sem resposta, `duvida_sem_resposta` em 3 horas e `duvida.ainda_espera` em 23 | decisões 46 e 48; `nucleo/textos-fixos.md` |
 | `registrar_pedido_dados` | o tipo (ver, corrigir, apagar) e o que a pessoa pediu | Abre a pendência no Hamilton para o encarregado de dados, com prazo de 15 dias. Se o pedido é apagar o que a pessoa contou na conversa, o código para na hora de mandar isso ao modelo | núcleo, Pendências; `nucleo/lgpd.md` |
 | `programar_retomada` | o dia (o que ela escreveu, ou amanhã, semana que vem, mês que vem) | Agenda a retomada (regras em `relogios.md`) e manda `retomada.combinado`. No dia, `retomada.chamada` (modelo `retomada_combinada`); [Vamos retomar] volta à pergunta pendente, salvo o que o fluxo define. | núcleo, Retomada combinada |
 | `mudar_caminho` | `outro_servico` | `outro_servico`: passa a conversa ao fluxo de destino pela entrada da ficha dele, levando o estado. | núcleo, De um fluxo para outro; `prompts/descoberta.md` |
@@ -52,10 +52,8 @@ Os botões de `como_botao` são os listados em cada prompt; o sistema faz exatam
 
 | Ferramenta | Argumentos | O que o sistema faz |
 |---|---|---|
-| `registrar_objecao` | o tipo; em `outra`, um resumo curto, sem nada da vida da pessoa | Evento do funil |
+| `registrar_objecao` | o tipo; em `outra`, um resumo curto, sem nada da vida da pessoa; em `preco`, o `trecho` (como o que a trouxe aparece na vida dela) e `outra_coisa` | Evento do funil. Em `preco`, manda os textos prontos do valor, um passo por mensagem da pessoa: `sem_fidelidade` e `valor.escolha`; a sequência (`custo_de_nao_fazer` com o trecho, `tabela_honorarios`, se ainda não saiu, e o fechamento); a pergunta das faixas. O turno acaba, a não ser com `outra_coisa` (decisão 47) |
 | `usar_argumento` | o identificador; no `vinculo`, se é isso que ela traz (já fez terapia e não deu certo) | Manda o texto do banco, com a regra do "E" do começo e a versão pelo campo de para quem é a terapia; marca como usado; evento. O modelo só recebe os argumentos que ainda valem (filtros em terapia, O que o sistema faz nesta etapa) |
-| `pitch_do_valor` | o trecho do `custo_de_nao_fazer` | Manda a sequência fixa: `custo_de_nao_fazer` com o trecho, `quem_paga_valoriza`, `tabela_honorarios` (se ainda não saiu como argumento solto) e o fechamento na versão que o código escolhe |
-| `fechar_pitch` | nenhum | Manda `valor.fechamento` ou `valor.fechamento_com_frase`, pela contagem da frase do trabalho |
 | `oferecer_escolha` | o texto | Antes do fechamento do pitch, com os botões da decisão; depois, com os do fechamento |
 | `como_botao` | o botão | Clínica Allos, Clínica-escola, Opções fora da Allos, Quero outras opções, Me chama depois, Me relembra |
 | `programar_retomada` | o dia | Seção 1 |
@@ -137,6 +135,7 @@ A frase de cada motivo entra em `coordenadora.chamado` depois do nome da pessoa 
 | `pedido_humano` | modelo | pediu para falar com uma pessoa | passa |
 | `nao_e_paciente` | modelo | não procura atendimento: {{resumo}} | passa |
 | `duvida` | modelo (`mandar_duvida`) | tem uma dúvida: {{resumo}} | só avisa; a resposta é dada na pendência, pelo painel |
+| `duvida_sem_resposta` | sistema, 3 horas depois da dúvida ainda aberta | ainda espera a sua resposta: {{resumo}} | só avisa, sem pendência nova |
 | `outro` | modelo | precisa de você: {{resumo}} | passa (no modo equipe, só avisa) |
 | `pagamento_nao_aparece` | sistema, 15 minutos depois da conferência | disse que pagou, e o pagamento não aparece no Asaas | só avisa |
 | Áudio que não abriu | sistema (`audio.sem_transcricao`) | mandou um áudio que não deu para abrir | passa |

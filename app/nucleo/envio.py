@@ -29,7 +29,7 @@ PAUSA_ENTRE_BOLHAS = 1.2
 MAX_BOTOES = 3
 # Os únicos textos que saem com a conversa na coordenadora; não mexem na pergunta pendente.
 DO_CHAMADO = {"conversa.na_coordenadora", "conversa.na_coordenadora_neuro", "crise.pessoa",
-              "coordenadora.chamado_janela_aberta"}
+              "coordenadora.chamado_janela_aberta", "duvida.resposta"}
 # Avisos à equipe: saem também no modo lista, para quem não está na lista; e também as respostas
 # na conversa em modo equipe (o toque no aviso volta para cá pelo context.id).
 MODELOS_DA_EQUIPE = {"alerta_thaina", "paciente_novo", "paciente_novo_sem_pagamento",
@@ -82,7 +82,8 @@ async def enviar_texto_fixo(conversa: Conversa, nome: str, marcadores: dict | No
     """Manda o texto pelo nome, com os marcadores trocados. `opcoes` só para os textos cujos
     botões ou opções o código monta (horários, fichas, indicações); com mais de três, vira lista.
     Conferência no envio: se o montado não bate com o carregado, nada sai e a equipe é avisada.
-    Com a conversa na coordenadora, só saem os textos do chamado e da crise."""
+    Com a conversa na coordenadora, só saem os textos do chamado, os da crise e a resposta que ela
+    deu a uma dúvida."""
     if conversa.com_coordenadora and nome not in DO_CHAMADO:
         log.info("conversa %s na coordenadora: %s não saiu", conversa.id, nome)
         return

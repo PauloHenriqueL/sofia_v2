@@ -8,7 +8,7 @@ Escreveu em vez de tocar em [Quero começar], depois do benefício. Não existe 
 
 ## O que não existe aqui
 
-- O caminho do valor, o pitch do valor, as faixas e as indicações fora da Allos (`pitch_do_valor`, `fechar_pitch`, `indicar_fora`).
+- O caminho do valor, o pitch do valor, as faixas e as indicações fora da Allos (`indicar_fora`).
 - A ajuda para escolher entre as duas clínicas: há uma opção só, e você não fala da outra.
 
 ## O que muda

@@ -85,6 +85,6 @@ Os nomes são provisórios.
 - `registrar_condicao`: o que filtra a escolha (o que ela faz questão em quem vai atender, o período do dia), dizendo se é obrigatório ou só preferência, e a data a partir da qual ela pode começar, quando é mais adiante.
 - `programar_retomada`: o dia combinado para chamá-la.
 - `iniciar_troca`: o que ela quer diferente na próxima pessoa, se disse; volta à escolha do horário e avisa a coordenadora, que fala com o terapeuta anterior.
-- `mandar_duvida`: `duvida`, em uma linha, com a primeira letra minúscula, e `fala`, o que você já sabe responder. O sistema avisa que a coordenadora responde por aqui e pergunta se ela quer continuar ou esperar.
+- `mandar_duvida`: `duvida`, em uma linha, com a primeira letra minúscula e tudo o que ela perguntou na mensagem. O sistema manda a mensagem pronta, que avisa que a coordenadora responde por aqui e pergunta se ela quer continuar ou esperar.
 - `chamar_coordenadora`: o motivo (`pedido_humano`, `devolucao` ou `outro`) e um resumo de uma linha, quando não dá para seguir sem uma pessoa. Dúvida é `mandar_duvida`.
 - `acionar_crise`: inicia o protocolo de crise.

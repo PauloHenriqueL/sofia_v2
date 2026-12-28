@@ -55,7 +55,7 @@ nucleo.usar_textos(
     "dados.pago_outra_pessoa_so_nome", "dados.responsavel", "dados.responsavel_outra_pessoa", "decisao.escolha",
     "decisao.escolha_sem_videos", "decisao.retomada_2", "decisao.retomada_2_sem_frase",
     "descoberta.formulacao", "equipe.menor_de_idade", "equipe.paciente_novo", "equipe.paciente_novo_sem_pagamento",
-    "faixas.sem_vaga", "faixas.sem_vaga_fila_desligada", "faixas.vaga_aberta_agora_nao",
+    "faixas.sem_vaga", "faixas.vaga_aberta_agora_nao",
     "faixas.vaga_aberta_nao_preciso", "fora.motivo", "horario.disponibilidade",
     "horario.disponibilidade_outra_pessoa", "horario.lembrete_disponibilidade",
     "horario.lembrete_disponibilidade_outra_pessoa", "horario.lembrete_lista",
@@ -225,12 +225,13 @@ class Terapia:
             return [f.REGISTRAR_OBJECAO, f.ENVIAR_VALORES, f.REGISTRAR_CONDICAO, f.INDICAR_FORA,
                     f.como_botao(["Quero ver as opções"])]
         if etapa in ("decisao", "objecoes", "fora"):
-            return [f.REGISTRAR_OBJECAO, f.PITCH_DO_VALOR, f.FECHAR_PITCH, f.ENVIAR_VALORES,
+            return [f.REGISTRAR_OBJECAO_E_PRECO, f.ENVIAR_VALORES,
                     f.REGISTRAR_CONDICAO, f.INDICAR_FORA,
                     f.como_botao(venda.BOTOES_DECISAO + ["Quero outras opções", "Me relembra"])]
         if etapa in ("faixas", "fila"):
-            return [f.como_botao(BOTOES_DAS_FAIXAS), f.OFERECER_ESCOLHA, f.ENVIAR_VALORES,
-                    f.REGISTRAR_CONDICAO, f.INDICAR_FACULDADES]
+            verificando = [f.AINDA_VERIFICANDO] if t.get("passo") == "faixas.verificando" else []
+            return [*verificando, f.como_botao(BOTOES_DAS_FAIXAS), f.OFERECER_ESCOLHA,
+                    f.ENVIAR_VALORES, f.REGISTRAR_CONDICAO, f.INDICAR_FACULDADES]
         botoes = BOTOES_DO_PASSO.get(t.get("passo"), []) + \
             [horario.botao(o) for o in t.get("opcoes", [])] + ["Clínica Allos", "Clínica-escola"]
         return [f.como_botao(botoes), f.OFERECER_ESCOLHA, f.ENVIAR_VALORES,
@@ -241,7 +242,7 @@ class Terapia:
     def escolhas(self, conversa) -> tuple[list[str], str | None]:
         """Nas etapas das objeções, os argumentos e a pergunta com os botões da escolha vão na
         resposta do modelo, na ordem (o `usar_argumento` e o `oferecer_escolha` do prompt)."""
-        if f.REGISTRAR_OBJECAO not in self.ferramentas(conversa):
+        if "registrar_objecao" not in {x["name"] for x in self.ferramentas(conversa)}:
             return [], None
         return venda.argumentos_da_resposta(conversa), venda.botoes_da_escolha(conversa)
 
@@ -501,14 +502,13 @@ class Terapia:
         if nome == "registrar_condicao":
             return await self.registrar_condicao(conversa, args)
         if nome == "registrar_objecao":
-            return await venda.registrar_objecao(conversa, args["tipo"], args.get("resumo"))
+            return await venda.registrar_objecao(conversa, args["tipo"], args.get("resumo"),
+                                                 args.get("trecho"), bool(args.get("outra_coisa")))
         if nome == "fixo":
             return await venda.usar_argumento(conversa, args["nome"])
-        if nome == "pitch_do_valor":
-            return await venda.pitch_do_valor(conversa, args.get("trecho"))
-        if nome == "fechar_pitch":
-            await venda.fechar_pitch(conversa)
-            return {"enviado": True}
+        if nome == "ainda_verificando":
+            await enviar_texto_fixo(conversa, "faixas.ainda_verificando")
+            return {nucleo.ENCERRA: True}
         if nome == "indicar_fora":
             return await fora.indicar_fora(conversa, args)
         if nome == "indicar_faculdades":

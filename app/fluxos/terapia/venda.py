@@ -16,7 +16,9 @@ MODELO_VAGA_ABERTA = "vaga_fila_atualizacao"
 QUERO_COMECAR = ("Quero começar", "Confirmar vaga")
 
 # Nunca vão ao modelo: só saem na sequência do valor (etapa 7, filtro do banco).
-SO_NO_PITCH = {"custo_de_nao_fazer", "quem_paga_valoriza"}
+SO_NO_PITCH = {"custo_de_nao_fazer"}
+# Os que falam da devolução da primeira mensalidade: quem ouviu um não ouve o outro (decisão 47).
+DEVOLUCAO = {"sem_fidelidade", "garantia_sem_prazo"}
 MAX_ARGUMENTOS = 3
 LEVAM_A_ALLOS = {"clinica_allos_opcao", "garantia_clinica_allos", "quem_pode_financia"}
 # Versões que o código escolhe; o modelo só vê o nome base.
@@ -59,7 +61,7 @@ async def agendar_retomadas(conversa) -> None:
 async def retomada(conversa, dados: dict) -> None:
     t = estado.de(conversa)
     if (conversa.etapa != dados["etapa"] or conversa.com_coordenadora or conversa.retomada_em
-            or nucleo.esperando_resposta(conversa)
+            or nucleo.parada_na_duvida(conversa)
             or conversa.nao_vai_seguir or t.get("lembrete_da_etapa") == conversa.etapa):
         return
     if conversa.ultima_mensagem_pessoa and \
@@ -184,6 +186,9 @@ async def opcoes_fora(conversa) -> None:
     retomada ou do lembrete das objeções, sem a frase, que acabou de ser dita."""
     t = estado.de(conversa)
     await nucleo.mudar_etapa(conversa, "fora")
+    if t.get("preco_dito") and not t.get("pitch_feito"):  # o motivo ela já disse
+        await responder_preco(conversa, None)
+        return
     t["pelo_botao"] = True
     if t.pop("botoes_de", None) == "lembrete":
         estado.salvar(conversa)
@@ -203,7 +208,8 @@ def argumentos_para_o_modelo(conversa) -> list[str]:
     for a in variante.argumentos(conversa):
         nome = a.nome
         if (nome in usados or nome in SO_NO_PITCH or nome in VERSOES or nome.endswith("_sem_e")
-                or nome.startswith("custo_de_nao_fazer") or not a.disponivel):
+                or nome.startswith("custo_de_nao_fazer") or not a.disponivel
+                or nome in DEVOLUCAO and usados & DEVOLUCAO):
             continue
         if nome == "escolha_pelo_que_contou" and not t.get("data_descoberta"):
             continue
@@ -284,12 +290,25 @@ async def fechar_pitch(conversa) -> None:
     await agendar_retomadas(conversa)
 
 
-async def pitch_do_valor(conversa, trecho: str | None) -> dict:
-    """A sequência fixa do valor, uma vez por conversa."""
+async def responder_preco(conversa, trecho: str | None) -> None:
+    """Quem acha caro ou não pode pagar ouve sempre os mesmos textos prontos, um passo por mensagem
+    dela (decisão 47): a devolução e a escolha; depois, a sequência do valor; depois, as faixas. O
+    primeiro passo não sai para quem já ouviu a devolução nem para quem veio pelo botão. `trecho`:
+    como o que a trouxe aparece na vida dela, para quem conversou na descoberta."""
     t = estado.de(conversa)
+    if t.get("valor_respondido_a") == str(conversa.ultima_mensagem_pessoa):
+        return
+    t["valor_respondido_a"] = str(conversa.ultima_mensagem_pessoa)
     if t.get("pitch_feito"):
         await perguntar_faixas(conversa)
-        return {"feito": False, "motivo": "o pitch já aconteceu; foi para as faixas"}
+        return
+    if not (t.get("pelo_botao") or DEVOLUCAO & set(t.get("argumentos_usados", []))):
+        t["preco_dito"] = True
+        await nucleo.mudar_etapa(conversa, "objecoes")
+        await mandar_argumento(conversa, "sem_fidelidade")
+        await enviar_texto_fixo(conversa, "valor.escolha")
+        await agendar_retomadas(conversa)
+        return
     t["pitch_feito"] = True
     await nucleo.mudar_etapa(conversa, "objecoes")
     sem_descoberta = not t.get("data_descoberta") or not trecho
@@ -297,11 +316,9 @@ async def pitch_do_valor(conversa, trecho: str | None) -> dict:
     if not estado.para_si(t):
         nome += "_outra_pessoa"
     await mandar_argumento(conversa, nome, None if sem_descoberta else {"o que ela contou": trecho})
-    await mandar_argumento(conversa, "quem_paga_valoriza")
     if "tabela_honorarios" not in t.get("argumentos_usados", []):
         await mandar_argumento(conversa, "tabela_honorarios")
     await fechar_pitch(conversa)
-    return {"feito": True}
 
 
 def botoes_da_escolha(conversa) -> str:
@@ -319,16 +336,24 @@ def botoes_da_escolha(conversa) -> str:
     return "valor.fechamento" if t.get("pitch_feito") else v.principal(conversa, "decisao.escolha")
 
 
-async def registrar_objecao(conversa, tipo: str, resumo: str | None) -> dict:
+async def registrar_objecao(conversa, tipo: str, resumo: str | None, trecho: str | None = None,
+                            outra_coisa: bool = False) -> dict:
     """O resultado diz ao modelo e ao núcleo com que argumentos responder: os que ainda valem no
-    grupo da objeção (os grupos do banco têm o número dela na lista). O preço vai pelo
-    pitch."""
+    grupo da objeção (os grupos do banco têm o número dela na lista). O preço se responde aqui, só
+    com textos prontos (`responder_preco`), e o turno acaba, a não ser que a mensagem traga
+    `outra_coisa`. Onde o preço não tem esse caminho (a apresentação, parceiros), quem responde é o
+    modelo."""
     if conversa.etapa in ("decisao", "fora"):
         await nucleo.mudar_etapa(conversa, "objecoes")
     await nucleo.registrar_evento(conversa, "objecao", {"tipo": tipo, "resumo": resumo})
     estado.de(conversa)["duvida_de"] = str(conversa.ultima_mensagem_pessoa)
     estado.salvar(conversa)
     await agendar_retomadas(conversa)
+    if tipo == "preco" and conversa.etapa == "objecoes" and variante.de(conversa).retomadas:
+        await responder_preco(conversa, trecho)
+        return {"registrado": True, "instrucao": "os textos prontos do preço já saíram, com a "
+                "pergunta e os botões: trate só do resto da mensagem dela, com a ferramenta do pedido ou "
+                "em uma frase"} if outra_coisa else {nucleo.ENCERRA: True}
     grupo = variante.de(conversa).grupo_da_objecao(tipo, TIPOS_DE_OBJECAO)
     return {"registrado": True, "responda_com": [] if tipo == "preco" else [
         n for n in argumentos_da_resposta(conversa) if nucleo.texto(n).grupo.startswith(grupo)]}
@@ -414,9 +439,7 @@ async def responder_vaga(conversa, faixa: str, comecar_pagamento) -> None:
     await faixas.entrar(conversa.id, faixa, "fila")
     t["passo"] = "faixas.sem_vaga"
     estado.salvar(conversa)
-    await enviar_texto_fixo(conversa, "faixas.sem_vaga" if nucleo.valor("frase_fila_ativa")
-                            else "faixas.sem_vaga_fila_desligada",
-                            {"faixa": estado.valor_da_escolha(t)})
+    await enviar_texto_fixo(conversa, "faixas.sem_vaga", {"faixa": estado.valor_da_escolha(t)})
 
 
 async def fico_na_fila(conversa) -> None:

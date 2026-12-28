@@ -352,6 +352,24 @@ está em `docs/revisao-dos-89-itens.md`.
     - Crise, devolução, pedido de falar com uma pessoa, áudio, arquivo e o encontro da neuro continuam
       passando a conversa.
 
+47. **Preço que não cabe, vaga e fila só com textos prontos** (28/12, Thainá, pelas conversas de teste).
+    - **Achou caro ou não pode pagar:** primeiro, a devolução do dinheiro da primeira mensalidade
+      (`sem_fidelidade`, texto novo) e a escolha (`valor.escolha`); se a pessoa diz de novo, a sequência
+      do valor. A IA não escreve nada nesses passos.
+    - **Sai** a frase "a gente costuma dar mais valor ao que custa algum esforço" (`quem_paga_valoriza`).
+    - **A vaga:** ao começar a conferir, a Sofia diz que leva cerca de 1 minuto e já explica a fila
+      (`faixas.verificando`, `_tem_vaga` e `_sem_vaga`, textos novos). Sai a frase "costuma andar bem
+      rápido", com o interruptor dela. A quem cobra a resposta, `faixas.ainda_verificando`.
+
+48. **A dúvida, até o fim** (28/12, Thainá; completa a 46).
+    - **Só textos prontos:** a dúvida vai inteira para a coordenadora, e a IA não escreve nada antes nem
+      na volta, a não ser que a conversa estivesse numa pergunta escrita por ela.
+    - **A resposta** sai com a linha "Resposta da coordenadora da clínica:" (`duvida.resposta`).
+    - **Sem resposta:** a coordenadora recebe um segundo aviso em 3 horas (das 9h às 21h), e a pessoa,
+      `duvida.ainda_espera` em 23 horas, no lugar do lembrete geral.
+    - **Depois de 24 horas** sem a pessoa escrever, sai o modelo `inicio_contato_allos`, e a resposta vai
+      quando ela escrever.
+
 ## Em aberto
 
 - **Análise semanal:** limiares (8 pacientes, confiança do intervalo — o guia usa 90%, foi

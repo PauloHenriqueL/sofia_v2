@@ -13,7 +13,7 @@ from sqlalchemy import and_, func, or_, select, update
 
 from app.adaptadores.openai import api as openai
 from app.nucleo import duvida, garantias, valores
-from app.nucleo.agenda import programar_retomada
+from app.nucleo.agenda import programar_retomada, repetir_pergunta
 from app.nucleo.conversas import (atende, fluxo_da, fluxos, marcar_estado, mudar_fluxo,
                                   sessao_de, troca_adiada)
 from app.nucleo.coordenadora import acionar_crise, chamar_coordenadora
@@ -23,6 +23,7 @@ from app.nucleo.pendencias import registrar_pedido_dados
 from app.nucleo.tempo import agora
 from app.nucleo.textos import NOME_FATOS, TextoIndisponivel, texto, usar_textos
 from app.nucleo.textos_novos import textos_novos_da_etapa
+from app.painel.api import notificar
 
 log = logging.getLogger(__name__)
 
@@ -47,6 +48,7 @@ PROCURA = ["terapia", "avaliacao_neuropsicologica", "parceiro", "nao_e_atendimen
 SEM_PROCURA = "ainda_nao_disse"
 PERGUNTOU = "so_perguntou"  # também sem saber: a fala que responde sai, e as opções, depois dela
 RESPONDA_COM = "responda_com"
+ENCERRA = "encerra"  # no resultado da ferramenta que já respondeu tudo com textos prontos
 # Depois destas, o modelo ainda volta à pergunta da etapa; depois das outras, o texto pronto basta.
 DEIXAM_FALAR = {"enviar_mensagem_preco", "enviar_valores"}
 JA_ENVIADO = "o texto pronto já foi enviado: não repita, não peça nem diga mais nada"
@@ -107,14 +109,12 @@ GERAIS = [
 ]
 DA_VENDA = [
     _ferramenta("mandar_duvida", "Manda à coordenadora uma dúvida que você não sabe responder, sem "
-                "passar a conversa. Antes, responda com o que você sabe (os Fatos da Allos e o que a "
-                "etapa oferece): só vai o que ficou sem resposta. O sistema manda a `fala` e a "
-                "mensagem pronta, que pergunta se a pessoa quer continuar ou esperar.",
-                {"duvida": {"type": "string", "description": "uma linha, primeira letra minúscula: "
-                            "\"quer saber se a terapia por vídeo funciona com criança de 8 anos\""},
-                 "fala": {"type": "string", "description": "o que você já sabe responder disso, em "
-                          "uma ou duas frases, sem falar da coordenadora; na primeira resposta da "
-                          "conversa, a sua apresentação vem aqui"}}, ["duvida"]),
+                "passar a conversa. O que você sabe (os Fatos da Allos e o que a etapa oferece), você "
+                "responde, sem esta ferramenta. O sistema manda a mensagem pronta, que pergunta se a "
+                "pessoa quer continuar ou esperar, e nada mais sai nesta vez.",
+                {"duvida": {"type": "string", "description": "uma linha, primeira letra minúscula, com "
+                            "tudo o que ela perguntou nesta mensagem: \"quer saber se vocês atendem "
+                            "criança e se por vídeo funciona com criança de 8 anos\""}}, ["duvida"]),
     _ferramenta("programar_retomada", "A pessoa pediu para ser chamada depois.",
                 {"quando": {"type": "string", "enum": ["amanha", "semana_que_vem", "mes_que_vem",
                                                        "data"]},
@@ -336,7 +336,7 @@ async def _do_nucleo(conversa: Conversa, nome: str, args: dict) -> dict:
     if nome == "mandar_duvida":
         return await _mandar_duvida(conversa, args)
     if nome == "esperar_resposta":
-        return {"ok": await duvida.esperar(conversa)}
+        return {ENCERRA: True} if await duvida.esperar(conversa) else {"ok": False}
     if nome == "registrar_pedido_dados":
         await registrar_pedido_dados(conversa, args.get("tipo", "ver"), args.get("pedido", ""))
         return {"ok": True}
@@ -370,24 +370,20 @@ async def _do_nucleo(conversa: Conversa, nome: str, args: dict) -> dict:
 
 
 async def _mandar_duvida(conversa: Conversa, args: dict) -> dict:
-    """A `fala`, o texto pronto com a escolha e o chamado, que só avisa. Na primeira resposta da
-    conversa, a apresentação sai mesmo que a `fala` não a traga; e o preço que esperava essa
-    apresentação sai antes da escolha."""
+    """O texto pronto com a escolha e o chamado, que só avisa. Na primeira resposta da conversa, a
+    apresentação sai antes; e o preço que a esperava, também."""
     if conversa.com_coordenadora:
         return {"erro": "a conversa já está com a coordenadora"}
     pergunta = conversa.pergunta_pendente
-    fala = garantias.sem_repetir(args.get("fala") or "", [duvida.ENCAMINHADA])
-    if await saidas(conversa):
-        fala = _APRESENTACAO.sub("", fala)
-    elif not _APRESENTACAO.search(fala):
+    if not await saidas(conversa):
         await enviar_texto_fixo(conversa, "identificacao.apresentacao")
-    if fala.strip():
-        await enviar_fala(conversa, fala)
     if (troca_adiada.get() or {}).pop("preco", False):
         await _mandar_preco(conversa)
     await duvida.encaminhar(conversa, pergunta)
-    await chamar_coordenadora(conversa, "duvida", args.get("duvida", ""))
-    return {"ok": True}
+    resumo = args.get("duvida", "")
+    chave = await chamar_coordenadora(conversa, "duvida", resumo)
+    await duvida.agendar_aviso(conversa, chave, resumo)
+    return {ENCERRA: True}
 
 
 async def _mandar_preco(conversa: Conversa) -> dict:
@@ -542,14 +538,17 @@ async def saidas(conversa: Conversa) -> int:
 
 
 async def responder(conversa: Conversa, imagem: tuple[bytes, str] | None = None,
-                    nota: str | None = None) -> None:
+                    nota: str | None = None, retomando: bool = False) -> None:
     """Um turno (`_turno`); cada fala que sai nele guarda os prompts que o modelo tinha. A troca
     de fluxo pedida no turno espera a fala dele (`troca_adiada`). `nota`: a instrução do sistema
-    que vai no estado só neste turno."""
+    que vai no estado só neste turno. `retomando`: a conversa volta de uma dúvida, sem nada novo da
+    pessoa, e, a não ser que a pergunta que estava aberta seja uma fala do modelo, só saem textos
+    prontos."""
+    retomando = retomando and not (conversa.pergunta_pendente or {}).get("fala")
     marca = prompts_da_fala.set(prompts_da_vez(conversa))
     adiada = troca_adiada.set({"conversa": conversa.id} if _adia_a_troca(conversa) else None)
     try:
-        await _turno(conversa, imagem, nota)
+        await _turno(conversa, imagem, nota, retomando)
     finally:
         troca_adiada.reset(adiada)
         prompts_da_fala.reset(marca)
@@ -563,10 +562,26 @@ def _adia_a_troca(conversa: Conversa) -> bool:
                 or valores.numero_de_teste(conversa.telefone or ""))
 
 
-async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], antes: int) -> None:
+async def _conferir_crise(conversa: Conversa, mensagens: list[dict]) -> None:
+    """O turno acabou com textos prontos, sem o modelo falar: uma última chamada, só com a crise,
+    para o risco dito na mesma mensagem. Só vale com as palavras da pessoa (decisão 43)."""
+    try:
+        r = await openai.responder(mensagens, [CRISE], formato=_formato(False, (), False))
+    except openai.FalhaIA:
+        log.warning("conversa %s: a conferência da crise falhou", conversa.id)
+        await notificar("Conferir uma conversa", "A Sofia não conseguiu conferir se a última mensagem "
+                        "trazia risco de vida.", f"/painel/conversas/{conversa.id}")
+        return
+    trecho = next((c.argumentos.get("trecho") or "" for c in r.chamadas), "").strip()
+    if trecho:
+        await _executar(conversa, "acionar_crise", {"trecho": trecho})
+
+
+async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], antes: int,
+                                 retomando: bool = False) -> None:
     """A ferramenta pediu outro fluxo: a fala do modelo deste turno sai primeiro, numa chamada só com
     a ferramenta da crise (vazia, nada sai), e só então a conversa entra no fluxo novo, que fala a sua
-    entrada (achado 1 da seção 5.7 do plano de parcerias)."""
+    entrada (achado 1 da seção 5.7 do plano de parcerias). `retomando`: a fala não sai."""
     pedido = troca_adiada.get()
     troca_adiada.set(None)
     if not conversa.com_coordenadora:
@@ -579,7 +594,8 @@ async def _trocar_depois_da_fala(conversa: Conversa, mensagens: list[dict], ante
         resposta = json.loads(final.texto or VAZIA)
         if antes:
             _tirar_apresentacao(resposta)
-        await _enviar(conversa, resposta, antes, bool(pedido.get("preco")))
+        if not retomando:
+            await _enviar(conversa, resposta, antes, bool(pedido.get("preco")))
     enviadas = await saidas(conversa)
     await mudar_fluxo(conversa, pedido["fluxo"], pedido["origem"])
     await _abrir_pelo_modelo(conversa, enviadas)
@@ -601,7 +617,7 @@ async def _abrir_pelo_modelo(conversa: Conversa, enviadas: int) -> None:
 
 
 async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None,
-                 nota: str | None = None) -> None:
+                 nota: str | None = None, retomando: bool = False) -> None:
     """Um turno: o laço das ferramentas e, no fim, a resposta estruturada (`_formato_da_vez`), que
     sai na ordem. Onde a resposta pode levar texto pelo nome, as ferramentas vão uma por vez: o
     resultado de uma chega antes da decisão seguinte. Se uma ferramenta disse que há textos para
@@ -609,10 +625,12 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None,
     os botões, com o turno ainda sem nada enviado, o modelo refaz uma vez, no molde que exige os
     dois. A crise encerra o turno, sem as outras ferramentas da mesma resposta. Sozinha e sem trecho,
     quase sempre é alarme falso (decisão 43): é confirmada com o modelo uma vez, se ele ainda puder
-    chamar ferramentas; se ele insistir ou falhar, é acionada. A dúvida mandada à coordenadora também
-    encerra o turno, e por isso é a última da rodada: o que a pessoa pediu na mesma mensagem (até
-    entrar num fluxo) fica para depois da escolha entre continuar e esperar. A pessoa nunca fica
-    sem resposta: sem nada enviado, uma última chamada sem ferramentas; ainda vazio, `SemResposta`."""
+    chamar ferramentas; se ele insistir ou falhar, é acionada. A ferramenta que já respondeu tudo com
+    textos prontos (`ENCERRA`) também encerra o turno, se algo saiu (`_conferir_crise`). Uma delas é a dúvida mandada à coordenadora,
+    por isso a última da rodada: o que a pessoa pediu na mesma mensagem (até entrar num fluxo) fica
+    para depois da escolha entre continuar e esperar. `retomando`: a fala do modelo não sai; se
+    nenhuma ferramenta mandou nada, a pergunta que estava aberta sai de novo. A pessoa nunca fica sem
+    resposta: sem nada enviado, uma última chamada sem ferramentas; ainda vazio, `SemResposta`."""
     antes = await saidas(conversa)
     mensagens = await montar(conversa, antes == 0, nota)
     fluxo_antes = conversa.fluxo
@@ -642,16 +660,20 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None,
             return
         if r.chamadas:
             mensagens.append(r.mensagem)
+            encerra = False
             for c in sorted(r.chamadas, key=lambda c: c.nome == "mandar_duvida"):
                 resultado = await _executar(conversa, c.nome, c.argumentos)
                 com_texto = bool(resultado.get(RESPONDA_COM, com_texto))
+                encerra = encerra or bool(resultado.get(ENCERRA))
                 mensagens.append({"role": "tool", "tool_call_id": c.id,
                                   "content": json.dumps(resultado, ensure_ascii=False,
                                                         default=str)})
-            if duvida.parada(conversa):
+            if (encerra or retomando) and await saidas(conversa) > antes:
+                if encerra and not retomando:
+                    await _conferir_crise(conversa, mensagens)
                 return
             if "fluxo" in (troca_adiada.get() or {}):
-                await _trocar_depois_da_fala(conversa, mensagens, antes)
+                await _trocar_depois_da_fala(conversa, mensagens, antes, retomando)
                 return
             if conversa.fluxo != fluxo_antes or conversa.com_coordenadora:
                 await _abrir_pelo_modelo(conversa, antes)
@@ -663,6 +685,10 @@ async def _turno(conversa: Conversa, imagem: tuple[bytes, str] | None,
             continue
         resposta = json.loads(r.texto or VAZIA)
         break
+    if retomando and conversa.pergunta_pendente:
+        if await saidas(conversa) == antes:
+            await repetir_pergunta(conversa)
+        return
     if com_texto and await saidas(conversa) == antes and not _com_texto_e_escolha(resposta):
         log.info("conversa %s: resposta sem o texto pelo nome ou sem a escolha; refeita",
                  conversa.id)

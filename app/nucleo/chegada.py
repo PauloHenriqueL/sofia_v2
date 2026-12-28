@@ -35,7 +35,8 @@ LIMITE_DO_ROBO = 12
 JANELA_DO_ROBO = timedelta(minutes=2)
 STATUS_EM_ATENDIMENTO = {"ATIVO", "AGUARDANDO_INICIO"}
 OUTRO_ASSUNTO = "Outro assunto"
-BOTOES_DA_RETOMADA = {"Vamos retomar", "Pode falar"}
+PODE_FALAR = "Pode falar"
+BOTOES_DA_RETOMADA = {"Vamos retomar", PODE_FALAR}
 DIAS_DA_RETOMADA = {"Amanhã": "amanha", "Semana que vem": "semana_que_vem",
                     "Mês que vem": "mes_que_vem"}
 usar_textos("falha.ia", "falha.ia_equipe", "reconhecimento.retomada",
@@ -179,6 +180,7 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
         if conversa.motivo_coordenadora != "crise" and any(sinal_de_crise(t) for t in textos):
             await acionar_crise(conversa, " ".join(textos))
         else:
+            await duvida.entregar(conversa)
             await _com_a_coordenadora(conversa)
         return
     nota = montagem.DUVIDA_CONTINUAR if duvida.seguir(conversa) else None
@@ -206,14 +208,20 @@ async def _tratar(conversa: Conversa, mensagens: list[MensagemRecebida]) -> None
     if nucleo.pop("ao_responder", None):
         await repetir_pergunta(conversa)
         return
+    if await duvida.entregar(conversa):
+        nota = montagem.DUVIDA_RESPONDIDA
     if not conversa.fluxo and not conversa.reconhecida_em and await _reconhecer(conversa):
         return
     toque = next((m for m in reversed(mensagens) if m.tipo in ("botao", "lista")), None)
     if toque and await _tocou(conversa, toque.botao_id or toque.texto or ""):
         return
+    # [Continuar o cadastro], ou o [Pode falar] que abre a resposta guardada, sem nada escrito junto
+    retomando = bool(nota) and all(
+        m.tipo in ("botao", "lista") and (m.botao_id or m.texto) in (duvida.CONTINUAR, PODE_FALAR)
+        for m in mensagens)
     if nucleo.pop("saudacao", None):
         await enviar_texto_fixo(conversa, *_saudacao(conversa))
-    await montagem.responder(conversa, imagem, nota)
+    await montagem.responder(conversa, imagem, nota, retomando)
     if not conversa.fluxo and conversa.pergunta_pendente:
         await agendar_lembrete_geral(conversa)
 
@@ -233,7 +241,7 @@ async def retomar_da_duvida(conversa_id: int) -> None:
                 duvida.encerrar(conversa)
                 if conversa.fluxo:  # as etapas têm o lembrete delas
                     await cancelar_agendamentos(conversa, "lembrete_geral")
-                await montagem.responder(conversa, nota=montagem.DUVIDA_RESPONDIDA)
+                await montagem.responder(conversa, nota=montagem.DUVIDA_RESPONDIDA, retomando=True)
             except Exception:
                 log.exception("conversa %s: falha ao retomar da dúvida", conversa_id)
                 await s.rollback()

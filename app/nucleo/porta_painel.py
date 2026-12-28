@@ -10,9 +10,11 @@ from app.adaptadores.hamilton.api import ErroHamilton
 from app.adaptadores.whatsapp.api import PREFIXO_SIMULADOR, ErroWhatsApp, simulado
 from app.db import sessao
 from app.nucleo import duvida
+from app.nucleo.agenda import primeiro_nome
 from app.nucleo.chegada import esquecer, retomar_da_duvida
 from app.nucleo.conversas import Atalho, fluxo_da, fluxos, marcar_estado, trava
-from app.nucleo.envio import enviar_como_pessoa_da_equipe
+from app.nucleo.envio import (JanelaFechada, enviar_como_pessoa_da_equipe,
+                              enviar_modelo_meta)
 from app.nucleo.modelos import Agendamento, Conversa, Evento, Mensagem, Pendencia
 from app.nucleo.pendencias import fechar_pendencia
 from app.nucleo.tempo import agora
@@ -115,9 +117,11 @@ async def responder_pendencia(pendencia_id: int, opcao: str | None, usuario: str
 
 
 async def responder_duvida(pendencia_id: int, usuario: str, texto: str) -> None:
-    """A resposta vai como a coordenadora escreveu, e a conversa continua com a Sofia: se estava
-    parada na dúvida, ela retoma em seguida, numa tarefa à parte (o painel não espera o modelo).
-    `JanelaFechada`, ou `ValueError` com o que a coordenadora precisa ler: nada muda."""
+    """A resposta vai como a coordenadora escreveu, com a linha que diz de quem é, e a conversa
+    continua com a Sofia: se estava parada na dúvida, ela retoma em seguida, numa tarefa à parte (o
+    painel não espera o modelo). Com a janela fechada, sai o `inicio_contato_allos`, e a resposta fica
+    guardada até a pessoa escrever. `JanelaFechada` (o modelo não saiu), ou `ValueError` com o que a
+    coordenadora precisa ler: nada muda."""
     async with sessao() as s:
         p = await s.get(Pendencia, pendencia_id)
         conversa = await s.get(Conversa, p.conversa_id)
@@ -127,7 +131,19 @@ async def responder_duvida(pendencia_id: int, usuario: str, texto: str) -> None:
             if not p.aberta:
                 raise ValueError("Essa dúvida já foi respondida ou resolvida.")
             try:
-                await enviar_como_pessoa_da_equipe(conversa, usuario, texto)
+                await enviar_como_pessoa_da_equipe(conversa, usuario, duvida.assinada(texto))
+            except JanelaFechada:
+                try:
+                    if not await enviar_modelo_meta(conversa.telefone, "inicio_contato_allos",
+                                                    [primeiro_nome(conversa)]):
+                        raise
+                except ErroWhatsApp as erro:
+                    raise ValueError(SEM_RESPOSTA) from erro
+                duvida.guardar_resposta(conversa, texto)
+                await s.commit()
+                await fechar_pendencia(p.chave, "Respondida no painel; sai quando a pessoa escrever.",
+                                       usuario)
+                return
             except ErroWhatsApp as erro:
                 raise ValueError(SEM_RESPOSTA) from erro
             retomar = duvida.parada(conversa) and not conversa.com_coordenadora

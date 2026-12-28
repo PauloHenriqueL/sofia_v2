@@ -56,9 +56,13 @@ def hora_do_lembrete(conversa: Conversa) -> datetime:
 
 def lembrete_pode_sair(conversa: Conversa) -> bool:
     """Quando o lembrete não sai: conversa na coordenadora, retomada combinada marcada, "não vou
-    seguir", sem pergunta pendente, lembrete já enviado ou janela fechada."""
+    seguir", sem pergunta pendente (nem parada numa dúvida), lembrete já enviado ou janela
+    fechada."""
+    from app.nucleo import duvida
+
     return not (conversa.com_coordenadora or conversa.retomada_em or conversa.nao_vai_seguir
-                or not conversa.pergunta_pendente or conversa.lembrete_enviado
+                or not (conversa.pergunta_pendente or duvida.parada(conversa))
+                or conversa.lembrete_enviado
                 or not janela_aberta(conversa.ultima_mensagem_pessoa))
 
 
@@ -86,8 +90,14 @@ def mandar_ao_responder(conversa: Conversa, nome: str, marcadores: dict) -> None
 
 
 async def _lembrete_geral(conversa: Conversa, dados: dict) -> None:
+    from app.nucleo import duvida
+
     if not lembrete_pode_sair(conversa) or \
             datetime.fromisoformat(dados["ultima"]) != conversa.ultima_mensagem_pessoa:
+        return
+    if duvida.parada(conversa):
+        await duvida.lembrar(conversa)
+        conversa.lembrete_enviado = True
         return
     pendente = conversa.pergunta_pendente  # o texto do lembrete, sem pergunta, a apagaria
     if conversa.nome:
@@ -160,9 +170,16 @@ async def _retomada(conversa: Conversa, dados: dict) -> None:
                                  [primeiro_nome(conversa)])
 
 
+async def _duvida_sem_resposta(conversa: Conversa, dados: dict) -> None:
+    from app.nucleo.coordenadora import avisar_da_duvida
+
+    await avisar_da_duvida(conversa, dados["chave"], dados["resumo"])
+
+
 # ---------------------------------------------------------------- o laço
 
-NUCLEO = {"lembrete_geral": _lembrete_geral, "retomada": _retomada}
+NUCLEO = {"lembrete_geral": _lembrete_geral, "retomada": _retomada,
+          "duvida_sem_resposta": _duvida_sem_resposta}
 
 
 async def _rodar(a: Agendamento) -> None:

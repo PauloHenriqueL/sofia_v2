@@ -35,7 +35,6 @@ SEMENTES: dict[str, object] = {
     # Interruptores das frases (ficha da terapia, Painel). Sem playlist, a dos vídeos fica desligada.
     "frase_google_ativa": True,
     "frase_videos_ativa": False,
-    "frase_fila_ativa": True,
     # Fluxo de parceiros (decisão 38): desligado, só o simulador e os números de teste entram nele;
     # quem chega de verdade por parceiro vai para a coordenadora, como antes.
     "parceiros_no_ar": False,

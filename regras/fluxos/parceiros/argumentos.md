@@ -20,7 +20,7 @@ playlist, `online_funciona` sai como `online_funciona_sem_videos` (decisão 26) 
 
 ## Não valem
 
-- `custo_de_nao_fazer`, `quem_paga_valoriza`, `tabela_honorarios`, `sem_lucro`, `imposto_de_renda`: defendem um preço que aqui não existe.
+- `custo_de_nao_fazer`, `tabela_honorarios`, `sem_lucro`, `imposto_de_renda`: defendem um preço que aqui não existe.
 - `avaliacao_ruim_sai`, `clinica_allos_opcao`, `garantia_clinica_allos`, `quem_pode_financia`: falam da Clínica Allos ou da clínica-escola.
 - `sem_fidelidade`: fala de cobrança que para; a confirmar como fica no desconto em folha.
 

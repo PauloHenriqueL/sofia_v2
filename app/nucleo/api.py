@@ -46,7 +46,9 @@ Além das assinaturas da arquitetura:
   `responder_pendencia` chamam os ganchos de mesmo nome do fluxo da conversa.
 - A dúvida mandada à coordenadora (`mandar_duvida`, motivo `duvida`) não passa a conversa: ela
   responde pelo painel com `responder_duvida`, e a Sofia retoma se a pessoa esperava.
-  `esperando_resposta(conversa)`: a pessoa preferiu esperar, e os relógios da etapa não saem.
+  `parada_na_duvida(conversa)`: a pessoa ainda não escolheu se continua, ou preferiu esperar, e os
+  relógios da etapa não saem.
+- `ENCERRA`, no resultado de uma ferramenta: ela já respondeu tudo com textos prontos, e o turno acaba.
 - `entrar_no_fluxo(conversa, fluxo, origem)`: a conversa passa ao fluxo sem a entrada dele (o fluxo
   segue de uma etapa sua, como a coordenadora faz em `colocar_na_etapa`).
 - Dentro de um turno do modelo, a troca de fluxo (`mudar_fluxo`) espera a fala do modelo sair
@@ -68,10 +70,11 @@ from app.nucleo.conversas import (Atalho, Etapa, Fluxo, com_conversa, entrar_no_
                                   sessao_de)
 from app.nucleo.coordenadora import (Destino, acionar_crise, assumir, chamar_coordenadora,
                                      colocar_na_etapa, destinos, devolver)
-from app.nucleo.duvida import esperando as esperando_resposta
+from app.nucleo.duvida import parada as parada_na_duvida
 from app.nucleo.envio import (JanelaFechada, enviada_pela_sofia, enviar_conteudo, enviar_fala,
                               enviar_modelo_meta, enviar_texto_fixo)
 from app.nucleo.modelos import Conversa, Mensagem, Pendencia
+from app.nucleo.montagem import ENCERRA
 from app.nucleo.pendencias import (abrir_pendencia, fechar_pendencia, listar_pendencias,
                                    registrar_pedido_dados, resolver_pendencia, subir_pendencia)
 from app.nucleo.porta_painel import (POR_PAGINA, apagar_conversa, atalhos, enviar_como_coordenadora,
@@ -93,7 +96,7 @@ __all__ = [
     "argumentos", "assumir", "atalhos", "cancelar_agendamentos", "chamar_coordenadora", "colocar_na_etapa", "com_conversa",
     "criar_texto_novo", "etapas_de_texto_novo", "mudar_texto_novo", "textos_novos_da_etapa",
     "destinos", "devolver",
-    "esperando_resposta", "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
+    "parada_na_duvida", "enviada_pela_sofia", "enviar_como_coordenadora", "enviar_conteudo", "enviar_fala",
     "enviar_modelo_meta",
     "enviar_texto_fixo", "entrar_no_fluxo", "fechar_pendencia", "funil", "historico_texto", "hora_do_lembrete", "janela_aberta",
     "lembrete_pode_sair", "ler_valores", "listar_conversas", "listar_pendencias",

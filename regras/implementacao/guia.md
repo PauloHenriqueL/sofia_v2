@@ -160,7 +160,7 @@ Em cada fase, "Antes" lista o que precisa estar revisto pelo Alan (`revisao-do-a
 - Descoberta (notas, formulação, ponte, registro), com o bloco das abordagens.
 - Apresentação, decisão, as duas retomadas da decisão e a retomada combinada com `decisao.vamos_retomar`.
 - Objeções: banco de argumentos como dado, com os filtros (já usados, só os que valem para a pessoa, os do caminho do valor), a ordem de preferência, o "E" do começo, as versões por para quem é a terapia, a sequência fixa do valor, o fechamento na versão que o código escolhe, a contagem da frase do trabalho, o pitch uma vez por conversa e as indicações fora da Allos (`indicar_fora`, com a planilha).
-- Opções fora da Allos e faixas: pergunta das faixas, verificação em 60 segundos pelas tags, reserva (vencida, a conferência da vaga antes de qualquer link), fila, vaga aberta, até R$ 100 com o filtro de idade, lembrete do caminho do valor, o valor da faixa por texto pronto, o interruptor da frase da fila.
+- Opções fora da Allos e faixas: pergunta das faixas, verificação em 60 segundos pelas tags, reserva (vencida, a conferência da vaga antes de qualquer link), fila, vaga aberta, até R$ 100 com o filtro de idade, lembrete do caminho do valor, o valor da faixa por texto pronto.
 - Pagamento: mensagem, forma de pagar, links, lembrete, pagamento recebido com a janela fechada, comprovante em conferência, quem só pode começar mais tarde (antes de pagar).
 - Dados que faltam: pedido, resumo, quem o terapeuta chama, WhatsApp do paciente, lembrete.
 - Horário: pergunta de disponibilidade, lista de até 3 horários pela ordem da escolha (sem data antes da data de começo; busca vazia sem lista, contada como rodada), até 3 rodadas, reserva e marcação (com a liberação do horário em [Não posso atender] e na troca), mensagens ao terapeuta e à coordenadora, até a primeira sessão (o prompt de pagamento, dados e horário).
@@ -207,7 +207,7 @@ Em cada fase, "Antes" lista o que precisa estar revisto pelo Alan (`revisao-do-a
 
 **Ler.** `nucleo/especificacao.md` (Painel); `fluxos/terapia/especificacao.md` (Painel); `fluxos/terapia/ficha.md` (Painel).
 
-**Construir.** A configuração do núcleo e da terapia (horário de envio, prazos, links, destinos de quem não procura atendimento, preços e faixas com o valor por sessão, ordem do banco de argumentos, interruptores da frase do Google, da frase dos vídeos e da frase da fila, marcadores dos valores); as telas do funil por etapa e das pendências abertas; o card do estado da conversa; o registro de todo acesso às conversas. Sai o interruptor "revisar respostas" e o piso de desconto.
+**Construir.** A configuração do núcleo e da terapia (horário de envio, prazos, links, destinos de quem não procura atendimento, preços e faixas com o valor por sessão, ordem do banco de argumentos, interruptores da frase do Google e da frase dos vídeos, marcadores dos valores); as telas do funil por etapa e das pendências abertas; o card do estado da conversa; o registro de todo acesso às conversas. Sai o interruptor "revisar respostas" e o piso de desconto.
 
 **Pronto quando.** Testes T7.
 

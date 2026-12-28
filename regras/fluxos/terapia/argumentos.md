@@ -16,20 +16,14 @@ Os grupos seguem a lista de objeções da especificação; a objeção 6 ("vou p
   > Vale pôr o outro lado na conta: o quanto o que te trouxe até aqui já tá te custando hoje.
 - `custo_de_nao_fazer_sem_descoberta_outra_pessoa` · preço. Versão de `custo_de_nao_fazer` sem descoberta e com a terapia para outra pessoa, escrita por extenso a partir das duas regras do pacote. Só na sequência do valor.
   > Vale pôr o outro lado na conta: o quanto o que te trouxe até aqui já tá custando hoje.
-- `quem_paga_valoriza` · preço. Só na sequência do valor.
-  > Pesa no bolso, eu sei. Mas tem um lado bom: a gente costuma dar mais valor ao que custa algum esforço.
-
-  Base: Arkes e Blumer (1985) venderam a mesma assinatura de teatro por três preços sorteados, e quem pagou o preço cheio foi a mais peças; Waber e colegas (2008, JAMA) viram o mesmo placebo aliviar a dor de 85% das pessoas quando parecia caro e de 61% quando parecia barato. Em psicoterapia, os estudos não acharam vantagem em pagar (Pope e colegas, 1975; Yoken e Berman, 1984). Por isso o texto fala de dar valor, não de resultado.
 - `tabela_honorarios` · preço.
   > Pra você ter uma referência, a tabela de honorários dos psicólogos está no site do Conselho Federal de Psicologia: {{link_tabela_honorarios}}. Só repara que lá os valores são por sessão, e não por mês.
 
   A Sofia não faz a conta nem compara números: manda a tabela. Link no painel; a cada atualização da tabela, basta conferir o link.
 - `sem_lucro` · preço.
   > A Allos é uma associação sem fins lucrativos, e os diretores não são remunerados. O que entra volta pra formação gratuita de terapeutas e pros projetos sociais, como o projeto RAMA, que apoia mães atípicas na favela da Maré.
-- `sem_fidelidade` · preço, medo de se comprometer.
-  > E não tem fidelidade: se um dia você quiser parar, é só avisar, e a cobrança para. O mês que você já pagou continua valendo até o fim.
-- `sem_fidelidade_sem_e` · Versão de `sem_fidelidade` sem o "E" do começo, para quando não sai logo depois de outro argumento, escrita por extenso a partir da regra do pacote (D-011).
-  > Não tem fidelidade: se um dia você quiser parar, é só avisar, e a cobrança para. O mês que você já pagou continua valendo até o fim.
+- `sem_fidelidade` · preço, medo de se comprometer. É o primeiro passo de quem acha caro ou não pode pagar, seguido de `valor.escolha` (decisão 47). Não sai para quem já recebeu `garantia_sem_prazo`, nem o contrário: os dois falam da devolução.
+  > Se você não gostar, é só me falar que a gente devolve o dinheiro da primeira mensalidade, sem precisar se explicar. E não tem fidelidade: se um dia você quiser parar, é só avisar, e a cobrança para. O mês que você já pagou continua valendo até o fim.
 - `acompanhamento` · preço, "não sei se funciona".
   > E a gente acompanha de perto: depois da primeira sessão, eu te procuro pra saber se deu tudo certo e, daqui a dois meses, volto pra saber como você está. Se não estiver ajudando, a gente muda o que for preciso, inclusive o terapeuta.
 

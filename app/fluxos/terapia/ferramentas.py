@@ -81,10 +81,23 @@ REGISTRAR_OBJECAO = _f(
     ["tipo"])
 
 
-PITCH_DO_VALOR = _f("pitch_do_valor",
-                    "Manda a sequência fixa do valor, com o fechamento.",
-                    {"trecho": _texto("como o que a trouxe aparece na vida dela, curto")})
-FECHAR_PITCH = _f("fechar_pitch", "Envia o fechamento fixo do pitch.")
+# Onde o preço se responde com os textos prontos (decisão 47).
+REGISTRAR_OBJECAO_E_PRECO = _f(
+    "registrar_objecao", "Registra o tipo da objeção. Em `preco`, o sistema responde sozinho, com os "
+    "textos prontos. Risco de vida e pedido de falar com uma pessoa vêm antes: nesses casos, não "
+    "registre, use a ferramenta deles.",
+    {**REGISTRAR_OBJECAO["parameters"]["properties"],
+     "tipo": {"type": "string", "enum": TIPOS_DE_OBJECAO,
+              "description": "`preco`: ela acha caro, não pode pagar, está sem dinheiro ou sem "
+                             "trabalho, ou pede desconto. Pergunta sobre o preço (por que custa isso, o "
+                             "que inclui) é `outra`"},
+     "trecho": _texto("em `preco`, se ela contou o que a trouxe: como isso aparece na vida dela, curto"),
+     "outra_coisa": {"type": "boolean",
+                     "description": "em `preco`: a mesma mensagem traz qualquer outra coisa além do "
+                                    "preço (uma pergunta, um pedido, um dia para ser chamada)"}},
+    ["tipo"])
+AINDA_VERIFICANDO = _f("ainda_verificando", "A pessoa cobrou a resposta sobre a vaga, que ainda está "
+                       "sendo conferida: manda o texto pronto que diz isso.")
 DA_CIDADE = {
     "cidade": {"type": "string", "enum": list(FACULDADES),
                "description": "a cidade dela ou, se não está na lista, a mais próxima que está"},
